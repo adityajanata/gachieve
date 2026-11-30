@@ -151,6 +151,7 @@ body.ui-scroll-lock { overflow: hidden; }
 .ui-footer { display: grid; justify-items: center; padding: 24px 16px 12px; text-align: center; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
 .ui-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--text-muted); text-decoration: underline; }
 .ui-footer a:hover { color: var(--accent); }
+.ui-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
 
 /* Long text pages that hold both languages (privacy): only the block matching <html lang> shows. */
 html:not([lang="en"]) .ui-lang-block[lang="en"], html[lang="en"] .ui-lang-block[lang="id"] { display: none; }
@@ -158,6 +159,21 @@ html:not([lang="en"]) .ui-lang-block[lang="en"], html[lang="en"] .ui-lang-block[
 @media (min-width: 768px) { .ui-doc { padding: 32px 40px; } }
 .ui-doc h1 { margin: 0 0 4px; font-size: 24px; line-height: 32px; font-weight: 600; }
 .ui-doc .ui-doc-meta { margin-bottom: 24px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
+
+/* Public tutorial pages (DESIGN 4.7): one tutorial, and the hub of every tutorial by category. */
+.trk-tut-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
+.trk-tut-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: underline; }
+.trk-tut-crumbs a:hover { color: var(--accent); }
+.trk-tut-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; }
+.trk-tut-reward { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.trk-tut-desc { margin: 0 0 24px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.trk-tut-tracker { margin-top: 32px; }
+.trk-tut-group + .trk-tut-group { margin-top: 24px; }
+.trk-tut-group h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.trk-tut-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.trk-tut-group a { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 15px; line-height: 24px; }
+.trk-tut-group a:hover { color: var(--accent); }
+.ui-tutorial-page-link { justify-self: start; margin-top: 16px; }
 
 /* Buttons */
 .ui-btn {

@@ -1,11 +1,10 @@
 // Tracker page wiring. Each behavior lives in its own module.
 import { apiGet, apiPost } from '../core/api.js';
-import { byId, initHeaderShadow } from '../core/dom.js';
-import { applyLabels, formatNumber, formatPerson, getLang, initLangToggle, onLangChange, t } from '../core/i18n.js';
+import { byId } from '../core/dom.js';
+import { formatNumber, formatPerson, getLang, onLangChange, t } from '../core/i18n.js';
 import { isDialogOpen } from '../core/modal.js';
+import { initPageShell } from '../core/page-shell.js';
 import { onStoredChange, readStored, writeStored } from '../core/storage.js';
-import { initSky } from '../core/sky.js';
-import { initTheme } from '../core/theme.js';
 import { toastError, toastSuccess } from '../core/toast.js';
 import { createAccount } from './account.js';
 import { exportProgress, readBackup } from './backup.js';
@@ -334,14 +333,10 @@ function initGuestBanner() {
     window.addEventListener('offline', syncBanners);
 }
 
-applyLabels();
-initTheme(byId('ui-theme-toggle'));
-initSky();
-initLangToggle(byId('ui-lang-toggle'));
+initPageShell();
 onLangChange(loadData);
 initGuestBanner();
 initSearch();
-initHeaderShadow();
 bulkOpenButton.addEventListener('click', openBulk);
 onStoredChange('progress', () => {
     if (signedIn) return;

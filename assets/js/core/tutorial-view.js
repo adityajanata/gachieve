@@ -6,32 +6,40 @@ function note(text) {
     return el('p', { className: 'ui-note', text });
 }
 
-/** Click-to-load facade: only a thumbnail until the tap, so a modal stays light on phones. */
-function videoFacade(video) {
-    const frame = el('div', { className: 'ui-video' });
-    const play = el('button', {
-        className: 'ui-video-play',
-        attrs: { type: 'button', 'aria-label': 'Play video' },
-        on: {
-            click: () => {
-                frame.replaceChildren(el('iframe', {
-                    attrs: {
-                        src: `${video.embed_url}?autoplay=1`,
-                        title: 'YouTube video',
-                        allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
-                        referrerpolicy: 'strict-origin-when-cross-origin',
-                        allowfullscreen: true,
-                    },
-                }));
-                frame.querySelector('iframe').focus();
-            },
+/** Swaps the facade for the player. The button carries the embed URL, so it works the same for markup from the server. */
+function playVideo(play) {
+    const frame = play.closest('.ui-video');
+    frame.replaceChildren(el('iframe', {
+        attrs: {
+            src: `${play.dataset.embedUrl}?autoplay=1`,
+            title: 'YouTube video',
+            allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+            referrerpolicy: 'strict-origin-when-cross-origin',
+            allowfullscreen: true,
         },
-    }, [
-        el('img', { attrs: { src: `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`, alt: '', loading: 'lazy', width: 480, height: 360 } }),
-        el('span', { className: 'ui-video-icon' }, [icon('ph-fill ph-play')]),
+    }));
+    frame.querySelector('iframe').focus();
+}
+
+/** Click-to-load facade: only a thumbnail until the tap, so a modal stays light on phones. tutorial.php prints the same markup. */
+function videoFacade(video) {
+    return el('div', { className: 'ui-video' }, [
+        el('button', {
+            className: 'ui-video-play',
+            attrs: { type: 'button', 'aria-label': 'Play video', 'data-embed-url': video.embed_url },
+            on: { click: (event) => playVideo(event.currentTarget) },
+        }, [
+            el('img', { attrs: { src: `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`, alt: '', loading: 'lazy', width: 480, height: 360 } }),
+            el('span', { className: 'ui-video-icon' }, [icon('ph-fill ph-play')]),
+        ]),
     ]);
-    frame.append(play);
-    return frame;
+}
+
+/** Wires facades that came from the server (the public tutorial page). */
+export function wireVideoFacades(root = document) {
+    root.querySelectorAll('.ui-video-play[data-embed-url]').forEach((play) => {
+        play.addEventListener('click', () => playVideo(play));
+    });
 }
 
 /** body_html is sanitized by the server on save and on read. DOMParser never runs scripts while parsing. */

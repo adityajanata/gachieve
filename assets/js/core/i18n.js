@@ -54,6 +54,11 @@ export function formatTime(timestamp) {
     return new Intl.DateTimeFormat(locales[lang], { hour: '2-digit', minute: '2-digit', hour12: false }).format(timestamp);
 }
 
+/** "7 Nov 2026 12.30": the credit time of a tutorial. */
+export function formatDateTime(timestamp) {
+    return `${formatDate(timestamp)} ${formatTime(timestamp)}`;
+}
+
 export function setLang(next) {
     if (next === lang || !dictionaries[next]) return;
     lang = next;

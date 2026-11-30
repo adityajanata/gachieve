@@ -104,6 +104,7 @@ When a stage title differs from the achievement name (for example stage 3 of "Zo
 - Tutorials are **multi-language (ID and EN)**. Only one language is required. If the active language has no content, the modal shows a default notice that the tutorial is not yet available in that language.
 - **Mobile friendly and light**: video uses a click-to-load facade (thumbnail first, iframe only after a tap) with a responsive 16:9 container; images are lazy-loaded, responsive, and capped in width; the modal is full-screen on small devices.
 - Tutorials are written in a **TinyMCE** rich-text editor (see 5.7) by Contributors and Administrators.
+- Every published tutorial also has its own public page per language, `/id/tutorial/{achievement id}/{slug}` and `/en/tutorial/...`, rendered on the server so search engines can index it, plus a hub page per language that lists them all (Decisions Log 68). The modal links to it with **Open Page**.
 
 **Tutorial content rules**
 
@@ -312,9 +313,11 @@ The project root is the web root (InfinityFree only gives `htdocs/`, so there is
 genshin-achievements/
 ├── index.php                  Tracker page (Guest and signed-in)
 ├── privacy.php                Privacy policy, ID and EN in one page (Decisions Log 67)
+├── tutorial.php               Public page of one tutorial, served as /{lang}/tutorial/{id}/{slug} (Decisions Log 68)
+├── tutorials.php              Tutorial hub per language, served as /{lang}/tutorial/ (Decisions Log 68)
 ├── robots.php                 Served as /robots.txt (rewrite), built from config (Decisions Log 64)
 ├── sitemap.php                Served as /sitemap.xml (rewrite), built from config (Decisions Log 64)
-├── .htaccess                  Security headers, deny dotfiles, deny private folders, robots and sitemap rewrites
+├── .htaccess                  Security headers, deny dotfiles, deny private folders, robots, sitemap and tutorial page rewrites
 ├── .gitignore
 ├── README.md                  Local setup, import order, config keys
 │
@@ -355,7 +358,8 @@ genshin-achievements/
 │   │                          UploadService, UserService, AuditService,
 │   │                          RateLimitService
 │   ├── content/               AchievementCatalog (reads data/*.json for server checks),
-│   │                          HtmlSanitizer, VideoEmbed
+│   │                          HtmlSanitizer, VideoEmbed, TutorialPage (URLs, copy and
+│   │                          search text of the public tutorial pages)
 │   ├── cli/                   Command line only: validate-data.php (data validator), create-agent.php and agent-submit.php (writer agent, Decisions Log 62)
 │   └── views/                 Shared page parts: head, header, footer, studio-nav, studio-page
 │
@@ -364,12 +368,14 @@ genshin-achievements/
 │   ├── js/
 │   │   ├── core/              api.js, i18n.js, storage.js, toast.js, modal.js, dom.js,
 │   │   │                      motion.js, theme.js, theme-init.js, lang-init.js, badge.js,
-│   │   │                      tutorial-view.js, sky.js, tooltip.js
+│   │   │                      tutorial-view.js, sky.js, tooltip.js, page-shell.js (header
+│   │                      controls shared by every page)
 │   │   ├── i18n/              labels.id.js, labels.en.js (content labels only)
 │   │   ├── tracker/           catalog.js, search.js, progress.js, cards.js,
 │   │   │                      bulk-mark.js, bulk-inquiry.js, backup.js, account.js,
 │   │   │                      filters.js, category-nav.js, summary.js,
 │   │   │                      tutorial-modal.js, main.js, privacy.js (privacy page wiring),
+│   │   │                      tutorial-page.js (public tutorial pages and hub),
 │   │   │                      banner-init.js (classic script in head, before first paint:
 │   │   │                      guest banner guess from localStorage, so it causes no layout shift),
 │   │   │                      bulk-prompt.md (Bulk Mark AI prompt, owner-edited)
@@ -484,6 +490,7 @@ No open questions remain. Decisions taken:
 65. Visitor statistics use Cloudflare Web Analytics, chosen over Google Analytics 4 because it sets no cookie (so no consent banner), is lighter, and analytics plays no part in ranking. The beacon `https://static.cloudflareinsights.com/beacon.min.js` is loaded by `includes/views/head.php` with `defer` and `data-cf-beacon` holding the site token from the per-server config key `analytics.cf_beacon_token`; empty (the default) loads nothing, so local and staging send no data. It loads only on pages without `noindex`, which keeps it off the Studio. Cloudflare publishes the beacon with no version to pin, so it carries no SRI hash: the second exception beside Google's `gsi/client`. The CSP allows that exact script path in `script-src` and `https://cloudflareinsights.com/cdn-cgi/rum`, where it reports, in `connect-src`. The site does not need to be proxied through Cloudflare.
 66. The product is renamed from Genshin Achievements to **Gachieve** (supersedes the name in 37). The name comes from the config key `app.name`, so the wordmark, page titles and `og:site_name` follow it. The local folder and `app.base_path` keep `genshinachievements`, the local database keeps `genshinachievements_db`, and the comment in the frozen `schema.sql` keeps the old name.
 67. A privacy policy page, `privacy.php` in the root (M5). It holds the whole text in Indonesian and English as two `<article class="ui-lang-block" lang="…">` blocks, and `app.css` shows the one that matches `<html lang>`, so the ID / EN toggle switches it with no extra code. `assets/js/core/lang-init.js`, a classic script in the head of every page beside `theme-init.js`, sets `<html lang>` from the stored language before first paint, so an English reader never sees the Indonesian text first. `assets/js/tracker/privacy.js` wires only the shared header controls (theme, sky, language, header shadow) and switches the tab title. The page uses the header without tracker tools, so it has no search, Bulk Mark or Google sign-in button. It sets no `$pageDescription`, because `head.php` would point its canonical link at the tracker; it is still indexed, so the Cloudflare beacon loads there. The contact address is `admin@gachieve.com`, the policy cites Indonesia's Personal Data Protection Law (UU No. 27 Tahun 2022), and it sets no minimum age. The footer of every page links to it ("Kebijakan Privasi" / "Privacy Policy", label `privacyLink`), and the sitemap lists it with `lastmod` from the file time of `privacy.php` (extends 64). Any change to what the app collects, stores, shows or sends to a third party must update this page and its "last updated" date in both languages.
+68. Public tutorial pages (M5, supersedes the last sentence of 64). Every published tutorial gets a page per language, rendered on the server: `/id/tutorial/{achievement id}/{slug}` and `/en/tutorial/{achievement id}/{slug}`, with a language prefix on both so the two stay alike. The slug comes from the achievement name in that language (lower case ASCII, marks removed, other runs of characters become one hyphen); a missing or old slug answers with a 301 to the current address, and an unknown id or an achievement with no live tutorial answers 404. `/{lang}/tutorial/` is the hub: every published tutorial by category in data order, linked from the footer of every page ("Tutorial" / "Tutorials", label `tutorialsLink`, following the toggle). `.htaccess` rewrites both to `tutorial.php` and `tutorials.php`; there is no new API endpoint and no schema change. The page language comes from the URL, so `lang-init.js` is left out there; the ID | EN toggle moves to the same page in the other language and remembers the choice. A language version is indexed only when the live version has text or a video in that language; otherwise it still opens with the "not available" note but sends `noindex` and is left out of hreflang and the sitemap. Indexed versions carry a canonical link, `hreflang` for each indexed language plus `x-default` (Indonesian when it has content), `og:type` `article`, a meta description from the first 155 characters of the tutorial text (the achievement description when there is none), and JSON-LD `Article` and `BreadcrumbList`. The sitemap lists both hubs and every indexed language version with `xhtml:link` alternates and `lastmod` from the live version's `published_at` (`TutorialService::livePages`). The tracker modal keeps working as before and adds **Open Page** (`{lang}/tutorial/{id}`, which the 301 completes). Shared pieces used by more than one page live once: `core/page-shell.js` (header controls for the tracker, privacy, tutorial pages and the Studio), the video facade click in `core/tutorial-view.js` (modal and page), `wireAvatars` in `core/avatar.js`, and `formatDateTime` in `core/i18n.js`. Server text of these pages is in `TutorialPage`; the few labels the modal also shows (credit labels, language notes) exist once in PHP and once in `assets/js/i18n` because the server and the browser both render them.
 
 ## 12. Milestones
 

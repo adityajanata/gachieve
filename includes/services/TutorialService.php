@@ -12,21 +12,43 @@ final class TutorialService
     /** @return list<array{achievement_id: int, langs: list<string>, has_video: bool}> */
     public static function index(): array
     {
-        $rows = Database::pdo()->query(
-            'SELECT t.achievement_id, tr.lang, tr.video_id
-             FROM tutorials t
-             JOIN tutorial_translations tr ON tr.version_id = t.live_version_id
-             ORDER BY t.achievement_id, tr.lang'
-        )->fetchAll();
-
         $items = [];
-        foreach ($rows as $row) {
+        foreach (self::liveTranslationRows() as $row) {
             $id = (int) $row['achievement_id'];
             $items[$id] ??= ['achievement_id' => $id, 'langs' => [], 'has_video' => false];
             $items[$id]['langs'][] = $row['lang'];
             $items[$id]['has_video'] = $items[$id]['has_video'] || $row['video_id'] !== null;
         }
         return array_values($items);
+    }
+
+    /**
+     * Every live tutorial for the public tutorial pages and the sitemap: when the live version went live,
+     * and the languages it has content in (a translation row exists only when it holds text or a video).
+     *
+     * @return array<int, array{published_at: string, langs: list<string>}> Keyed by achievement id
+     */
+    public static function livePages(): array
+    {
+        $pages = [];
+        foreach (self::liveTranslationRows() as $row) {
+            $id = (int) $row['achievement_id'];
+            $pages[$id] ??= ['published_at' => (string) Time::iso($row['published_at']), 'langs' => []];
+            $pages[$id]['langs'][] = $row['lang'];
+        }
+        return $pages;
+    }
+
+    /** @return list<array{achievement_id: mixed, lang: string, video_id: ?string, published_at: string}> */
+    private static function liveTranslationRows(): array
+    {
+        return Database::pdo()->query(
+            'SELECT t.achievement_id, tr.lang, tr.video_id, v.published_at
+             FROM tutorials t
+             JOIN tutorial_versions v ON v.id = t.live_version_id
+             JOIN tutorial_translations tr ON tr.version_id = v.id
+             ORDER BY t.achievement_id, tr.lang'
+        )->fetchAll();
     }
 
     /** @return array<string, mixed>|null The live version, or null when there is no tutorial yet. */

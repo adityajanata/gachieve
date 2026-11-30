@@ -26,7 +26,7 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 **Fan-site rules**
 
-- Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", and under it a link to the privacy policy (4.6).
+- Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", and under it links to the tutorial hub (4.7) and the privacy policy (4.6).
 - No official game logos, character art, achievement icons or HoYoverse fonts. Visual flavor comes from color, shape and Phosphor icons only.
 - **One owner-approved exception:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers. It is never used as decoration, a logo or a background (see 2.3).
 
@@ -112,7 +112,7 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 | `caption` | 12 / 16 | 500 | Version chip, timestamps, counters |
 | `button` | 14 / 20 | 600 | All button labels |
 
-- Body text max width 65 characters (tutorial body, descriptions in wide layouts).
+- Body text max width 100 characters (`.ui-prose`: tutorial body, privacy page, descriptions in wide layouts).
 - No uppercase tracking labels above sections. Headings alone are enough.
 - Emphasis inside text uses Poppins 600, never another family.
 
@@ -412,6 +412,7 @@ Numbers in the sketches below are examples only.
 - Video: 16:9 facade with the YouTube thumbnail and a large play button; the iframe (`youtube-nocookie.com`) loads only after a tap. Rounded `--radius-card`.
 - Body: sanitized HTML with prose styles (headings, lists, quotes with an accent left border, images max width 100% with `--radius-card`, links in `--accent`).
 - No tutorial: empty state "Tutorial untuk achievement ini belum tersedia." plus, for Contributors, **Write Tutorial**.
+- Under the body, **Open Page** (ghost, `arrow-square-out` icon) opens the tutorial's public page (4.7).
 
 ### 4.4 Profile and My Points
 
@@ -435,9 +436,16 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 ### 4.6 Privacy policy (`privacy.php`)
 
 - **Header:** wordmark, language toggle and theme toggle only; no search, Bulk Mark or sign-in.
-- **Body:** one `.ui-doc` panel, centered, max width 800 px: `--surface`, 1 px `--border`, `--radius-card`, padding 24 / 16 on mobile and 32 / 40 from 768 px. Inside, the shared `.ui-prose` styles at 65 characters wide. Title in `h1`, "Terakhir diperbarui" / "Last updated" date under it in `caption` `--text-subtle`, sections in `h2`, links in `--accent`.
+- **Body:** one `.ui-doc` panel, centered, max width 800 px: `--surface`, 1 px `--border`, `--radius-card`, padding 24 / 16 on mobile and 32 / 40 from 768 px. Inside, the shared `.ui-prose` styles (100 characters wide, so the 800 px panel sets the width). Title in `h1`, "Terakhir diperbarui" / "Last updated" date under it in `caption` `--text-subtle`, sections in `h2`, links in `--accent`.
 - **Language:** both languages are in the page; only the block that matches `<html lang>` shows, and the tab title follows the toggle ("Kebijakan Privasi | Gachieve" / "Privacy Policy | Gachieve").
-- **Footer link** (every page): "Kebijakan Privasi" / "Privacy Policy" under the fan-made line, `caption`, `--text-muted`, underlined, `--accent` on hover, 44 px tall hit area.
+- **Footer links** (every page): "Tutorial" / "Tutorials" and "Kebijakan Privasi" / "Privacy Policy" in one row under the fan-made line, `caption`, `--text-muted`, underlined, `--accent` on hover, 44 px tall hit area.
+
+### 4.7 Public tutorial pages (`tutorial.php`, `tutorials.php`)
+
+- **Header:** as the privacy page (wordmark, language toggle, theme toggle). The language comes from the URL; the toggle opens the same page in the other language.
+- **Tutorial page:** one `.ui-doc` panel (as 4.6). Top: breadcrumb links (site name, then "Tutorial" / "Tutorials") in `caption`, underlined, with a `caret-right` icon between them; the `h1` "Cara Mendapatkan Achievement {nama}" / "How to Get the {name} Achievement"; a row with the category chip, the version chip and the Primogem total; the achievement description in `small` `--text-muted`. Then the same credit row, language notes, video facade and prose as the modal (4.3), all rendered on the server. Times print in UTC and switch to the reader's local time once the script runs. Last, **Open Tracker** (secondary, `list-checks` icon).
+- **Hub:** the same panel with the `h1` "Tutorial Achievement Genshin Impact" / "Genshin Impact Achievement Guides" and one intro line, then each category as an `h2` with a count chip and its tutorials as a plain list of links (15 / 24, 44 px rows, bottom divider, `--accent` on hover). No tutorials yet: the empty state (3.9) with one sentence.
+- **Not found:** the panel holds the empty state, "Tutorial ini tidak ditemukan..." and **All Tutorials** (secondary) to the hub.
 
 ---
 

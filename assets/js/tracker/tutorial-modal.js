@@ -2,7 +2,7 @@
 import { apiGet } from '../core/api.js';
 import { avatar } from '../core/avatar.js';
 import { el, icon } from '../core/dom.js';
-import { formatDate, formatTime, getLang, t } from '../core/i18n.js';
+import { formatDateTime, getLang, t } from '../core/i18n.js';
 import { openDialog } from '../core/modal.js';
 import { renderTutorial } from '../core/tutorial-view.js';
 
@@ -20,7 +20,7 @@ function creditPerson(labelKey, author, publishedAt) {
                 author.top_badge_title ? el('span', { className: 'ui-meta-chip', text: author.top_badge_title }) : null,
             ]),
             el('p', { className: 'ui-credit-date' }, [
-                el('time', { text: `${formatDate(date)} ${formatTime(date)}`, attrs: { datetime: publishedAt } }),
+                el('time', { text: formatDateTime(date), attrs: { datetime: publishedAt } }),
             ]),
         ]),
     ]);
@@ -35,6 +35,14 @@ function credit(tutorial) {
             : creditPerson('tutorialPublishedBy', tutorial.author, tutorial.published_at),
         first ? creditPerson('tutorialEditedBy', tutorial.author, tutorial.published_at) : null,
     ]);
+}
+
+/** The tutorial's own page. Without a slug the server answers with a 301 to the current address. */
+function pageLink(item) {
+    return el('a', {
+        className: 'ui-btn ui-btn-ghost ui-tutorial-page-link',
+        attrs: { href: `${getLang()}/tutorial/${item.key}` },
+    }, [icon('ph ph-arrow-square-out'), el('span', { text: 'Open Page' })]);
 }
 
 function loading() {
@@ -64,7 +72,7 @@ export function createTutorialModal({ getRole }) {
         try {
             const tutorial = await apiGet('tutorials', 'get', { achievement_id: item.key });
             slot.replaceChildren(...(tutorial
-                ? [credit(tutorial), renderTutorial(tutorial.content, getLang())]
+                ? [credit(tutorial), renderTutorial(tutorial.content, getLang()), pageLink(item)]
                 : [emptyState(item)]));
         } catch {
             slot.replaceChildren(el('div', { className: 'ui-empty' }, [

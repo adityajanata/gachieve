@@ -19,6 +19,9 @@ final class AchievementCatalog
     /** @var array<int, string>|null */
     private static ?array $versions = null;
 
+    /** @var array<string, array<int, array<string, mixed>>> */
+    private static array $byKey = [];
+
     /** @return list<array<string, mixed>> */
     public static function items(string $lang): array
     {
@@ -79,6 +82,22 @@ final class AchievementCatalog
             }
         }
         return self::$versions;
+    }
+
+    /**
+     * One achievement in one language, found by its key (first stage id).
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function item(int $achievementId, string $lang): ?array
+    {
+        if (!isset(self::$byKey[$lang])) {
+            self::$byKey[$lang] = [];
+            foreach (self::items($lang) as $item) {
+                self::$byKey[$lang][$item['id'][0]] = $item;
+            }
+        }
+        return self::$byKey[$lang][$achievementId] ?? null;
     }
 
     public static function hasAchievement(int $achievementId): bool

@@ -6,14 +6,26 @@ declare(strict_types=1);
  * @var string $pageTitle
  * @var string|null $pageDescription Meta and Open Graph description; pages without one are not meant for search
  * @var bool|null $pageNoindex Keeps the page out of search results (Studio)
+ * @var string|null $pageLang Language fixed by the URL (tutorial pages); null follows the stored ID | EN choice
+ * @var string|null $pageCanonical Path under app.url for the canonical link and og:url; '' is the tracker
+ * @var array<string, string>|null $pageAlternates hreflang => path for each language version; the first is x-default
+ * @var string|null $pageOgType Open Graph type, website unless set
+ * @var list<array<string, mixed>>|null $pageJsonLd Structured data blocks
  */
 $pageDescription ??= null;
 $pageNoindex ??= false;
+$pageLang ??= null;
+$pageCanonical ??= '';
+$pageAlternates ??= [];
+$pageOgType ??= 'website';
+$pageJsonLd ??= [];
 $appUrl = (string) Config::get('app.url');
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$htmlLang = $pageLang ?? 'id';
+$ogLocales = ['id' => 'id_ID', 'en' => 'en_US'];
 ?>
 <!doctype html>
-<html lang="id">
+<html lang="<?= $escape($htmlLang) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,21 +36,32 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
     <?php endif; ?>
     <?php if ($pageDescription !== null): ?>
     <meta name="description" content="<?= $escape($pageDescription) ?>">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="<?= $escape($pageOgType) ?>">
     <meta property="og:site_name" content="<?= $escape((string) Config::get('app.name')) ?>">
     <meta property="og:title" content="<?= $escape($pageTitle) ?>">
     <meta property="og:description" content="<?= $escape($pageDescription) ?>">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale" content="<?= $ogLocales[$htmlLang] ?>">
+    <meta property="og:locale:alternate" content="<?= $ogLocales[$htmlLang === 'id' ? 'en' : 'id'] ?>">
     <meta name="twitter:card" content="summary">
     <?php if ($appUrl !== ''): ?>
-    <link rel="canonical" href="<?= $escape($appUrl) ?>">
-    <meta property="og:url" content="<?= $escape($appUrl) ?>">
+    <link rel="canonical" href="<?= $escape($appUrl . $pageCanonical) ?>">
+    <meta property="og:url" content="<?= $escape($appUrl . $pageCanonical) ?>">
+    <?php foreach ($pageAlternates as $hreflang => $path): ?>
+    <link rel="alternate" hreflang="<?= $escape($hreflang) ?>" href="<?= $escape($appUrl . $path) ?>">
+    <?php endforeach; ?>
+    <?php if ($pageAlternates !== []): ?>
+    <link rel="alternate" hreflang="x-default" href="<?= $escape($appUrl . reset($pageAlternates)) ?>">
     <?php endif; ?>
+    <?php endif; ?>
+    <?php foreach ($pageJsonLd as $block): ?>
+    <script type="application/ld+json"><?= json_encode($block, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <?php endforeach; ?>
     <?php endif; ?>
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
     <script src="assets/js/core/theme-init.js"></script>
+    <?php if ($pageLang === null): ?>
     <script src="assets/js/core/lang-init.js"></script>
+    <?php endif; ?>
     <?php if ($trackerTools ?? true): ?>
     <script src="assets/js/tracker/banner-init.js"></script>
     <?php endif; ?>
