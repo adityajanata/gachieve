@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 // Served as /sitemap.xml through .htaccess. Public pages: the tracker, the privacy policy,
-// the tutorial hubs and every tutorial page in each language it has content in (PRD Decisions Log 68).
+// the tutorial hubs, every tutorial page in each language it has content in (PRD Decisions Log 68),
+// and the category index and pages in both languages (PRD Decisions Log 69).
 require __DIR__ . '/includes/bootstrap.php';
 
 $appUrl = (string) Config::get('app.url');
@@ -27,17 +28,26 @@ $urls = [
     ['path' => 'privacy.php', 'lastmod' => gmdate('Y-m-d', (int) filemtime(__DIR__ . '/privacy.php')), 'alternates' => []],
 ];
 
+/** One entry per language version, each naming all the versions as alternates. */
+$addVersions = static function (array $langs, callable $pathFor, string $lastmod) use (&$urls): void {
+    $alternates = PublicPage::alternates($langs, $pathFor);
+    foreach ($alternates as $path) {
+        $urls[] = ['path' => $path, 'lastmod' => $lastmod, 'alternates' => $alternates];
+    }
+};
+
 $pages = TutorialService::livePages();
 $hubModified = $pages === [] ? $dataModified : $day(max(array_column($pages, 'published_at')));
-$hubAlternates = TutorialPage::alternates(null, AchievementCatalog::LANGS);
-foreach ($hubAlternates as $path) {
-    $urls[] = ['path' => $path, 'lastmod' => $hubModified, 'alternates' => $hubAlternates];
-}
+$addVersions(AchievementCatalog::LANGS, static fn (string $l): string => PublicPage::tutorialPath($l), $hubModified);
 foreach ($pages as $achievementId => $page) {
-    $alternates = TutorialPage::alternates($achievementId, $page['langs']);
-    foreach ($alternates as $path) {
-        $urls[] = ['path' => $path, 'lastmod' => $day($page['published_at']), 'alternates' => $alternates];
-    }
+    $addVersions($page['langs'], static fn (string $l): string => PublicPage::tutorialPath($l, $achievementId), $day($page['published_at']));
+}
+
+// Category pages show the data and which achievements have a tutorial.
+$categoryModified = max($dataModified, $hubModified);
+$addVersions(AchievementCatalog::LANGS, static fn (string $l): string => PublicPage::categoryPath($l), $categoryModified);
+foreach (array_keys(AchievementCatalog::groups('id')) as $groupId) {
+    $addVersions(AchievementCatalog::LANGS, static fn (string $l): string => PublicPage::categoryPath($l, $groupId), $categoryModified);
 }
 
 header('Content-Type: application/xml; charset=utf-8');

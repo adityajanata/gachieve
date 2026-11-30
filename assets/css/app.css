@@ -160,19 +160,31 @@ html:not([lang="en"]) .ui-lang-block[lang="en"], html[lang="en"] .ui-lang-block[
 .ui-doc h1 { margin: 0 0 4px; font-size: 24px; line-height: 32px; font-weight: 600; }
 .ui-doc .ui-doc-meta { margin-bottom: 24px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
 
-/* Public tutorial pages (DESIGN 4.7): one tutorial, and the hub of every tutorial by category. */
-.trk-tut-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
-.trk-tut-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: underline; }
-.trk-tut-crumbs a:hover { color: var(--accent); }
-.trk-tut-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; }
-.trk-tut-reward { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.trk-tut-desc { margin: 0 0 24px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
-.trk-tut-tracker { margin-top: 32px; }
-.trk-tut-group + .trk-tut-group { margin-top: 24px; }
-.trk-tut-group h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 600; }
-.trk-tut-group ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.trk-tut-group a { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 15px; line-height: 24px; }
-.trk-tut-group a:hover { color: var(--accent); }
+/* Public pages that search engines index (DESIGN 4.7, 4.8): tutorials, categories, and their hub and index. */
+.trk-pub-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
+.trk-pub-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: underline; }
+.trk-pub-crumbs a:hover { color: var(--accent); }
+.trk-pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; }
+.trk-pub-chip-link { text-decoration: underline; }
+.trk-pub-chip-link:hover { color: var(--accent); }
+.trk-pub-reward { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.trk-pub-desc { margin: 0 0 24px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.trk-pub-tracker { margin-top: 32px; }
+.trk-pub-group + .trk-pub-group { margin-top: 24px; }
+.trk-pub-group h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.trk-pub-group h2 a:hover { color: var(--accent); }
+.trk-pub-links { display: grid; margin: 0; padding: 0; list-style: none; }
+.trk-pub-links a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text); font-size: 15px; line-height: 24px; }
+.trk-pub-links a:hover { color: var(--accent); }
+.trk-pub-link-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.trk-pub-achievements { display: grid; margin: 0; padding: 0; list-style: none; }
+/* Wonders of the World lists 980 achievements: rows off screen skip layout and paint until they come near. */
+.trk-pub-achievement { padding: 16px 0; border-bottom: 1px solid var(--border); content-visibility: auto; contain-intrinsic-size: auto 112px; }
+.trk-pub-achievement h2 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.trk-pub-achievement .trk-pub-desc { margin: 0; }
+.trk-pub-achievement .trk-pub-meta { margin: 8px 0 0; }
+.trk-pub-tutorial-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; line-height: 20px; font-weight: 600; }
+.trk-pub-tutorial-link:hover { color: var(--accent-strong); text-decoration: underline; }
 .ui-tutorial-page-link { justify-self: start; margin-top: 16px; }
 
 /* Buttons */

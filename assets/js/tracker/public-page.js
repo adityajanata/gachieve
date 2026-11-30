@@ -1,5 +1,5 @@
-// Public tutorial pages (tutorial.php, tutorials.php). The server renders the content in the URL's
-// language, so the ID | EN toggle moves to the same page in the other language.
+// Public pages whose language comes from the URL: tutorials, categories, and their hub and index.
+// The server renders the content in that language, so the ID | EN toggle moves to the same page in the other one.
 import { wireAvatars } from '../core/avatar.js';
 import { formatDateTime, onLangChange, setLang } from '../core/i18n.js';
 import { initPageShell } from '../core/page-shell.js';

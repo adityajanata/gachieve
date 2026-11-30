@@ -9,64 +9,54 @@ require __DIR__ . '/includes/bootstrap.php';
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 
 $lang = $_GET['lang'] ?? null;
-if (!TutorialPage::isLang($lang)) {
-    header('Location: ' . Config::get('app.base_path') . TutorialPage::path('id'), true, 301);
+if (!PublicPage::isLang($lang)) {
+    header('Location: ' . Config::get('app.base_path') . PublicPage::tutorialPath('id'), true, 301);
     exit;
 }
 
-// Categories and achievements in data order, as in the tracker.
+// Categories and achievements in the tracker's order, keeping only those with a live tutorial.
 $pages = TutorialService::livePages();
 $groups = [];
-foreach (AchievementCatalog::items($lang) as $item) {
-    $achievementId = (int) $item['id'][0];
-    if (isset($pages[$achievementId])) {
-        $groups[$item['achievementGroupId']] ??= ['name' => (string) $item['achievementGroupName'], 'items' => []];
-        $groups[$item['achievementGroupId']]['items'][] = [
-            'name' => (string) $item['name'],
-            'path' => TutorialPage::path($lang, $achievementId),
-        ];
+foreach (AchievementCatalog::groups($lang) as $groupId => $group) {
+    $items = array_values(array_filter($group['items'], static fn (array $item): bool => isset($pages[$item['id'][0]])));
+    if ($items !== []) {
+        $groups[$groupId] = ['name' => $group['name'], 'items' => $items];
     }
 }
 
-$title = TutorialPage::copy($lang, 'hubTitle');
+$title = PublicPage::copy($lang, 'hubTitle');
+$pathFor = static fn (string $l): string => PublicPage::tutorialPath($l);
 $pageTitle = $title . ' | ' . Config::get('app.name');
-$pageDescription = TutorialPage::copy($lang, 'hubIntro');
-$pageCanonical = TutorialPage::path($lang);
-$pageAlternates = TutorialPage::alternates(null, AchievementCatalog::LANGS);
+$pageDescription = PublicPage::copy($lang, 'hubIntro');
+$pageCanonical = PublicPage::tutorialPath($lang);
+$pageAlternates = PublicPage::alternates(AchievementCatalog::LANGS, $pathFor);
 $pageLang = $lang;
-$trackerTools = false;
+$pageScript = 'public-page';
+$langUrlsJson = PublicPage::langUrlsJson($pathFor);
 
-require __DIR__ . '/includes/views/head.php';
+require __DIR__ . '/includes/views/public-open.php';
 ?>
-<body data-lang-urls="<?= $escape(TutorialPage::langUrlsJson(null)) ?>">
-<div id="ui-app-root" class="ui-page">
-    <?php require __DIR__ . '/includes/views/header.php'; ?>
-
-    <main class="ui-content">
-        <article class="ui-doc trk-tut">
+        <article class="ui-doc trk-pub">
             <h1><?= $escape($title) ?></h1>
-            <p class="trk-tut-desc"><?= $escape($pageDescription) ?></p>
+            <p class="trk-pub-desc"><?= $escape($pageDescription) ?></p>
             <?php if ($groups === []): ?>
             <div class="ui-empty">
                 <i class="ph ph-book-open" aria-hidden="true"></i>
-                <p><?= $escape(TutorialPage::copy($lang, 'hubEmpty')) ?></p>
+                <p><?= $escape(PublicPage::copy($lang, 'hubEmpty')) ?></p>
             </div>
             <?php endif; ?>
-            <?php foreach ($groups as $group): ?>
-            <section class="trk-tut-group">
-                <h2><?= $escape($group['name']) ?> <span class="ui-meta-chip"><?= count($group['items']) ?></span></h2>
-                <ul>
-                    <?php foreach ($group['items'] as $link): ?>
-                    <li><a href="<?= $escape($link['path']) ?>"><?= $escape($link['name']) ?></a></li>
+            <?php foreach ($groups as $groupId => $group): ?>
+            <section class="trk-pub-group">
+                <h2>
+                    <a href="<?= $escape(PublicPage::categoryPath($lang, $groupId)) ?>"><?= $escape($group['name']) ?></a>
+                    <span class="ui-meta-chip"><?= count($group['items']) ?></span>
+                </h2>
+                <ul class="trk-pub-links">
+                    <?php foreach ($group['items'] as $item): ?>
+                    <li><a href="<?= $escape(PublicPage::tutorialPath($lang, (int) $item['id'][0])) ?>"><?= $escape((string) $item['name']) ?></a></li>
                     <?php endforeach; ?>
                 </ul>
             </section>
             <?php endforeach; ?>
         </article>
-    </main>
-
-    <?php require __DIR__ . '/includes/views/footer.php'; ?>
-</div>
-<script type="module" src="assets/js/tracker/tutorial-page.js"></script>
-</body>
-</html>
+<?php require __DIR__ . '/includes/views/public-close.php'; ?>

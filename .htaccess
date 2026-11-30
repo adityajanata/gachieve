@@ -15,9 +15,12 @@ AddType "text/markdown; charset=utf-8" .md
     RewriteRule ^robots\.txt$ robots.php [L]
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     # Public tutorial pages (PRD Decisions Log 68): the hub per language and one page per tutorial.
-    # tutorial.php sends a missing or old slug to the current address with a 301.
+    # The pages send a missing or old slug to the current address with a 301.
     RewriteRule ^(id|en)/tutorial/?$ tutorials.php?lang=$1 [L,QSA]
     RewriteRule ^(id|en)/tutorial/([0-9]+)(?:/([a-z0-9-]*))?/?$ tutorial.php?lang=$1&id=$2&slug=$3 [L,QSA]
+    # Category pages (PRD Decisions Log 69), same shape as the tutorial pages.
+    RewriteRule ^(id|en)/category/?$ categories.php?lang=$1 [L,QSA]
+    RewriteRule ^(id|en)/category/([0-9]+)(?:/([a-z0-9-]*))?/?$ category.php?lang=$1&id=$2&slug=$3 [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>

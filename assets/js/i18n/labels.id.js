@@ -7,6 +7,7 @@ export const labels = {
     guestBanner: 'Progres disimpan di browser ini. Masuk untuk menyimpannya ke akun.',
     offlineBanner: 'Anda sedang offline. Perubahan belum tersimpan.',
     privacyLink: 'Kebijakan Privasi',
+    categoriesLink: 'Kategori',
     tutorialsLink: 'Tutorial',
     importMerged: '{count} stage dari browser ini sudah digabung ke akun Anda',
     welcome: 'Selamat datang, {name}',

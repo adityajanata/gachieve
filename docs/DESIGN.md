@@ -26,7 +26,7 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 **Fan-site rules**
 
-- Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", and under it links to the tutorial hub (4.7) and the privacy policy (4.6).
+- Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", and under it links to the tutorial hub (4.7), the category index (4.8) and the privacy policy (4.6).
 - No official game logos, character art, achievement icons or HoYoverse fonts. Visual flavor comes from color, shape and Phosphor icons only.
 - **One owner-approved exception:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers. It is never used as decoration, a logo or a background (see 2.3).
 
@@ -365,6 +365,7 @@ Numbers in the sketches below are examples only.
 - **Filters** (all combine with search): status (All, Done, On progress, Not done; On progress shows achievements with some stages done but not all, which in the data means a 3-stage achievement with 1 or 2 done, and Not done still includes them; the label is "On progress" in both languages; in the phone sheet below 480 px the four options form a 2 by 2 grid), version (1.0 to 7.1, multi-select), has tutorial and hidden (on/off segments; hidden shows only achievements marked hidden in the data), sort (Default order, Name A to Z, Version newest, Version oldest). Version and sort are both dropdown buttons that open a panel under them; sort reads "Urutkan" and, for any order but the default, "Urutkan: Versi terbaru"; picking an order applies it and closes the panel, and the active one has a check. In the bar the sort panel opens toward the left.
 - **Rendering large lists:** rows render in chunks of 50 per category or result set. An IntersectionObserver near the end loads the next chunk, with a **Load more** button as fallback. This keeps "Keajaiban Dunia" (980 rows) light on phones.
 - **Search results:** replace the category view with one list grouped by category headings, matched words highlighted with `--accent-soft` background.
+- **Linked category:** `?category={id}` (from **Open Tracker** on the public pages, 4.7 and 4.8) selects that category once the data loads, scrolls its chip into view on mobile, and is removed from the address. An unknown id leaves All categories.
 
 **Tablet (768 to 1023 px):** sidebar becomes the horizontal chip row (as mobile); filters stay inline; Bulk Mark is an icon button (as mobile), so the search field keeps its width.
 
@@ -438,14 +439,21 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Header:** wordmark, language toggle and theme toggle only; no search, Bulk Mark or sign-in.
 - **Body:** one `.ui-doc` panel, centered, max width 800 px: `--surface`, 1 px `--border`, `--radius-card`, padding 24 / 16 on mobile and 32 / 40 from 768 px. Inside, the shared `.ui-prose` styles (100 characters wide, so the 800 px panel sets the width). Title in `h1`, "Terakhir diperbarui" / "Last updated" date under it in `caption` `--text-subtle`, sections in `h2`, links in `--accent`.
 - **Language:** both languages are in the page; only the block that matches `<html lang>` shows, and the tab title follows the toggle ("Kebijakan Privasi | Gachieve" / "Privacy Policy | Gachieve").
-- **Footer links** (every page): "Tutorial" / "Tutorials" and "Kebijakan Privasi" / "Privacy Policy" in one row under the fan-made line, `caption`, `--text-muted`, underlined, `--accent` on hover, 44 px tall hit area.
+- **Footer links** (every page): "Tutorial" / "Tutorials", "Kategori" / "Categories" and "Kebijakan Privasi" / "Privacy Policy" in one row under the fan-made line, `caption`, `--text-muted`, underlined, `--accent` on hover, 44 px tall hit area.
 
 ### 4.7 Public tutorial pages (`tutorial.php`, `tutorials.php`)
 
 - **Header:** as the privacy page (wordmark, language toggle, theme toggle). The language comes from the URL; the toggle opens the same page in the other language.
-- **Tutorial page:** one `.ui-doc` panel (as 4.6). Top: breadcrumb links (site name, then "Tutorial" / "Tutorials") in `caption`, underlined, with a `caret-right` icon between them; the `h1` "Cara Mendapatkan Achievement {nama}" / "How to Get the {name} Achievement"; a row with the category chip, the version chip and the Primogem total; the achievement description in `small` `--text-muted`. Then the same credit row, language notes, video facade and prose as the modal (4.3), all rendered on the server. Times print in UTC and switch to the reader's local time once the script runs. Last, **Open Tracker** (secondary, `list-checks` icon).
-- **Hub:** the same panel with the `h1` "Tutorial Achievement Genshin Impact" / "Genshin Impact Achievement Guides" and one intro line, then each category as an `h2` with a count chip and its tutorials as a plain list of links (15 / 24, 44 px rows, bottom divider, `--accent` on hover). No tutorials yet: the empty state (3.9) with one sentence.
+- **Tutorial page:** one `.ui-doc` panel (as 4.6). Top: breadcrumb links (site name, then "Tutorial" / "Tutorials") in `caption`, underlined, with a `caret-right` icon between them; the `h1` "Cara Mendapatkan Achievement {nama}" / "How to Get the {name} Achievement"; a row with the category chip, the version chip and the Primogem total; the achievement description in `small` `--text-muted`. The category chip links to the category page (4.8). Then the same credit row, language notes, video facade and prose as the modal (4.3), all rendered on the server. Times print in UTC and switch to the reader's local time once the script runs. Last, **Open Tracker** (secondary, `list-checks` icon), which opens the tracker on this achievement's category (4.1).
+- **Hub:** the same panel with the `h1` "Tutorial Achievement Genshin Impact" / "Genshin Impact Achievement Guides" and one intro line, then each category as an `h2` that links to its category page, with a count chip and its tutorials as a plain list of links (15 / 24, 44 px rows, bottom divider, `--accent` on hover). No tutorials yet: the empty state (3.9) with one sentence.
 - **Not found:** the panel holds the empty state, "Tutorial ini tidak ditemukan..." and **All Tutorials** (secondary) to the hub.
+
+### 4.8 Public category pages (`category.php`, `categories.php`)
+
+- **Header and panel:** as 4.7, with the breadcrumb "Gachieve > Kategori" / "Gachieve > Categories".
+- **Category page:** `h1` "Daftar Achievement {Kategori} Genshin Impact" / "{Category} Achievements in Genshin Impact", one intro line with the count and Primogem total (`small`, `--text-muted`), then every achievement as a row: name (`h3` size in an `h2`), description (`small`, `--text-muted`), and a row of the version chip, the Hidden chip, the Primogem total and, when a tutorial is live, **Baca tutorial** / **Read the tutorial** (accent text link, Fill `book-open`, 44 px tall). Rows split with a 1 px `--border` bottom divider and use `content-visibility: auto`. Last, **Open Tracker** to the tracker on this category.
+- **Index:** `h1` "Kategori Achievement Genshin Impact" / "Genshin Impact Achievement Categories", one intro line, then the categories as a plain list of links in data order: the name on the left and, on the right in `caption` `--text-muted`, "{n} achievement" and the Primogem total. Rows as the hub list in 4.7.
+- **Not found:** the empty state with "Kategori ini tidak ditemukan..." and **All Categories** (secondary) to the index.
 
 ---
 

@@ -38,6 +38,8 @@ let catalog = null;
 let signedIn = false;
 let sessionBoot = null;
 let activeGroupId = null;
+// ?category= from the public pages' Open Tracker opens that category once (DESIGN 4.1).
+let linkedGroupId = takeLinkedCategory();
 let query = '';
 let loadToken = 0;
 
@@ -274,6 +276,16 @@ async function loadSession() {
     if (signedIn && !progress.isCloud()) await progress.useCloud();
 }
 
+/** Reads ?category= and removes it from the address, so a reload or a shared link starts clean. */
+function takeLinkedCategory() {
+    const url = new URL(window.location.href);
+    const value = url.searchParams.get('category');
+    if (value === null) return null;
+    url.searchParams.delete('category');
+    window.history.replaceState(null, '', url);
+    return /^\d+$/.test(value) ? Number(value) : null;
+}
+
 async function loadData() {
     const token = ++loadToken;
     if (!isCatalogLoaded(getLang())) list.showLoading(listSkeleton);
@@ -284,10 +296,14 @@ async function loadData() {
         catalog = next;
         filters.setVersions(catalog.versions);
         nav.build(catalog);
+        const linked = linkedGroupId !== null && catalog.groups.some((group) => group.id === linkedGroupId);
+        if (linked) activeGroupId = linkedGroupId;
+        linkedGroupId = null;
         refreshCounts();
         filterBar.inert = false;
         bulkOpenButton.disabled = false;
         renderList();
+        if (linked) nav.revealActive(activeGroupId);
     } catch (error) {
         if (token !== loadToken) return;
         console.error(error);

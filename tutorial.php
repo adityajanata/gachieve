@@ -6,85 +6,69 @@ declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 
 $siteName = (string) Config::get('app.name');
-$basePath = (string) Config::get('app.base_path');
 $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 
 $lang = $_GET['lang'] ?? null;
-$idParam = $_GET['id'] ?? '';
-$achievementId = is_string($idParam) && ctype_digit($idParam) ? (int) $idParam : 0;
-$item = TutorialPage::isLang($lang) ? AchievementCatalog::item($achievementId, $lang) : null;
+$achievementId = PublicPage::idParam($_GET['id'] ?? null);
+$item = PublicPage::isLang($lang) && $achievementId !== null ? AchievementCatalog::item($achievementId, $lang) : null;
 $tutorial = $item === null ? null : TutorialService::getLive($achievementId);
-$lang = TutorialPage::isLang($lang) ? $lang : 'id';
+$lang = PublicPage::isLang($lang) ? $lang : 'id';
+$pageLang = $lang;
+$pageScript = 'public-page';
 
 if ($tutorial === null) {
-    http_response_code(404);
-    $pageTitle = TutorialPage::copy($lang, 'hubCrumb') . ' | ' . $siteName;
-    $pageNoindex = true;
-    $langUrlsJson = TutorialPage::langUrlsJson(null);
-} else {
-    // A missing or old slug (the achievement was renamed in the data) moves to the current address.
-    $canonical = TutorialPage::path($lang, $achievementId);
-    if (($_GET['slug'] ?? '') !== basename($canonical)) {
-        header('Location: ' . $basePath . $canonical, true, 301);
-        exit;
-    }
-
-    $own = $tutorial['content'][$lang];
-    $other = $tutorial['content'][TutorialPage::otherLang($lang)];
-    $title = TutorialPage::copy($lang, 'title', ['name' => (string) $item['name']]);
-    $achievementText = TutorialPage::achievementDescription($item);
-    $video = $own['video'] ?? $other['video'] ?? null;
-    $body = $own['body_html'] ?? '';
-    $first = $tutorial['first_published'];
-    $credits = $first === null
-        ? [['publishedBy', $tutorial['author'], $tutorial['published_at']]]
-        : [['publishedBy', $first['author'], $first['published_at']], ['editedBy', $tutorial['author'], $tutorial['published_at']]];
-
-    $pageTitle = $title . ' | ' . $siteName;
-    $pageDescription = TutorialPage::metaDescription($body, $achievementText);
-    $pageCanonical = $canonical;
-    $pageOgType = 'article';
-    // A language with no text or video of its own only shows the "not available" note, so it stays out of search.
-    $pageNoindex = $own === null;
-    $langsWithContent = array_keys(array_filter($tutorial['content']));
-    $pageAlternates = $pageNoindex ? [] : TutorialPage::alternates($achievementId, $langsWithContent);
-    $pageJsonLd = $pageNoindex ? [] : TutorialPage::jsonLd($tutorial, $item, $lang, $title, $pageDescription);
-    $langUrlsJson = TutorialPage::langUrlsJson($achievementId);
+    $pageTitle = PublicPage::copy($lang, 'hubCrumb') . ' | ' . $siteName;
+    $langUrlsJson = PublicPage::langUrlsJson(static fn (string $l): string => PublicPage::tutorialPath($l));
+    $notFoundText = PublicPage::copy($lang, 'notFound');
+    $notFoundHref = PublicPage::tutorialPath($lang);
+    $notFoundLabel = 'All Tutorials';
+    require __DIR__ . '/includes/views/public-not-found.php';
 }
 
-$pageLang = $lang;
-$trackerTools = false;
+$canonical = PublicPage::tutorialPath($lang, $achievementId);
+PublicPage::redirectToCanonical($_GET['slug'] ?? null, $canonical);
 
-require __DIR__ . '/includes/views/head.php';
+$groupId = (int) $item['achievementGroupId'];
+$own = $tutorial['content'][$lang];
+$other = $tutorial['content'][PublicPage::otherLang($lang)];
+$title = PublicPage::copy($lang, 'title', ['name' => (string) $item['name']]);
+$achievementText = PublicPage::achievementDescription($item);
+$video = $own['video'] ?? $other['video'] ?? null;
+$body = $own['body_html'] ?? '';
+$first = $tutorial['first_published'];
+$credits = $first === null
+    ? [['publishedBy', $tutorial['author'], $tutorial['published_at']]]
+    : [['publishedBy', $first['author'], $first['published_at']], ['editedBy', $tutorial['author'], $tutorial['published_at']]];
+$crumbs = PublicPage::crumbs($lang, 'hubCrumb', PublicPage::tutorialPath($lang));
+
+$pageTitle = $title . ' | ' . $siteName;
+$pageDescription = PublicPage::metaDescription($body, $achievementText);
+$pageCanonical = $canonical;
+$pageOgType = 'article';
+// A language with no text or video of its own only shows the "not available" note, so it stays out of search.
+$pageNoindex = $own === null;
+$pathFor = static fn (string $l): string => PublicPage::tutorialPath($l, $achievementId);
+$pageAlternates = $pageNoindex ? [] : PublicPage::alternates(array_keys(array_filter($tutorial['content'])), $pathFor);
+$pageJsonLd = $pageNoindex ? [] : array_values(array_filter([
+    PublicPage::articleJsonLd($tutorial, $lang, $title, $pageDescription),
+    PublicPage::breadcrumbJsonLd([...$crumbs, [(string) $item['name'], $canonical]]),
+]));
+$langUrlsJson = PublicPage::langUrlsJson($pathFor);
+
+require __DIR__ . '/includes/views/public-open.php';
 ?>
-<body data-lang-urls="<?= $escape($langUrlsJson) ?>">
-<div id="ui-app-root" class="ui-page">
-    <?php require __DIR__ . '/includes/views/header.php'; ?>
-
-    <main class="ui-content">
-        <?php if ($tutorial === null): ?>
-        <div class="ui-doc ui-empty">
-            <i class="ph ph-book-open" aria-hidden="true"></i>
-            <p><?= $escape(TutorialPage::copy($lang, 'notFound')) ?></p>
-            <a class="ui-btn ui-btn-secondary" href="<?= $escape(TutorialPage::path($lang)) ?>">All Tutorials</a>
-        </div>
-        <?php else: ?>
-        <article class="ui-doc trk-tut">
-            <nav class="trk-tut-crumbs" aria-label="Breadcrumb">
-                <a href="./"><?= $escape($siteName) ?></a>
-                <i class="ph ph-caret-right" aria-hidden="true"></i>
-                <a href="<?= $escape(TutorialPage::path($lang)) ?>"><?= $escape(TutorialPage::copy($lang, 'hubCrumb')) ?></a>
-            </nav>
+        <article class="ui-doc trk-pub">
+            <?php require __DIR__ . '/includes/views/public-crumbs.php'; ?>
             <h1><?= $escape($title) ?></h1>
-            <p class="trk-tut-meta">
-                <span class="ui-meta-chip"><?= $escape((string) $item['achievementGroupName']) ?></span>
+            <p class="trk-pub-meta">
+                <a class="ui-meta-chip trk-pub-chip-link" href="<?= $escape(PublicPage::categoryPath($lang, $groupId)) ?>"><?= $escape((string) $item['achievementGroupName']) ?></a>
                 <span class="ui-meta-chip">v<?= $escape((string) $item['version']) ?></span>
-                <span class="trk-tut-reward">
+                <span class="trk-pub-reward">
                     <img class="ui-primogem" src="assets/img/primogem.png" alt="" width="58" height="58" aria-hidden="true">
-                    <?= $escape(TutorialPage::formatNumber(TutorialPage::rewardTotal($item), $lang)) ?>
+                    <?= $escape(PublicPage::formatNumber(PublicPage::rewardTotal($item), $lang)) ?>
                 </span>
             </p>
-            <p class="trk-tut-desc"><?= $escape($achievementText) ?></p>
+            <p class="trk-pub-desc"><?= $escape($achievementText) ?></p>
 
             <div class="ui-credit">
                 <?php foreach ($credits as [$labelKey, $author, $publishedAt]): ?>
@@ -96,7 +80,7 @@ require __DIR__ . '/includes/views/head.php';
                         <?php endif; ?>
                     </span>
                     <div class="ui-credit-text">
-                        <p class="ui-credit-label"><?= $escape(TutorialPage::copy($lang, $labelKey)) ?></p>
+                        <p class="ui-credit-label"><?= $escape(PublicPage::copy($lang, $labelKey)) ?></p>
                         <p class="ui-credit-name">
                             <span><?= $escape($author['display_name']) ?></span>
                             <?php if ($author['top_badge_title'] !== null): ?>
@@ -104,7 +88,7 @@ require __DIR__ . '/includes/views/head.php';
                             <?php endif; ?>
                         </p>
                         <p class="ui-credit-date">
-                            <?php // tutorial-page.js rewrites the UTC time in the reader's local time (DESIGN 8). ?>
+                            <?php // public-page.js rewrites the UTC time in the reader's local time (DESIGN 8). ?>
                             <time datetime="<?= $escape($publishedAt) ?>" data-local-time><?= $escape(str_replace('T', ' ', substr($publishedAt, 0, 16)) . ' UTC') ?></time>
                         </p>
                     </div>
@@ -114,7 +98,7 @@ require __DIR__ . '/includes/views/head.php';
 
             <div class="ui-tutorial">
                 <?php if (($own['video'] ?? null) === null && ($other['video'] ?? null) !== null): ?>
-                <p class="ui-note"><?= $escape(TutorialPage::copy($lang, 'videoInOther')) ?></p>
+                <p class="ui-note"><?= $escape(PublicPage::copy($lang, 'videoInOther')) ?></p>
                 <?php endif; ?>
                 <?php if ($video !== null): ?>
                 <?php // Same click-to-load facade as the modal; core/tutorial-view.js wires the click. ?>
@@ -129,20 +113,13 @@ require __DIR__ . '/includes/views/head.php';
                 <?php // Sanitized on save and again by TutorialService::content() on the way out. ?>
                 <div class="ui-prose"><?= $body ?></div>
                 <?php else: ?>
-                <p class="ui-note"><?= $escape(TutorialPage::copy($lang, 'missingLang')) ?></p>
+                <p class="ui-note"><?= $escape(PublicPage::copy($lang, 'missingLang')) ?></p>
                 <?php endif; ?>
             </div>
 
-            <a class="ui-btn ui-btn-secondary trk-tut-tracker" href="./">
+            <a class="ui-btn ui-btn-secondary trk-pub-tracker" href="<?= $escape(PublicPage::trackerPath($groupId)) ?>">
                 <i class="ph ph-list-checks" aria-hidden="true"></i>
                 <span>Open Tracker</span>
             </a>
         </article>
-        <?php endif; ?>
-    </main>
-
-    <?php require __DIR__ . '/includes/views/footer.php'; ?>
-</div>
-<script type="module" src="assets/js/tracker/tutorial-page.js"></script>
-</body>
-</html>
+<?php require __DIR__ . '/includes/views/public-close.php'; ?>

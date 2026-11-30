@@ -6,18 +6,13 @@ require __DIR__ . '/includes/bootstrap.php';
 
 // No $pageDescription: head.php would point the canonical link at the tracker.
 $pageTitle = 'Kebijakan Privasi | ' . Config::get('app.name');
-$trackerTools = false;
+$pageScript = 'privacy';
 $contactEmail = 'admin@gachieve.com';
 
-require __DIR__ . '/includes/views/head.php';
-
 $email = htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');
-?>
-<body>
-<div id="ui-app-root" class="ui-page">
-    <?php require __DIR__ . '/includes/views/header.php'; ?>
 
-    <main class="ui-content">
+require __DIR__ . '/includes/views/public-open.php';
+?>
         <?php // Both languages are in the page; app.css shows the one that matches <html lang>, which the ID | EN toggle sets. ?>
         <article class="ui-doc ui-prose ui-lang-block" lang="id">
             <h1>Kebijakan Privasi</h1>
@@ -190,10 +185,4 @@ $email = htmlspecialchars($contactEmail, ENT_QUOTES, 'UTF-8');
             <h2>Changes to this policy</h2>
             <p>If this policy changes, we update the date at the top of this page. Important changes will also be announced on the site.</p>
         </article>
-    </main>
-
-    <?php require __DIR__ . '/includes/views/footer.php'; ?>
-</div>
-<script type="module" src="assets/js/tracker/privacy.js"></script>
-</body>
-</html>
+<?php require __DIR__ . '/includes/views/public-close.php'; ?>

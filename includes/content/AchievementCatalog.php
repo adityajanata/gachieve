@@ -22,6 +22,9 @@ final class AchievementCatalog
     /** @var array<string, array<int, array<string, mixed>>> */
     private static array $byKey = [];
 
+    /** @var array<string, array<int, array{name: string, items: list<array<string, mixed>>}>> */
+    private static array $groups = [];
+
     /** @return list<array<string, mixed>> */
     public static function items(string $lang): array
     {
@@ -98,6 +101,29 @@ final class AchievementCatalog
             }
         }
         return self::$byKey[$lang][$achievementId] ?? null;
+    }
+
+    /**
+     * Categories in data order, keyed by achievementGroupId, each with its achievements in sortOrder,
+     * as the tracker shows them.
+     *
+     * @return array<int, array{name: string, items: list<array<string, mixed>>}>
+     */
+    public static function groups(string $lang): array
+    {
+        if (!isset(self::$groups[$lang])) {
+            self::$groups[$lang] = [];
+            foreach (self::items($lang) as $item) {
+                $groupId = (int) $item['achievementGroupId'];
+                self::$groups[$lang][$groupId] ??= ['name' => (string) $item['achievementGroupName'], 'items' => []];
+                self::$groups[$lang][$groupId]['items'][] = $item;
+            }
+            foreach (self::$groups[$lang] as &$group) {
+                usort($group['items'], static fn (array $a, array $b): int => $a['sortOrder'] <=> $b['sortOrder']);
+            }
+            unset($group);
+        }
+        return self::$groups[$lang];
     }
 
     public static function hasAchievement(int $achievementId): bool

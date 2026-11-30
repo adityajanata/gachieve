@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * URLs, copy and search text of the public tutorial pages (PRD Decisions Log 68).
- * No SQL: the pages get their data from TutorialService and AchievementCatalog.
+ * URLs, copy and search text of the public pages that search engines index: tutorials and categories
+ * (PRD Decisions Log 68, 69). No SQL: the pages get their data from TutorialService and AchievementCatalog.
  */
-final class TutorialPage
+final class PublicPage
 {
     private const DESCRIPTION_MAX = 155;
 
-    /** Latin letters with marks that appear in achievement names, mapped to plain ASCII for slugs. */
+    /** Latin letters with marks that appear in achievement and category names, mapped to plain ASCII for slugs. */
     private const ACCENTS = [
         'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'æ' => 'ae', 'ç' => 'c',
         'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
@@ -31,6 +31,15 @@ final class TutorialPage
             'editedBy' => 'Terakhir diedit oleh',
             'missingLang' => 'Tutorial ini belum tersedia dalam bahasa ini.',
             'videoInOther' => 'Video ini tersedia dalam bahasa Inggris.',
+            'categoryTitle' => 'Daftar Achievement {name} Genshin Impact',
+            'categoryIntro' => '{count} achievement di kategori {name} dengan total {primo} Primogem, lengkap dengan deskripsi, versi game, dan tutorial cara mendapatkannya.',
+            'categoriesTitle' => 'Kategori Achievement Genshin Impact',
+            'categoriesIntro' => 'Semua {count} kategori achievement Genshin Impact, dengan jumlah achievement dan total Primogem di setiap kategori.',
+            'categoriesCrumb' => 'Kategori',
+            'categoryNotFound' => 'Kategori ini tidak ditemukan. Mungkin alamatnya salah.',
+            'achievementCount' => '{count} achievement',
+            'hidden' => 'Tersembunyi',
+            'readTutorial' => 'Baca tutorial',
         ],
         'en' => [
             'title' => 'How to Get the {name} Achievement',
@@ -43,6 +52,15 @@ final class TutorialPage
             'editedBy' => 'Last edit by',
             'missingLang' => 'This tutorial is not available in this language yet.',
             'videoInOther' => 'This video is available in Indonesian.',
+            'categoryTitle' => '{name} Achievements in Genshin Impact',
+            'categoryIntro' => 'All {count} achievements in the {name} category, worth {primo} Primogems in total, with descriptions, game versions and guides on how to get them.',
+            'categoriesTitle' => 'Genshin Impact Achievement Categories',
+            'categoriesIntro' => 'All {count} Genshin Impact achievement categories, with the number of achievements and Primogems in each.',
+            'categoriesCrumb' => 'Categories',
+            'categoryNotFound' => 'This category was not found. The address may be wrong.',
+            'achievementCount' => '{count} achievements',
+            'hidden' => 'Hidden',
+            'readTutorial' => 'Read the tutorial',
         ],
     ];
 
@@ -67,6 +85,12 @@ final class TutorialPage
         return $lang === 'id' ? 'en' : 'id';
     }
 
+    /** A whole number from a query value (0 included: Wonders of the World is category 0), or null. */
+    public static function idParam(mixed $value): ?int
+    {
+        return is_string($value) && ctype_digit($value) ? (int) $value : null;
+    }
+
     /** "Déjà Vu!" becomes "deja-vu". */
     public static function slug(string $name): string
     {
@@ -76,7 +100,7 @@ final class TutorialPage
     }
 
     /** Path under app.base_path: the hub ("id/tutorial/") or one tutorial ("id/tutorial/80069/slug"). */
-    public static function path(string $lang, ?int $achievementId = null): string
+    public static function tutorialPath(string $lang, ?int $achievementId = null): string
     {
         $hub = "{$lang}/tutorial/";
         if ($achievementId === null) {
@@ -86,33 +110,64 @@ final class TutorialPage
         return $hub . $achievementId . '/' . self::slug((string) ($item['name'] ?? ''));
     }
 
+    /** Path under app.base_path: the index ("id/category/") or one category ("id/category/0/wonders-of-the-world"). */
+    public static function categoryPath(string $lang, ?int $groupId = null): string
+    {
+        $index = "{$lang}/category/";
+        if ($groupId === null) {
+            return $index;
+        }
+        $group = AchievementCatalog::groups($lang)[$groupId] ?? null;
+        return $index . $groupId . '/' . self::slug((string) ($group['name'] ?? ''));
+    }
+
+    /** The tracker opened on one category (DESIGN 4.1). */
+    public static function trackerPath(int $groupId): string
+    {
+        return '?category=' . $groupId;
+    }
+
     /**
-     * hreflang => path for the language versions that have content, in data order, so Indonesian leads
-     * and serves as x-default. A null id gives the hubs.
+     * Sends a missing or old slug (the name changed in the data) to the current address.
+     * The rewrite passes the slug as ?slug=.
+     */
+    public static function redirectToCanonical(mixed $slug, string $canonicalPath): void
+    {
+        if ($slug !== basename($canonicalPath)) {
+            header('Location: ' . Config::get('app.base_path') . $canonicalPath, true, 301);
+            exit;
+        }
+    }
+
+    /**
+     * hreflang => path for the given languages, in data order, so Indonesian leads and serves as x-default.
      *
      * @param list<string> $langs
+     * @param callable(string): string $pathFor
      * @return array<string, string>
      */
-    public static function alternates(?int $achievementId, array $langs): array
+    public static function alternates(array $langs, callable $pathFor): array
     {
         $paths = [];
         foreach (AchievementCatalog::LANGS as $lang) {
             if (in_array($lang, $langs, true)) {
-                $paths[$lang] = self::path($lang, $achievementId);
+                $paths[$lang] = $pathFor($lang);
             }
         }
         return $paths;
     }
 
     /**
-     * Where the ID | EN toggle goes: the same page in each language, as a JSON attribute for tutorial-page.js.
+     * Where the ID | EN toggle goes: the same page in each language, as a JSON attribute for public-page.js.
+     *
+     * @param callable(string): string $pathFor
      */
-    public static function langUrlsJson(?int $achievementId): string
+    public static function langUrlsJson(callable $pathFor): string
     {
         $basePath = (string) Config::get('app.base_path');
         $urls = [];
         foreach (AchievementCatalog::LANGS as $lang) {
-            $urls[$lang] = $basePath . self::path($lang, $achievementId);
+            $urls[$lang] = $basePath . $pathFor($lang);
         }
         return json_encode($urls, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
@@ -150,13 +205,19 @@ final class TutorialPage
         return $total;
     }
 
+    /** @param list<array<string, mixed>> $items */
+    public static function rewardSum(array $items): int
+    {
+        return array_sum(array_map(self::rewardTotal(...), $items));
+    }
+
     /** 1.558 in Indonesian, 1,558 in English (DESIGN 8). */
     public static function formatNumber(int $value, string $lang): string
     {
         return $lang === 'id' ? number_format($value, 0, ',', '.') : number_format($value);
     }
 
-    /** The first words of the tutorial text, or the achievement description when the text is empty. */
+    /** The first words of the tutorial text, or the fallback when the text is empty. */
     public static function metaDescription(string $bodyHtml, string $fallback): string
     {
         $text = html_entity_decode(strip_tags(str_replace('<', ' <', $bodyHtml)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -173,20 +234,46 @@ final class TutorialPage
     }
 
     /**
-     * Article and BreadcrumbList structured data for one tutorial. Empty while app.url is not set,
-     * because both need absolute URLs.
+     * The visible trail above a page's h1: the site, then the page's hub or index (DESIGN 4.7).
+     *
+     * @return list<array{0: string, 1: string}> name, path under app.base_path
+     */
+    public static function crumbs(string $lang, string $hubCrumbKey, string $hubPath): array
+    {
+        return [[(string) Config::get('app.name'), ''], [self::copy($lang, $hubCrumbKey), $hubPath]];
+    }
+
+    /**
+     * BreadcrumbList structured data for the trail plus the page itself. Null while app.url is not set,
+     * because it needs absolute URLs.
+     *
+     * @param list<array{0: string, 1: string}> $crumbs Every step, the page itself last
+     * @return array<string, mixed>|null
+     */
+    public static function breadcrumbJsonLd(array $crumbs): ?array
+    {
+        if (self::absolute('') === '') {
+            return null;
+        }
+        $items = [];
+        foreach ($crumbs as $index => [$name, $path]) {
+            $items[] = ['@type' => 'ListItem', 'position' => $index + 1, 'name' => $name, 'item' => self::absolute($path)];
+        }
+        return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
+    }
+
+    /**
+     * Article structured data for one tutorial. Null while app.url is not set.
      *
      * @param array<string, mixed> $tutorial TutorialService::getLive()
-     * @param array<string, mixed> $item AchievementCatalog::item()
-     * @return list<array<string, mixed>>
+     * @return array<string, mixed>|null
      */
-    public static function jsonLd(array $tutorial, array $item, string $lang, string $title, string $description): array
+    public static function articleJsonLd(array $tutorial, string $lang, string $title, string $description): ?array
     {
-        $url = self::absolute(self::path($lang, (int) $tutorial['achievement_id']));
+        $url = self::absolute(self::tutorialPath($lang, (int) $tutorial['achievement_id']));
         if ($url === '') {
-            return [];
+            return null;
         }
-        $site = (string) Config::get('app.name');
         $first = $tutorial['first_published'];
         $video = $tutorial['content'][$lang]['video'] ?? null;
         $article = [
@@ -199,30 +286,11 @@ final class TutorialPage
             'datePublished' => $first['published_at'] ?? $tutorial['published_at'],
             'dateModified' => $tutorial['published_at'],
             'author' => ['@type' => 'Person', 'name' => ($first['author'] ?? $tutorial['author'])['display_name']],
-            'publisher' => ['@type' => 'Organization', 'name' => $site, 'url' => self::absolute('')],
+            'publisher' => ['@type' => 'Organization', 'name' => (string) Config::get('app.name'), 'url' => self::absolute('')],
         ];
         if ($video !== null) {
             $article['image'] = "https://i.ytimg.com/vi/{$video['video_id']}/hqdefault.jpg";
         }
-        $crumbs = [
-            [$site, self::absolute('')],
-            [self::copy($lang, 'hubCrumb'), self::absolute(self::path($lang))],
-            [(string) $item['name'], $url],
-        ];
-        $breadcrumb = [
-            '@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => array_map(
-                static fn (array $crumb, int $index): array => [
-                    '@type' => 'ListItem',
-                    'position' => $index + 1,
-                    'name' => $crumb[0],
-                    'item' => $crumb[1],
-                ],
-                $crumbs,
-                array_keys($crumbs),
-            ),
-        ];
-        return [$article, $breadcrumb];
+        return $article;
     }
 }
