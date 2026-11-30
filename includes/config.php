@@ -40,6 +40,8 @@ return [
     'editor.autosave_seconds' => 30,
     'bulk.max_items' => 2000,
     'uploads.max_bytes' => 2097152,
+    // Items per page on the tutorial hub and the category pages (Decisions Log 70).
+    'public.per_page' => 50,
 
     // The writer agent account (Decisions Log 62). Its id comes from includes/cli/create-agent.php, per server.
     'agent.user_id' => null,

@@ -14,31 +14,48 @@ if (!PublicPage::isLang($lang)) {
     exit;
 }
 
-// Categories and achievements in the tracker's order, keeping only those with a live tutorial.
+$siteName = (string) Config::get('app.name');
+$pageLang = $lang;
+$pageScript = 'public-page';
+
+// Achievements with a live tutorial in the tracker's order, each with its category, then one page of them
+// (Decisions Log 70). A category that runs over a page break shows its heading again on the next page.
 $pages = TutorialService::livePages();
-$groups = [];
+$rows = [];
+$groupCounts = [];
 foreach (AchievementCatalog::groups($lang) as $groupId => $group) {
-    $items = array_values(array_filter($group['items'], static fn (array $item): bool => isset($pages[$item['id'][0]])));
-    if ($items !== []) {
-        $groups[$groupId] = ['name' => $group['name'], 'items' => $items];
+    foreach ($group['items'] as $item) {
+        if (isset($pages[$item['id'][0]])) {
+            $rows[] = ['groupId' => $groupId, 'groupName' => $group['name'], 'item' => $item];
+            $groupCounts[$groupId] = ($groupCounts[$groupId] ?? 0) + 1;
+        }
     }
+}
+$pager = PublicPage::paginate(count($rows), $_GET['page'] ?? null, PublicPage::tutorialPath($lang));
+if ($pager === null) {
+    $notFoundKind = 'tutorial';
+    require __DIR__ . '/includes/views/public-not-found.php';
+}
+$groups = [];
+foreach (array_slice($rows, $pager['offset'], $pager['limit']) as $row) {
+    $groups[$row['groupId']] ??= ['name' => $row['groupName'], 'items' => []];
+    $groups[$row['groupId']]['items'][] = $row['item'];
 }
 
 $title = PublicPage::copy($lang, 'hubTitle');
-$pathFor = static fn (string $l): string => PublicPage::tutorialPath($l);
-$pageTitle = $title . ' | ' . Config::get('app.name');
-$pageDescription = PublicPage::copy($lang, 'hubIntro');
-$pageCanonical = PublicPage::tutorialPath($lang);
+$pageLabel = PublicPage::pageLabel($lang, $pager['page']);
+$pathFor = static fn (string $l): string => PublicPage::tutorialPath($l) . PublicPage::pageQuery($pager['page']);
+$pageTitle = $title . ($pageLabel !== '' ? " ({$pageLabel})" : '') . ' | ' . $siteName;
+$pageDescription = PublicPage::copy($lang, 'hubIntro') . ($pageLabel !== '' ? " {$pageLabel}." : '');
+$pageCanonical = $pathFor($lang);
 $pageAlternates = PublicPage::alternates(AchievementCatalog::LANGS, $pathFor);
-$pageLang = $lang;
-$pageScript = 'public-page';
 $langUrlsJson = PublicPage::langUrlsJson($pathFor);
 
 require __DIR__ . '/includes/views/public-open.php';
 ?>
         <article class="ui-doc trk-pub">
             <h1><?= $escape($title) ?></h1>
-            <p class="trk-pub-desc"><?= $escape($pageDescription) ?></p>
+            <p class="trk-pub-desc"><?= $escape(PublicPage::copy($lang, 'hubIntro')) ?></p>
             <?php if ($groups === []): ?>
             <div class="ui-empty">
                 <i class="ph ph-book-open" aria-hidden="true"></i>
@@ -49,7 +66,7 @@ require __DIR__ . '/includes/views/public-open.php';
             <section class="trk-pub-group">
                 <h2>
                     <a href="<?= $escape(PublicPage::categoryPath($lang, $groupId)) ?>"><?= $escape($group['name']) ?></a>
-                    <span class="ui-meta-chip"><?= count($group['items']) ?></span>
+                    <span class="ui-meta-chip"><?= $groupCounts[$groupId] ?></span>
                 </h2>
                 <ul class="trk-pub-links">
                     <?php foreach ($group['items'] as $item): ?>
@@ -58,5 +75,6 @@ require __DIR__ . '/includes/views/public-open.php';
                 </ul>
             </section>
             <?php endforeach; ?>
+            <?php require __DIR__ . '/includes/views/public-pagination.php'; ?>
         </article>
 <?php require __DIR__ . '/includes/views/public-close.php'; ?>

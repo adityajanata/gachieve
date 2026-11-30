@@ -17,11 +17,7 @@ $pageLang = $lang;
 $pageScript = 'public-page';
 
 if ($tutorial === null) {
-    $pageTitle = PublicPage::copy($lang, 'hubCrumb') . ' | ' . $siteName;
-    $langUrlsJson = PublicPage::langUrlsJson(static fn (string $l): string => PublicPage::tutorialPath($l));
-    $notFoundText = PublicPage::copy($lang, 'notFound');
-    $notFoundHref = PublicPage::tutorialPath($lang);
-    $notFoundLabel = 'All Tutorials';
+    $notFoundKind = 'tutorial';
     require __DIR__ . '/includes/views/public-not-found.php';
 }
 

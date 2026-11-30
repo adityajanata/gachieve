@@ -32,6 +32,7 @@ Defaults are in `includes/config.php`. `includes/config.local.php` overrides the
 | `lock.timeout_seconds`, `lock.warn_before_seconds`, `lock.heartbeat_seconds` | Editor lock timing |
 | `editor.autosave_seconds` | Background autosave interval |
 | `bulk.max_items` | Stage ids per bulk Apply or import |
+| `public.per_page` | Items per page on the public tutorial hub and category pages (default 50) |
 | `uploads.max_bytes` | Maximum size per image |
 
 ## Documents

@@ -10,6 +10,9 @@ final class PublicPage
 {
     private const DESCRIPTION_MAX = 155;
 
+    /** Page numbers shown on each side of the current one; the first and last always show (DESIGN 3.13). */
+    private const PAGE_WINDOW = 2;
+
     /** Latin letters with marks that appear in achievement and category names, mapped to plain ASCII for slugs. */
     private const ACCENTS = [
         'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a', 'æ' => 'ae', 'ç' => 'c',
@@ -40,6 +43,7 @@ final class PublicPage
             'achievementCount' => '{count} achievement',
             'hidden' => 'Tersembunyi',
             'readTutorial' => 'Baca tutorial',
+            'page' => 'Halaman {page}',
         ],
         'en' => [
             'title' => 'How to Get the {name} Achievement',
@@ -61,6 +65,7 @@ final class PublicPage
             'achievementCount' => '{count} achievements',
             'hidden' => 'Hidden',
             'readTutorial' => 'Read the tutorial',
+            'page' => 'Page {page}',
         ],
     ];
 
@@ -128,15 +133,72 @@ final class PublicPage
     }
 
     /**
-     * Sends a missing or old slug (the name changed in the data) to the current address.
+     * Sends a missing or old slug (the name changed in the data) to the current address, keeping the page.
      * The rewrite passes the slug as ?slug=.
      */
-    public static function redirectToCanonical(mixed $slug, string $canonicalPath): void
+    public static function redirectToCanonical(mixed $slug, string $canonicalPath, mixed $pageParam = null): void
     {
         if ($slug !== basename($canonicalPath)) {
-            header('Location: ' . Config::get('app.base_path') . $canonicalPath, true, 301);
-            exit;
+            self::redirect($canonicalPath . self::pageQuery(self::idParam($pageParam) ?? 1));
         }
+    }
+
+    private static function redirect(string $path): never
+    {
+        header('Location: ' . Config::get('app.base_path') . $path, true, 301);
+        exit;
+    }
+
+    /** "?page=3" for later pages; page 1 has no parameter, so it has one address. */
+    public static function pageQuery(int $page): string
+    {
+        return $page > 1 ? "?page={$page}" : '';
+    }
+
+    /**
+     * The page of a list split by public.per_page (Decisions Log 70). "?page=1" moves to the address without it;
+     * null means a page that does not exist, which the caller answers with 404.
+     *
+     * @return array{page: int, last: int, offset: int, limit: int, path: string}|null
+     */
+    public static function paginate(int $total, mixed $pageParam, string $path): ?array
+    {
+        $limit = max(1, (int) Config::get('public.per_page'));
+        $last = max(1, (int) ceil($total / $limit));
+        $page = $pageParam === null ? 1 : self::idParam($pageParam);
+        if ($pageParam !== null && $page === 1) {
+            self::redirect($path);
+        }
+        if ($page === null || $page < 1 || $page > $last) {
+            return null;
+        }
+        return ['page' => $page, 'last' => $last, 'offset' => ($page - 1) * $limit, 'limit' => $limit, 'path' => $path];
+    }
+
+    /**
+     * The numbers to show: the first, the last, and PAGE_WINDOW on each side of the current page.
+     * null marks a gap ("...").
+     *
+     * @return list<int|null>
+     */
+    public static function pageNumbers(int $page, int $last): array
+    {
+        $numbers = [];
+        for ($n = 1; $n <= $last; $n++) {
+            if ($n === 1 || $n === $last || abs($n - $page) <= self::PAGE_WINDOW) {
+                if ($numbers !== [] && $n - (int) end($numbers) > 1) {
+                    $numbers[] = null;
+                }
+                $numbers[] = $n;
+            }
+        }
+        return $numbers;
+    }
+
+    /** "Halaman 2" after the title and description of later pages, so each page reads as its own. */
+    public static function pageLabel(string $lang, int $page): string
+    {
+        return $page > 1 ? self::copy($lang, 'page', ['page' => $page]) : '';
     }
 
     /**

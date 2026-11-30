@@ -85,13 +85,6 @@
 /* Bulk select (Approvals) */
 @media (min-width: 768px) { .adm-table .adm-col-check { width: 56px; } }
 
-/* Pagination */
-.adm-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
-.adm-page-btn { min-width: 36px; min-height: 36px; border-radius: var(--radius-pill); font-size: 14px; line-height: 20px; color: var(--text); position: relative; }
-.adm-page-btn::after { content: ""; position: absolute; inset: -4px 0; }
-.adm-page-btn:hover { background: var(--surface-muted); }
-.adm-page-btn[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-.adm-page-gap { padding: 0 4px; color: var(--text-subtle); }
 
 /* Loading */
 .adm-skeleton { display: grid; gap: 8px; }

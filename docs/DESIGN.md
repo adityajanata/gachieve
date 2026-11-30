@@ -329,6 +329,13 @@ Badge art can replace the icons later without changing layout (same 24 / 48 px s
 - Plain text only, following the ID / EN toggle. A tooltip explains; it never holds the only copy of something the user needs to act.
 - Used on the editor's "Locked by you" status (cursor `help`).
 
+### 3.13 Pagination
+
+- `« ‹ 1 ... 5 6 7 ... n › »`, centered under the list, 24 px above it: first page (`caret-double-left`), previous (`caret-left`), the first and last page numbers plus two on each side of the current one with `...` for the gaps, next (`caret-right`), last (`caret-double-right`). Icon steps carry `aria-label` "First page", "Previous page", "Next page", "Last page"; the nav is labelled "Pagination".
+- Each item is a 36 px pill (44 px tall hit area), `small` text in `--text`, `--surface-muted` on hover. The current page uses `--accent-soft` with `--accent-strong` text, weight 600 and `aria-current="page"`. Steps that lead nowhere (first and previous on page 1, next and last on the last page) stay in place in `--text-subtle` so nothing shifts.
+- Below 480 px the numbers and gaps hide and "7 / 20" (`small`, 600, tabular) sits between the steps, which grow to 44 px.
+- Public pages render it on the server as links (`includes/views/public-pagination.php`); Studio tables build the same markup with buttons (`studio/ui.js`). Nothing renders for a single page.
+
 ---
 
 ## 4. Page Layouts
@@ -425,7 +432,7 @@ Numbers in the sketches below are examples only.
 Same tokens and components, denser and plainer. No hero, no decorative panels.
 
 - **Shell:** pages live at `/studio`, tab title "Studio - Gachieve". Left sidebar nav 240 px: All Tutorials and My Points (Contributor) first, then an "Admin" group heading (`caption`, `--text-subtle`) over Dashboard, Approvals, Users, Points Settings, Audit Log and Maintenance, shown to Administrators only. Items are hidden when the role lacks access, and the active item is in `--accent-soft`. On mobile the sidebar becomes a top bar with a menu sheet titled "Studio".
-- **Tables:** `small` text, row height 48 px, header row sticky, bottom divider per row, actions at the row end as ghost buttons or a "more" menu, pagination at the bottom (Previous / page numbers / Next). On mobile each row becomes a stacked block with label and value pairs.
+- **Tables:** `small` text, row height 48 px, header row sticky, bottom divider per row, actions at the row end as ghost buttons or a "more" menu, pagination at the bottom (3.13). On mobile each row becomes a stacked block with label and value pairs.
 - **Dashboard:** one panel with four numbers separated by vertical dividers (users by role, pending reviews, published tutorials, active locks), then the pending reviews list.
 - **All Tutorials:** search plus state filter chips (None, Live, Draft, Pending, Rejected, Locked); each row shows names ID and EN, live version, open version status chip, lock holder, **Edit**.
 - **Editor:** top bar with achievement name, status chip, lock status ("Locked by you" plus time left, shown in `--warning` during the last 2 minutes, with a tooltip explaining the lock, 3.12), language tabs ID | EN, each showing a check icon once it has content, TinyMCE per tab (frame `--radius-input`, toolbar on `--surface-muted`), YouTube URL input with live thumbnail preview, sticky action bar: Preview (ghost), Save (secondary), Submit for Review (primary, Contributor) or Publish (primary, Administrator), Discard (danger ghost). Autosave status text: "Saved 12:04" or "Saving...".
@@ -445,13 +452,13 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 
 - **Header:** as the privacy page (wordmark, language toggle, theme toggle). The language comes from the URL; the toggle opens the same page in the other language.
 - **Tutorial page:** one `.ui-doc` panel (as 4.6). Top: breadcrumb links (site name, then "Tutorial" / "Tutorials") in `caption`, underlined, with a `caret-right` icon between them; the `h1` "Cara Mendapatkan Achievement {nama}" / "How to Get the {name} Achievement"; a row with the category chip, the version chip and the Primogem total; the achievement description in `small` `--text-muted`. The category chip links to the category page (4.8). Then the same credit row, language notes, video facade and prose as the modal (4.3), all rendered on the server. Times print in UTC and switch to the reader's local time once the script runs. Last, **Open Tracker** (secondary, `list-checks` icon), which opens the tracker on this achievement's category (4.1).
-- **Hub:** the same panel with the `h1` "Tutorial Achievement Genshin Impact" / "Genshin Impact Achievement Guides" and one intro line, then each category as an `h2` that links to its category page, with a count chip and its tutorials as a plain list of links (15 / 24, 44 px rows, bottom divider, `--accent` on hover). No tutorials yet: the empty state (3.9) with one sentence.
+- **Hub:** the same panel with the `h1` "Tutorial Achievement Genshin Impact" / "Genshin Impact Achievement Guides" and one intro line, then each category as an `h2` that links to its category page, with a count chip and its tutorials as a plain list of links (15 / 24, 44 px rows, bottom divider, `--accent` on hover). No tutorials yet: the empty state (3.9) with one sentence. The hub shows 50 tutorials per page with pagination (3.13); a category that continues from the previous page repeats its heading, with the category's full count.
 - **Not found:** the panel holds the empty state, "Tutorial ini tidak ditemukan..." and **All Tutorials** (secondary) to the hub.
 
 ### 4.8 Public category pages (`category.php`, `categories.php`)
 
 - **Header and panel:** as 4.7, with the breadcrumb "Gachieve > Kategori" / "Gachieve > Categories".
-- **Category page:** `h1` "Daftar Achievement {Kategori} Genshin Impact" / "{Category} Achievements in Genshin Impact", one intro line with the count and Primogem total (`small`, `--text-muted`), then every achievement as a row: name (`h3` size in an `h2`), description (`small`, `--text-muted`), and a row of the version chip, the Hidden chip, the Primogem total and, when a tutorial is live, **Baca tutorial** / **Read the tutorial** (accent text link, Fill `book-open`, 44 px tall). Rows split with a 1 px `--border` bottom divider and use `content-visibility: auto`. Last, **Open Tracker** to the tracker on this category.
+- **Category page:** `h1` "Daftar Achievement {Kategori} Genshin Impact" / "{Category} Achievements in Genshin Impact", one intro line with the count and Primogem total (`small`, `--text-muted`), then every achievement as a row: name (`h3` size in an `h2`), description (`small`, `--text-muted`), and a row of the version chip, the Hidden chip, the Primogem total and, when a tutorial is live, **Baca tutorial** / **Read the tutorial** (accent text link, Fill `book-open`, 44 px tall). Rows split with a 1 px `--border` bottom divider and use `content-visibility: auto`. Fifty rows per page, with pagination (3.13) under the list and above **Open Tracker**. Last, **Open Tracker** to the tracker on this category.
 - **Index:** `h1` "Kategori Achievement Genshin Impact" / "Genshin Impact Achievement Categories", one intro line, then the categories as a plain list of links in data order: the name on the left and, on the right in `caption` `--text-muted`, "{n} achievement" and the Primogem total. Rows as the hub list in 4.7.
 - **Not found:** the empty state with "Kategori ini tidak ditemukan..." and **All Categories** (secondary) to the index.
 

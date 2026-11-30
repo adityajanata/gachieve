@@ -160,6 +160,23 @@ html:not([lang="en"]) .ui-lang-block[lang="en"], html[lang="en"] .ui-lang-block[
 .ui-doc h1 { margin: 0 0 4px; font-size: 24px; line-height: 32px; font-weight: 600; }
 .ui-doc .ui-doc-meta { margin-bottom: 24px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
 
+/* Pagination (DESIGN 3.13): public pages as links, Studio tables as buttons. */
+.ui-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 24px; }
+.ui-page-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 0 4px; border-radius: var(--radius-pill); font-size: 14px; line-height: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
+.ui-page-btn::after { content: ""; position: absolute; inset: -4px 0; }
+a.ui-page-btn:hover, button.ui-page-btn:not(:disabled):hover { background: var(--surface-muted); }
+.ui-page-btn[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
+.ui-page-gap { padding: 0 4px; color: var(--text-subtle); }
+/* Phones have no room for the numbers: « ‹ 7 / 20 › ». */
+.ui-page-status { display: none; padding: 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 479px) {
+    .ui-page-num, .ui-page-gap { display: none; }
+    .ui-page-status { display: inline-flex; }
+    .ui-page-btn { min-width: 44px; min-height: 44px; }
+    .ui-page-btn::after { content: none; }
+}
+
 /* Public pages that search engines index (DESIGN 4.7, 4.8): tutorials, categories, and their hub and index. */
 .trk-pub-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
 .trk-pub-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-muted); text-decoration: underline; }

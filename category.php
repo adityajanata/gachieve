@@ -16,29 +16,33 @@ $pageLang = $lang;
 $pageScript = 'public-page';
 
 if ($group === null) {
-    $pageTitle = PublicPage::copy($lang, 'categoriesCrumb') . ' | ' . $siteName;
-    $langUrlsJson = PublicPage::langUrlsJson(static fn (string $l): string => PublicPage::categoryPath($l));
-    $notFoundText = PublicPage::copy($lang, 'categoryNotFound');
-    $notFoundHref = PublicPage::categoryPath($lang);
-    $notFoundLabel = 'All Categories';
+    $notFoundKind = 'category';
     require __DIR__ . '/includes/views/public-not-found.php';
 }
 
 $canonical = PublicPage::categoryPath($lang, $groupId);
-PublicPage::redirectToCanonical($_GET['slug'] ?? null, $canonical);
+PublicPage::redirectToCanonical($_GET['slug'] ?? null, $canonical, $_GET['page'] ?? null);
+// Wonders of the World holds 980 achievements, so a category shows one page of them (Decisions Log 70).
+$pager = PublicPage::paginate(count($group['items']), $_GET['page'] ?? null, $canonical);
+if ($pager === null) {
+    $notFoundKind = 'category';
+    require __DIR__ . '/includes/views/public-not-found.php';
+}
+$pageLabel = PublicPage::pageLabel($lang, $pager['page']);
 
 $tutorials = TutorialService::livePages();
 $title = PublicPage::copy($lang, 'categoryTitle', ['name' => $group['name']]);
 $crumbs = PublicPage::crumbs($lang, 'categoriesCrumb', PublicPage::categoryPath($lang));
-$pathFor = static fn (string $l): string => PublicPage::categoryPath($l, $groupId);
-
-$pageTitle = $title . ' | ' . $siteName;
-$pageDescription = PublicPage::copy($lang, 'categoryIntro', [
+$pathFor = static fn (string $l): string => PublicPage::categoryPath($l, $groupId) . PublicPage::pageQuery($pager['page']);
+$intro = PublicPage::copy($lang, 'categoryIntro', [
     'name' => $group['name'],
     'count' => PublicPage::formatNumber(count($group['items']), $lang),
     'primo' => PublicPage::formatNumber(PublicPage::rewardSum($group['items']), $lang),
 ]);
-$pageCanonical = $canonical;
+
+$pageTitle = $title . ($pageLabel !== '' ? " ({$pageLabel})" : '') . ' | ' . $siteName;
+$pageDescription = $intro . ($pageLabel !== '' ? " {$pageLabel}." : '');
+$pageCanonical = $pathFor($lang);
 $pageAlternates = PublicPage::alternates(AchievementCatalog::LANGS, $pathFor);
 $pageJsonLd = array_values(array_filter([PublicPage::breadcrumbJsonLd([...$crumbs, [$group['name'], $canonical]])]));
 $langUrlsJson = PublicPage::langUrlsJson($pathFor);
@@ -48,10 +52,10 @@ require __DIR__ . '/includes/views/public-open.php';
         <article class="ui-doc trk-pub">
             <?php require __DIR__ . '/includes/views/public-crumbs.php'; ?>
             <h1><?= $escape($title) ?></h1>
-            <p class="trk-pub-desc"><?= $escape($pageDescription) ?></p>
+            <p class="trk-pub-desc"><?= $escape($intro) ?></p>
 
             <ul class="trk-pub-achievements">
-                <?php foreach ($group['items'] as $item): ?>
+                <?php foreach (array_slice($group['items'], $pager['offset'], $pager['limit']) as $item): ?>
                 <?php $achievementId = (int) $item['id'][0]; ?>
                 <li class="trk-pub-achievement">
                     <h2><?= $escape((string) $item['name']) ?></h2>
@@ -75,6 +79,7 @@ require __DIR__ . '/includes/views/public-open.php';
                 </li>
                 <?php endforeach; ?>
             </ul>
+            <?php require __DIR__ . '/includes/views/public-pagination.php'; ?>
 
             <a class="ui-btn ui-btn-secondary trk-pub-tracker" href="<?= $escape(PublicPage::trackerPath($groupId)) ?>">
                 <i class="ph ph-list-checks" aria-hidden="true"></i>

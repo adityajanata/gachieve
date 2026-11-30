@@ -79,28 +79,42 @@ export function actionGroup(...buttons) {
 
 const PAGE_WINDOW = 2;
 
-/** Previous, page numbers, Next. Renders nothing for a single page. */
+/** The first, the last, and PAGE_WINDOW on each side of the current page; null marks a gap. PublicPage::pageNumbers does the same on the server. */
+function pageNumbers(page, last) {
+    const numbers = [];
+    for (let n = 1; n <= last; n++) {
+        if (n === 1 || n === last || Math.abs(n - page) <= PAGE_WINDOW) {
+            if (numbers.length > 0 && n - numbers[numbers.length - 1] > 1) numbers.push(null);
+            numbers.push(n);
+        }
+    }
+    return numbers;
+}
+
+/** « ‹ 1 ... 5 6 7 ... n › » (DESIGN 3.13), the same markup as includes/views/public-pagination.php but with buttons. Nothing for a single page. */
 export function pagination(meta, onPage) {
     const lastPage = Math.max(1, Math.ceil(meta.total / meta.per_page));
     if (lastPage === 1) return null;
-    const pages = [];
-    for (let page = 1; page <= lastPage; page++) {
-        if (page === 1 || page === lastPage || Math.abs(page - meta.page) <= PAGE_WINDOW) pages.push(page);
-    }
-    const numbers = [];
-    pages.forEach((page, index) => {
-        if (index > 0 && page - pages[index - 1] > 1) numbers.push(el('span', { className: 'adm-page-gap', text: '...', attrs: { 'aria-hidden': 'true' } }));
-        numbers.push(el('button', {
-            className: 'adm-page-btn',
+    const step = (target, iconName, label, enabled) => el('button', {
+        className: 'ui-page-btn',
+        attrs: { type: 'button', 'aria-label': label, disabled: !enabled },
+        on: { click: () => onPage(target) },
+    }, [icon(`ph ${iconName}`)]);
+    const numbers = pageNumbers(meta.page, lastPage).map((page) => (page === null
+        ? el('span', { className: 'ui-page-gap', text: '...', attrs: { 'aria-hidden': 'true' } })
+        : el('button', {
+            className: 'ui-page-btn ui-page-num',
             text: String(page),
             attrs: { type: 'button', 'aria-current': page === meta.page ? 'page' : null },
             on: { click: () => onPage(page) },
-        }));
-    });
-    return el('nav', { className: 'adm-pagination', attrs: { 'aria-label': 'Pagination' } }, [
-        button('Previous', 'ghost', () => onPage(meta.page - 1), { attrs: { disabled: meta.page <= 1 } }),
+        })));
+    return el('nav', { className: 'ui-pagination', attrs: { 'aria-label': 'Pagination' } }, [
+        step(1, 'ph-caret-double-left', 'First page', meta.page > 1),
+        step(meta.page - 1, 'ph-caret-left', 'Previous page', meta.page > 1),
+        el('span', { className: 'ui-page-status', text: `${meta.page} / ${lastPage}` }),
         ...numbers,
-        button('Next', 'ghost', () => onPage(meta.page + 1), { attrs: { disabled: meta.page >= lastPage } }),
+        step(meta.page + 1, 'ph-caret-right', 'Next page', meta.page < lastPage),
+        step(lastPage, 'ph-caret-double-right', 'Last page', meta.page < lastPage),
     ]);
 }
 
