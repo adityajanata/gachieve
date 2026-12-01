@@ -10,6 +10,16 @@ final class Session
             return;
         }
         $lifetime = (int) Config::get('session.lifetime_seconds');
+        // Session files live in the app's own folder: the server's default folder is cleaned by the
+        // distribution's sessionclean job (or by other apps) with php.ini's lifetime, 24 minutes by default.
+        // PHP's own garbage collection then removes files idle longer than the lifetime (PRD Decisions Log 71).
+        $savePath = dirname(__DIR__, 2) . '/storage/sessions';
+        if (!is_dir($savePath)) {
+            mkdir($savePath, 0700, true);
+        }
+        ini_set('session.save_path', $savePath);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '100');
         ini_set('session.gc_maxlifetime', (string) $lifetime);
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
