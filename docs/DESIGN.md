@@ -373,6 +373,7 @@ Numbers in the sketches below are examples only.
 - **Rendering large lists:** rows render in chunks of 50 per category or result set. An IntersectionObserver near the end loads the next chunk, with a **Load more** button as fallback. This keeps "Keajaiban Dunia" (980 rows) light on phones.
 - **Search results:** replace the category view with one list grouped by category headings, matched words highlighted with `--accent-soft` background.
 - **Linked category:** `?category={id}` (from **Open Tracker** on the public pages, 4.7 and 4.8) selects that category once the data loads, scrolls its chip into view on mobile, and is removed from the address. An unknown id leaves All categories.
+- **About section:** under the list, before the footer, one `.ui-doc` panel with 32 px above it, rendered on the server for readers and search engines (PRD Decisions Log 72): `h2` "Tentang Gachieve" / "About Gachieve" (20/28, 600), four paragraphs in `small` `--text-muted` (14/22), `h3` "Kategori dengan achievement terbanyak" / "Categories with the most achievements" (16/24, 600), the 10 largest categories as the hub's link rows (name, then the count in `caption` `--text-muted`), then **All Tutorials** (`book-open`) and **All Categories** (`squares-four`), secondary buttons that wrap. It follows the ID | EN toggle like the rest of the content.
 
 **Tablet (768 to 1023 px):** sidebar becomes the horizontal chip row (as mobile); filters stay inline; Bulk Mark is an icon button (as mobile), so the search field keeps its width.
 

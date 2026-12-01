@@ -6,6 +6,7 @@ import { isDialogOpen } from '../core/modal.js';
 import { initPageShell } from '../core/page-shell.js';
 import { onStoredChange, readStored, writeStored } from '../core/storage.js';
 import { toastError, toastSuccess } from '../core/toast.js';
+import { initAbout } from './about.js';
 import { createAccount } from './account.js';
 import { exportProgress, readBackup } from './backup.js';
 import { openBulkMark } from './bulk-mark.js';
@@ -350,6 +351,7 @@ function initGuestBanner() {
 }
 
 initPageShell();
+initAbout();
 onLangChange(loadData);
 initGuestBanner();
 initSearch();

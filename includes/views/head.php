@@ -58,6 +58,8 @@ $ogLocales = ['id' => 'id_ID', 'en' => 'en_US'];
     <?php endforeach; ?>
     <?php endif; ?>
     <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <?php // Home screen icon for iOS: the favicon on the light --bg, 180 px, opaque (iOS fills transparency with black). ?>
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
     <script src="assets/js/core/theme-init.js"></script>
     <?php if ($pageLang === null): ?>
     <script src="assets/js/core/lang-init.js"></script>

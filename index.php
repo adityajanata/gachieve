@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 require __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle = Config::get('app.name') . ' | Tracker Achievement Genshin Impact';
-$pageDescription = 'Lacak semua achievement Genshin Impact, tandai banyak sekaligus, dan baca tutorial cara mendapatkannya. Gratis, bisa dipakai tanpa akun.';
+// The title and the h1 share the tagline, so the page text matches its title (PRD Decisions Log 72).
+$tagline = 'Achievement Tracker Genshin Impact';
+$pageTitle = Config::get('app.name') . ' | ' . $tagline;
+$pageDescription = 'Lacak semua achievement Genshin Impact kamu, tandai beberapa sekaligus, dan baca tutorial cara dapetinnya. Gratis, bisa dipakai tanpa akun.';
 
 require __DIR__ . '/includes/views/head.php';
 ?>
@@ -15,7 +17,7 @@ require __DIR__ . '/includes/views/head.php';
     <?php require __DIR__ . '/includes/views/header.php'; ?>
 
     <main class="ui-content">
-        <h1 class="ui-sr-only"><?= htmlspecialchars((string) Config::get('app.name'), ENT_QUOTES, 'UTF-8') ?></h1>
+        <h1 class="ui-sr-only"><?= htmlspecialchars(Config::get('app.name') . ': ' . $tagline, ENT_QUOTES, 'UTF-8') ?></h1>
         <noscript>
             <div class="ui-banner"><p>JavaScript is required to use this tracker.</p></div>
         </noscript>
@@ -79,6 +81,8 @@ require __DIR__ . '/includes/views/head.php';
                 </div>
             </div>
         </div>
+
+        <?php require __DIR__ . '/includes/views/home-about.php'; ?>
     </main>
 
     <?php require __DIR__ . '/includes/views/footer.php'; ?>

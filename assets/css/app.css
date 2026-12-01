@@ -204,6 +204,13 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 .trk-pub-tutorial-link:hover { color: var(--accent-strong); text-decoration: underline; }
 .ui-tutorial-page-link { justify-self: start; margin-top: 16px; }
 
+/* About section under the tracker (DESIGN 4.1): server-rendered text for readers and search engines. */
+.trk-about { margin-top: 32px; }
+.trk-about h2 { margin: 0 0 12px; font-size: 20px; line-height: 28px; font-weight: 600; }
+.trk-about p { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--text-muted); }
+.trk-about h3 { margin: 24px 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.trk-about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+
 /* Buttons */
 .ui-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
