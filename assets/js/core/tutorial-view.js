@@ -21,9 +21,17 @@ function playVideo(play) {
     frame.querySelector('iframe').focus();
 }
 
+/** "Video oleh {channel}" under the player, the channel linking to its YouTube page (PRD Decisions Log 74). */
+function videoCredit(channel) {
+    return el('figcaption', { className: 'ui-video-credit' }, [
+        el('span', { text: t('videoBy') }),
+        el('a', { text: channel.name, attrs: { href: channel.url, target: '_blank', rel: 'noopener noreferrer' } }),
+    ]);
+}
+
 /** Click-to-load facade: only a thumbnail until the tap, so a modal stays light on phones. tutorial.php prints the same markup. */
 function videoFacade(video) {
-    return el('div', { className: 'ui-video' }, [
+    const player = el('div', { className: 'ui-video' }, [
         el('button', {
             className: 'ui-video-play',
             attrs: { type: 'button', 'aria-label': 'Play video', 'data-embed-url': video.embed_url },
@@ -33,6 +41,7 @@ function videoFacade(video) {
             el('span', { className: 'ui-video-icon' }, [icon('ph-fill ph-play')]),
         ]),
     ]);
+    return el('figure', { className: 'ui-video-figure' }, [player, video.channel ? videoCredit(video.channel) : null]);
 }
 
 /** Wires facades that came from the server (the public tutorial page). */

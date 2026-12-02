@@ -125,14 +125,15 @@ final class TutorialService
     public static function content(int $versionId): array
     {
         $statement = Database::pdo()->prepare(
-            'SELECT lang, body_html, video_provider, video_id FROM tutorial_translations WHERE version_id = :version'
+            'SELECT lang, body_html, video_provider, video_id, video_channel_name, video_channel_url
+             FROM tutorial_translations WHERE version_id = :version'
         );
         $statement->execute(['version' => $versionId]);
         $content = ['id' => null, 'en' => null];
         foreach ($statement->fetchAll() as $row) {
             $content[$row['lang']] = [
                 'body_html' => HtmlSanitizer::clean((string) $row['body_html']),
-                'video' => VideoEmbed::toApi($row['video_provider'], $row['video_id']),
+                'video' => VideoEmbed::toApi($row['video_provider'], $row['video_id'], $row['video_channel_name'], $row['video_channel_url']),
             ];
         }
         return $content;
@@ -355,7 +356,8 @@ final class TutorialService
      */
     public static function save(int $tutorialId, array $user, mixed $contentInput, bool $autosave): array
     {
-        $translations = self::parseContentInput($contentInput);
+        // The channel lookup may call YouTube, so it runs before the transaction opens.
+        $translations = self::withChannels(self::parseContentInput($contentInput));
         $userId = (int) $user['id'];
 
         return Database::transaction(static function () use ($tutorialId, $user, $userId, $translations, $autosave): array {
@@ -378,8 +380,8 @@ final class TutorialService
 
             $pdo->prepare('DELETE FROM tutorial_translations WHERE version_id = :version')->execute(['version' => $versionId]);
             $insert = $pdo->prepare(
-                'INSERT INTO tutorial_translations (version_id, lang, body_html, video_provider, video_id)
-                 VALUES (:version, :lang, :body, :provider, :video)'
+                'INSERT INTO tutorial_translations (version_id, lang, body_html, video_provider, video_id, video_channel_name, video_channel_url)
+                 VALUES (:version, :lang, :body, :provider, :video, :channel_name, :channel_url)'
             );
             foreach ($translations as $lang => $translation) {
                 $insert->execute([
@@ -388,6 +390,8 @@ final class TutorialService
                     'body' => $translation['body_html'],
                     'provider' => $translation['provider'],
                     'video' => $translation['video_id'],
+                    'channel_name' => $translation['channel']['name'] ?? null,
+                    'channel_url' => $translation['channel']['url'] ?? null,
                 ]);
             }
             // An autosave comes from a timer, so only a real Save counts as activity.
@@ -402,6 +406,64 @@ final class TutorialService
                 'saved_at' => Time::iso((string) $now),
             ];
         });
+    }
+
+    /**
+     * Adds the video's channel to each translation (PRD Decisions Log 74). A video already stored with its
+     * channel, in any version, reuses it; otherwise YouTube is asked once per video. A failed lookup leaves
+     * the channel null and the save goes on.
+     *
+     * @param array<string, array{body_html: string, provider: ?string, video_id: ?string}> $translations
+     * @return array<string, array{body_html: string, provider: ?string, video_id: ?string, channel: array{name: string, url: string}|null}>
+     */
+    private static function withChannels(array $translations): array
+    {
+        $known = [];
+        foreach ($translations as $lang => $translation) {
+            $videoId = $translation['video_id'];
+            if ($videoId !== null && !array_key_exists($videoId, $known)) {
+                $known[$videoId] = self::storedChannel($videoId) ?? VideoEmbed::fetchChannel($videoId);
+            }
+            $translations[$lang]['channel'] = $videoId === null ? null : $known[$videoId];
+        }
+        return $translations;
+    }
+
+    /** @return array{name: string, url: string}|null */
+    private static function storedChannel(string $videoId): ?array
+    {
+        $statement = Database::pdo()->prepare(
+            'SELECT video_channel_name, video_channel_url FROM tutorial_translations
+             WHERE video_id = :video AND video_channel_name IS NOT NULL AND video_channel_url IS NOT NULL LIMIT 1'
+        );
+        $statement->execute(['video' => $videoId]);
+        $row = $statement->fetch();
+        return $row === false ? null : ['name' => $row['video_channel_name'], 'url' => $row['video_channel_url']];
+    }
+
+    /**
+     * Video ids stored without their channel (videos saved before migration 0002, or a failed lookup),
+     * for includes/cli/fill-video-channels.php.
+     *
+     * @return list<string>
+     */
+    public static function videosWithoutChannel(): array
+    {
+        return Database::pdo()->query(
+            'SELECT DISTINCT video_id FROM tutorial_translations
+             WHERE video_id IS NOT NULL AND (video_channel_name IS NULL OR video_channel_url IS NULL)
+             ORDER BY video_id'
+        )->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /** Stores a video's channel on every translation that shows that video. Returns the rows changed. */
+    public static function setVideoChannel(string $videoId, string $name, string $url): int
+    {
+        $statement = Database::pdo()->prepare(
+            'UPDATE tutorial_translations SET video_channel_name = :name, video_channel_url = :url WHERE video_id = :video'
+        );
+        $statement->execute(['name' => $name, 'url' => $url, 'video' => $videoId]);
+        return $statement->rowCount();
     }
 
     /**

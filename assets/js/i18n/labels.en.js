@@ -78,6 +78,7 @@ export const labels = {
     tutorialEditedBy: 'Last edit by',
     videoInEnglish: 'This video is available in English.',
     videoInIndonesian: 'This video is available in Indonesian.',
+    videoBy: 'Video by',
     badgeNew: 'New badge: {title}',
     badgeNewHint: 'Your approved tutorials earned this badge. Thank you for helping other players.',
 

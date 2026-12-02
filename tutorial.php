@@ -98,12 +98,20 @@ require __DIR__ . '/includes/views/public-open.php';
                 <?php endif; ?>
                 <?php if ($video !== null): ?>
                 <?php // Same click-to-load facade as the modal; core/tutorial-view.js wires the click. ?>
-                <div class="ui-video">
-                    <button type="button" class="ui-video-play" aria-label="Play video" data-embed-url="<?= $escape($video['embed_url']) ?>">
-                        <img src="https://i.ytimg.com/vi/<?= $escape($video['video_id']) ?>/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
-                        <span class="ui-video-icon"><i class="ph-fill ph-play" aria-hidden="true"></i></span>
-                    </button>
-                </div>
+                <figure class="ui-video-figure">
+                    <div class="ui-video">
+                        <button type="button" class="ui-video-play" aria-label="Play video" data-embed-url="<?= $escape($video['embed_url']) ?>">
+                            <img src="https://i.ytimg.com/vi/<?= $escape($video['video_id']) ?>/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">
+                            <span class="ui-video-icon"><i class="ph-fill ph-play" aria-hidden="true"></i></span>
+                        </button>
+                    </div>
+                    <?php if ($video['channel'] !== null): ?>
+                    <figcaption class="ui-video-credit">
+                        <span><?= $escape(PublicPage::copy($lang, 'videoBy')) ?></span>
+                        <a href="<?= $escape($video['channel']['url']) ?>" target="_blank" rel="noopener noreferrer"><?= $escape($video['channel']['name']) ?></a>
+                    </figcaption>
+                    <?php endif; ?>
+                </figure>
                 <?php endif; ?>
                 <?php if ($body !== ''): ?>
                 <?php // Sanitized on save and again by TutorialService::content() on the way out. ?>

@@ -674,6 +674,11 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 /* Tutorial content: the tracker modal, the editor Preview and Approvals */
 .ui-tutorial { display: grid; gap: 16px; min-width: 0; }
 .ui-note { margin: 0; padding: 8px 16px; border-radius: var(--radius-card); background: var(--surface-muted); font-size: 14px; line-height: 20px; color: var(--text); }
+/* Video and its credit (PRD Decisions Log 74): the channel name sits under the player, at the left. */
+.ui-video-figure { display: grid; gap: 4px; min-width: 0; margin: 0; }
+.ui-video-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 44px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); }
+.ui-video-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.ui-video-credit a:hover { color: var(--accent-strong); text-decoration: underline; }
 .ui-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-card); background: var(--surface-muted); }
 .ui-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .ui-video-play { display: block; width: 100%; height: 100%; }

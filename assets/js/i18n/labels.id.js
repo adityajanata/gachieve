@@ -78,6 +78,7 @@ export const labels = {
     tutorialEditedBy: 'Terakhir diedit oleh',
     videoInEnglish: 'Video ini tersedia dalam bahasa Inggris.',
     videoInIndonesian: 'Video ini tersedia dalam bahasa Indonesia.',
+    videoBy: 'Video oleh',
     badgeNew: 'Badge baru: {title}',
     badgeNewHint: 'Tutorial Anda yang disetujui menghasilkan badge ini. Terima kasih sudah membantu pemain lain.',
 
