@@ -8,7 +8,7 @@ $trackerTools ??= true;
 <header id="ui-header" class="ui-header">
     <div class="ui-header-inner">
         <a href="./" class="ui-wordmark">
-            <i class="ph ph-wind" aria-hidden="true"></i>
+            <span class="ui-wordmark-logo" aria-hidden="true"></span>
             <span><?= htmlspecialchars((string) Config::get('app.name'), ENT_QUOTES, 'UTF-8') ?></span>
         </a>
         <?php if ($trackerTools): ?>

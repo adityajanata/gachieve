@@ -57,9 +57,9 @@ $ogLocales = ['id' => 'id_ID', 'en' => 'en_US'];
     <script type="application/ld+json"><?= json_encode($block, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
     <?php endforeach; ?>
     <?php endif; ?>
-    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-    <?php // Home screen icon for iOS: the favicon on the light --bg, 180 px, opaque (iOS fills transparency with black). ?>
-    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="icon" href="assets/img/favicon.svg?v=2" type="image/svg+xml">
+    <?php // Home screen icon for iOS: the logo on the light --bg, 180 px, opaque (iOS fills transparency with black). ?>
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2">
     <script src="assets/js/core/theme-init.js"></script>
     <?php if ($pageLang === null): ?>
     <script src="assets/js/core/lang-init.js"></script>

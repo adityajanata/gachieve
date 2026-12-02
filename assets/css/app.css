@@ -43,6 +43,15 @@
     --sky-ink: #0E2233;
     --sky-paper: #FCFEFF;
 
+    /* Owner-approved logo art (header, footer) and footer scenery, the ground it fades into, and its sparkle decoration. */
+    --footer-scene: url("../img/footer-scene-day.webp");
+    --logo: url("../img/logo-day.webp");
+    --footer-base: #F2F6FE;
+    --footer-name: var(--accent-strong);
+    --footer-line: rgb(140 176 228 / 0.7);
+    --footer-sparkle: #8DB2F2;
+    --footer-wave: rgb(150 196 252 / 0.6);
+
     --radius-pill: 9999px;
     --radius-input: 12px;
     --radius-check: 6px;
@@ -90,6 +99,14 @@
     --warning: #F2B45A;
 
     --star: rgb(232 240 255);
+
+    --footer-scene: url("../img/footer-scene-night.webp");
+    --logo: url("../img/logo-night.webp");
+    --footer-base: #10285F;
+    --footer-name: var(--text);
+    --footer-line: rgb(120 160 230 / 0.4);
+    --footer-sparkle: #7FA8F2;
+    --footer-wave: rgb(44 86 178 / 0.7);
 
     /* Gradient and glow only: every star is a twinkling element from core/sky.js. */
     --page-sky:
@@ -148,10 +165,51 @@ body.ui-scroll-lock { overflow: hidden; }
 .ui-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-primogem { flex: none; width: 16px; height: 16px; object-fit: contain; }
 .trk-summary-primo .ui-primogem { width: 20px; height: 20px; }
-.ui-footer { display: grid; justify-items: center; padding: 24px 16px 12px; text-align: center; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
-.ui-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: var(--text-muted); text-decoration: underline; }
-.ui-footer a:hover { color: var(--accent); }
-.ui-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
+/* Footer: the scenery fades in from the living sky and down into the footer ground; waves and sparkles sit in the bottom corners. */
+.ui-footer { --scene-h: 132px; position: relative; overflow: hidden; margin-top: 24px; background: linear-gradient(180deg, transparent 0, transparent calc(var(--scene-h) * 0.5), var(--footer-base) var(--scene-h)); }
+.ui-footer::before { content: ""; position: absolute; inset: auto 0 0; height: 120px; pointer-events: none; background: radial-gradient(70% 100% at 0% 100%, var(--footer-wave), transparent 70%), radial-gradient(70% 100% at 100% 100%, var(--footer-wave), transparent 70%); }
+.ui-footer-scene { height: var(--scene-h); background: var(--footer-scene) 72% 100% / cover no-repeat; mask-image: linear-gradient(180deg, transparent 0, black 45%, black 70%, transparent 100%); }
+.ui-footer-inner { position: relative; max-width: 1280px; margin: -24px auto 0; padding: 0 16px 32px; }
+.ui-footer-main { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ui-footer-brand { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--footer-name); font-size: 32px; line-height: 40px; font-weight: 700; }
+.ui-footer-logo { flex: none; width: 76px; height: 58px; background: var(--logo) center / contain no-repeat; }
+.ui-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px; }
+.ui-footer-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; color: var(--text); font-size: 15px; line-height: 24px; font-weight: 600; }
+.ui-footer-links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.ui-footer-links i { font-size: 24px; color: var(--accent); }
+.ui-footer-about { max-width: 760px; margin: 16px auto 0; text-align: center; }
+.ui-footer-about p { margin: 0; font-size: 14px; line-height: 22px; color: var(--text-muted); }
+.ui-footer-rule { display: flex; align-items: center; gap: 16px; margin: 20px 0 12px; color: var(--footer-sparkle); font-size: 20px; }
+.ui-footer-rule::before, .ui-footer-rule::after { content: ""; flex: 1; height: 1px; background: var(--footer-line); }
+.ui-footer-note { display: flex; justify-content: center; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-muted); text-align: center; }
+.ui-footer-note i { flex: none; font-size: 20px; }
+.ui-footer-sparkles i { position: absolute; color: var(--footer-sparkle); pointer-events: none; }
+.ui-footer-sparkles i:nth-child(1) { left: 4%; bottom: 52%; font-size: 32px; }
+.ui-footer-sparkles i:nth-child(2) { left: 2%; bottom: 12%; font-size: 20px; }
+.ui-footer-sparkles i:nth-child(3) { right: 3%; bottom: 14%; font-size: 36px; }
+.ui-footer-sparkles i:nth-child(4) { right: 9%; bottom: 8%; font-size: 16px; }
+.ui-footer-sparkles i:nth-child(5) { right: 3%; bottom: 52%; font-size: 20px; }
+/* Phones: fewer and smaller sparkles, kept below the text. */
+@media (max-width: 767px) {
+    .ui-footer-inner { padding-bottom: 56px; }
+    .ui-footer-note { padding: 0 16px; }
+    .ui-footer-sparkles i:nth-child(1), .ui-footer-sparkles i:nth-child(5) { display: none; }
+    .ui-footer-sparkles i:nth-child(2) { bottom: 16px; }
+    .ui-footer-sparkles i:nth-child(3) { bottom: 12px; font-size: 28px; }
+    .ui-footer-sparkles i:nth-child(4) { right: 14%; bottom: 8px; }
+}
+@media (min-width: 768px) {
+    .ui-footer { --scene-h: 180px; }
+    .ui-footer-inner { margin-top: -40px; padding: 0 24px 40px; }
+    .ui-footer-rule { margin: 24px 32px 12px; }
+}
+@media (min-width: 1024px) {
+    .ui-footer-main { flex-direction: row; justify-content: center; gap: 0; }
+    .ui-footer-brand { font-size: 40px; line-height: 48px; }
+    .ui-footer-logo { width: 104px; height: 80px; }
+    .ui-footer-links { align-items: center; min-height: 72px; gap: 0 40px; margin-left: 48px; padding-left: 48px; border-left: 1px solid var(--footer-line); }
+    .ui-footer-links a { font-size: 16px; }
+}
 
 /* Long text pages that hold both languages (privacy): only the block matching <html lang> shows. */
 html:not([lang="en"]) .ui-lang-block[lang="en"], html[lang="en"] .ui-lang-block[lang="id"] { display: none; }
@@ -203,13 +261,6 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 .trk-pub-tutorial-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--accent); font-size: 14px; line-height: 20px; font-weight: 600; }
 .trk-pub-tutorial-link:hover { color: var(--accent-strong); text-decoration: underline; }
 .ui-tutorial-page-link { justify-self: start; margin-top: 16px; }
-
-/* About section under the tracker (DESIGN 4.1): server-rendered text for readers and search engines. */
-.trk-about { margin-top: 32px; }
-.trk-about h2 { margin: 0 0 12px; font-size: 20px; line-height: 28px; font-weight: 600; }
-.trk-about p { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--text-muted); }
-.trk-about h3 { margin: 24px 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; }
-.trk-about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 
 /* Buttons */
 .ui-btn {
@@ -310,7 +361,7 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 /* A phone header also holds Bulk Mark, language and theme, so the name takes two lines. */
 @media (max-width: 479px) {
     .ui-wordmark { white-space: normal; font-size: 13px; line-height: 16px; }
-    .ui-wordmark i { display: none; }
+    .ui-wordmark-logo { display: none; }
     .ui-header-actions { gap: 0; }
 }
 /* Mobile shows Bulk Mark as an icon button (DESIGN 4.1). Tablet does too, so the search field keeps its width. */
@@ -318,7 +369,7 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
     .trk-bulk-open.ui-btn { width: 40px; padding: 0; font-size: 20px; }
     .trk-bulk-open span { display: none; }
 }
-.ui-wordmark i { flex: none; color: var(--accent); font-size: 24px; }
+.ui-wordmark-logo { flex: none; width: 36px; height: 28px; background: var(--logo) center / contain no-repeat; }
 .ui-header-actions { grid-area: actions; display: flex; align-items: center; gap: 4px; }
 .trk-search { grid-area: search; position: relative; display: flex; align-items: center; }
 .trk-search > i { position: absolute; left: 16px; color: var(--text-subtle); font-size: 20px; pointer-events: none; }

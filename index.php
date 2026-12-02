@@ -81,8 +81,6 @@ require __DIR__ . '/includes/views/head.php';
                 </div>
             </div>
         </div>
-
-        <?php require __DIR__ . '/includes/views/home-about.php'; ?>
     </main>
 
     <?php require __DIR__ . '/includes/views/footer.php'; ?>

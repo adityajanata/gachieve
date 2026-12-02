@@ -8,7 +8,7 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 ## 1. Design Direction
 
-**Design read:** a fan-made achievement tracker (product UI, not a landing page) for Genshin Impact players on phone and desktop. The language is airy and calm: the page sits under an open sky (a bright morning sky with slowly drifting clouds in light mode, a night sky of twinkling stars in dark mode), panels are see-through so the sky shows through, sky blue is the one accent, shapes are soft and rounded, a quiet Anemo / Mondstadt feeling without official game art (the Primogem image is the one exception). The sky is drawn with CSS gradients plus a living layer of stars and clouds (2.9), never with images, and it stands still under reduced motion.
+**Design read:** a fan-made achievement tracker (product UI, not a landing page) for Genshin Impact players on phone and desktop. The language is airy and calm: the page sits under an open sky (a bright morning sky with slowly drifting clouds in light mode, a night sky of twinkling stars in dark mode), panels are see-through so the sky shows through, sky blue is the one accent, shapes are soft and rounded, a quiet Anemo / Mondstadt feeling without official game art (the Primogem image, the logo and the footer scenery are the owner-approved exceptions). The sky is drawn with CSS gradients plus a living layer of stars and clouds (2.9), never with images, and it stands still under reduced motion.
 
 | Dial | Value | Why |
 | --- | --- | --- |
@@ -26,9 +26,9 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 **Fan-site rules**
 
-- Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", and under it links to the tutorial hub (4.7), the category index (4.8) and the privacy policy (4.6).
+- Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", the About text and links to the privacy policy (4.6), the tutorial hub (4.7) and the category index (4.8). See 4.9.
 - No official game logos, character art, achievement icons or HoYoverse fonts. Visual flavor comes from color, shape and Phosphor icons only.
-- **One owner-approved exception:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers. It is never used as decoration, a logo or a background (see 2.3).
+- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73).
 
 ---
 
@@ -61,6 +61,11 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 | `--sky` | `#38BDF8` | Decorative only: progress bar fill. Never text | |
 | `--danger` | `#C2352B` | Errors, destructive actions | 4.6:1 |
 | `--warning` | `#935104` | Lock warning, offline banner text | 5.1:1 |
+| `--logo`, `--footer-scene` | day images (`logo-day.webp`, `footer-scene-day.webp`) | The logo and the footer scenery (4.9) | decorative |
+| `--footer-base` | `#F2F6FE` | The footer ground under the scenery | |
+| `--footer-name` | `--accent-strong` | Site name in the footer | |
+| `--footer-line` | `rgb(140 176 228 / 0.7)` | Footer dividers | decorative |
+| `--footer-sparkle`, `--footer-wave` | `#8DB2F2`, `rgb(150 196 252 / 0.6)` | Footer sparkles and corner waves | decorative |
 
 ### 2.2 Color: Dark ("Night Sky")
 
@@ -85,6 +90,11 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 | `--sky` | `#5CC8FF` | |
 | `--danger` | `#FF8A7F` | 5.0:1 |
 | `--warning` | `#F2B45A` | 6.2:1 |
+| `--logo`, `--footer-scene` | night images (`logo-night.webp`, `footer-scene-night.webp`) | |
+| `--footer-base` | `#10285F` | |
+| `--footer-name` | `--text` | |
+| `--footer-line` | `rgb(120 160 230 / 0.4)` | |
+| `--footer-sparkle`, `--footer-wave` | `#7FA8F2`, `rgb(44 86 178 / 0.7)` | |
 
 ### 2.3 Color rules
 
@@ -92,7 +102,7 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 - **Done state uses the accent**, not green. A completed row gets an `--accent-soft` tint and a filled accent checkbox.
 - **Semantic colors** (`--danger`, `--warning`) appear only for real states (error, destructive, lock, offline), never as decoration.
 - **The Primogem image is the single documented exception** to the one-accent palette: `assets/img/primogem.png`, 16 px in rows and 20 px in the progress summary, always decorative (`alt=""`) beside its number. The number uses `--text`. There is no gold color token, and gold is never used on buttons, borders or backgrounds.
-- **No pure `#000` or `#fff`**, no glow, no neon, no gradient text, no purple.
+- **No pure `#000` or `#fff`**, no glow, no neon, no gradient text, no purple. The owner-approved logo art (1) is the one exception: its own colors and glow stay as drawn.
 - **Shadows are tinted with the sky hue**, never black (see 2.6).
 - **The night sky stays blue, never purple.** Its hue sits around navy so it does not drift into the purple-and-black default.
 - **Glass is one surface only:** the header blurs what scrolls under it. Every other panel is see-through without blur, overlays are solid, and backdrops never blur (3.7).
@@ -363,17 +373,17 @@ Numbers in the sketches below are examples only.
 │                      │ └──────────────────────────────────────────────────────────┘ │
 │                      │ [ Load more ]                                                 │
 ├──────────────────────┴─────────────────────────────────────────────────────────────┤
-│ Footer: Fan-made project. Not affiliated with HoYoverse.                             │
+│ Footer (4.9): scenery, logo, links, About text, fan-made line                         │
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **Sidebar:** "Semua kategori" first, then the 73 categories in data order, each with name (wraps to at most 2 lines; names reach about 60 characters) and `done/total`. Active item uses `--accent-soft` and a Fill icon.
-- **Header actions:** wordmark (Poppins 700, `--text`, with a small `wind` icon in `--accent`), search, Bulk Mark (secondary), language toggle, theme toggle, then avatar or the Google sign-in button (Google's own rendered button, pill shape, "outline" theme in light and "filled_black" in dark).
+- **Header actions:** wordmark (Poppins 700, `--text`, after the 36 by 28 px logo, `--logo`), search, Bulk Mark (secondary), language toggle, theme toggle, then avatar or the Google sign-in button (Google's own rendered button, pill shape, "outline" theme in light and "filled_black" in dark).
 - **Filters** (all combine with search): status (All, Done, On progress, Not done; On progress shows achievements with some stages done but not all, which in the data means a 3-stage achievement with 1 or 2 done, and Not done still includes them; the label is "On progress" in both languages; in the phone sheet below 480 px the four options form a 2 by 2 grid), version (1.0 to 7.1, multi-select), has tutorial and hidden (on/off segments; hidden shows only achievements marked hidden in the data), sort (Default order, Name A to Z, Version newest, Version oldest). Version and sort are both dropdown buttons that open a panel under them; sort reads "Urutkan" and, for any order but the default, "Urutkan: Versi terbaru"; picking an order applies it and closes the panel, and the active one has a check. In the bar the sort panel opens toward the left.
 - **Rendering large lists:** rows render in chunks of 50 per category or result set. An IntersectionObserver near the end loads the next chunk, with a **Load more** button as fallback. This keeps "Keajaiban Dunia" (980 rows) light on phones.
 - **Search results:** replace the category view with one list grouped by category headings, matched words highlighted with `--accent-soft` background.
 - **Linked category:** `?category={id}` (from **Open Tracker** on the public pages, 4.7 and 4.8) selects that category once the data loads, scrolls its chip into view on mobile, and is removed from the address. An unknown id leaves All categories.
-- **About section:** under the list, before the footer, one `.ui-doc` panel with 32 px above it, rendered on the server for readers and search engines (PRD Decisions Log 72): `h2` "Tentang Gachieve" / "About Gachieve" (20/28, 600), four paragraphs in `small` `--text-muted` (14/22), `h3` "Kategori dengan achievement terbanyak" / "Categories with the most achievements" (16/24, 600), the 10 largest categories as the hub's link rows (name, then the count in `caption` `--text-muted`), then **All Tutorials** (`book-open`) and **All Categories** (`squares-four`), secondary buttons that wrap. It follows the ID | EN toggle like the rest of the content.
+- **About text:** the About panel that sat under the list was replaced by one paragraph in the footer (4.9, PRD Decisions Log 73). The rest of this item is kept for history only: under the list, before the footer, one `.ui-doc` panel with 32 px above it, rendered on the server for readers and search engines (PRD Decisions Log 72): `h2` "Tentang Gachieve" / "About Gachieve" (20/28, 600), four paragraphs in `small` `--text-muted` (14/22), `h3` "Kategori dengan achievement terbanyak" / "Categories with the most achievements" (16/24, 600), the 10 largest categories as the hub's link rows (name, then the count in `caption` `--text-muted`), then **All Tutorials** (`book-open`) and **All Categories** (`squares-four`), secondary buttons that wrap. It follows the ID | EN toggle like the rest of the content.
 
 **Tablet (768 to 1023 px):** sidebar becomes the horizontal chip row (as mobile); filters stay inline; Bulk Mark is an icon button (as mobile), so the search field keeps its width.
 
@@ -397,7 +407,7 @@ Numbers in the sketches below are examples only.
 └─────────────────────────────────────────┘
 ```
 
-- Below 480 px the wordmark drops its `wind` icon and takes two lines, so the header actions fit.
+- Below 480 px the wordmark drops its logo and takes two lines, so the header actions fit.
 - The search field and chip row stay sticky; the progress summary scrolls away.
 - The filter button shows the number of active filters.
 
@@ -447,7 +457,7 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Header:** wordmark, language toggle and theme toggle only; no search, Bulk Mark or sign-in.
 - **Body:** one `.ui-doc` panel, centered, max width 800 px: `--surface`, 1 px `--border`, `--radius-card`, padding 24 / 16 on mobile and 32 / 40 from 768 px. Inside, the shared `.ui-prose` styles (100 characters wide, so the 800 px panel sets the width). Title in `h1`, "Terakhir diperbarui" / "Last updated" date under it in `caption` `--text-subtle`, sections in `h2`, links in `--accent`.
 - **Language:** both languages are in the page; only the block that matches `<html lang>` shows, and the tab title follows the toggle ("Kebijakan Privasi | Gachieve" / "Privacy Policy | Gachieve").
-- **Footer links** (every page): "Tutorial" / "Tutorials", "Kategori" / "Categories" and "Kebijakan Privasi" / "Privacy Policy" in one row under the fan-made line, `caption`, `--text-muted`, underlined, `--accent` on hover, 44 px tall hit area.
+- **Footer links** (every page): "Kebijakan Privasi" / "Privacy Policy", "Tutorial" / "Tutorials" and "Kategori" / "Categories", with icons, in the footer's main row (4.9).
 
 ### 4.7 Public tutorial pages (`tutorial.php`, `tutorials.php`)
 
@@ -462,6 +472,17 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Category page:** `h1` "Daftar Achievement {Kategori} Genshin Impact" / "{Category} Achievements in Genshin Impact", one intro line with the count and Primogem total (`small`, `--text-muted`), then every achievement as a row: name (`h3` size in an `h2`), description (`small`, `--text-muted`), and a row of the version chip, the Hidden chip, the Primogem total and, when a tutorial is live, **Baca tutorial** / **Read the tutorial** (accent text link, Fill `book-open`, 44 px tall). Rows split with a 1 px `--border` bottom divider and use `content-visibility: auto`. Fifty rows per page, with pagination (3.13) under the list and above **Open Tracker**. Last, **Open Tracker** to the tracker on this category.
 - **Index:** `h1` "Kategori Achievement Genshin Impact" / "Genshin Impact Achievement Categories", one intro line, then the categories as a plain list of links in data order: the name on the left and, on the right in `caption` `--text-muted`, "{n} achievement" and the Primogem total. Rows as the hub list in 4.7.
 - **Not found:** the empty state with "Kategori ini tidak ditemukan..." and **All Categories** (secondary) to the index.
+
+### 4.9 Footer (every page, `includes/views/footer.php`)
+
+Owner-approved artwork (PRD Decisions Log 73). From the top:
+
+- **Scenery:** `--footer-scene` (a town under a day sky, or under a night sky in dark mode), 132 px tall (180 px from 768 px), `cover` toward the right, masked so it fades in from the living sky and out into the footer ground. The footer background runs from transparent to `--footer-base` over the scenery's height.
+- **Main row**, pulled 24 px (40 px from 768 px) up into the faded scenery: the logo (`--logo`, 76 by 58 px; 104 by 80 px from 1024 px) and the site name (Poppins 700, 32 / 40, 40 / 48 from 1024 px, `--footer-name`), linking home; then the links "Kebijakan Privasi" / "Privacy Policy" (`shield-check`), "Tutorial" / "Tutorials" (`book-open`) and "Kategori" / "Categories" (`squares-four`): 15 / 24 (16 px from 1024 px), 600, `--text`, icon 24 px in `--accent`, 44 px tall, `--accent` and underline on hover. Below 1024 px the row stacks and centers; from 1024 px a 1 px `--footer-line` divider, 72 px tall, separates the name from the links.
+- **About text:** one paragraph, centered, max width 760 px, `small` 14 / 22 in `--text-muted`, following the ID | EN toggle. It names no totals, because they change with the data.
+- **Divider:** two 1 px `--footer-line` rules with a 20 px Fill `sparkle` in `--footer-sparkle` between them.
+- **Fan-made line:** "Fan-made project. Not affiliated with HoYoverse." with an `info` icon, 14 / 20, 500, `--text-muted`, centered.
+- **Decoration** (`aria-hidden`): soft `--footer-wave` swells in both bottom corners and five Fill `sparkle` icons in `--footer-sparkle` (three on phones, placed below the text).
 
 ---
 
@@ -536,11 +557,11 @@ GSAP is the only animation library. Every animation answers "what does this tell
 
 - No em dash or en dash in any interface text; use a period, comma, colon or hyphen.
 - No emoji in the interface.
-- No purple, no glow, no neon, no gradient text, no pure black or white.
+- No purple, no glow, no neon, no gradient text, no pure black or white (the owner-approved logo art keeps its own, 2.3).
 - One accent, one radius system, one icon family, one theme per page (no section flips).
 - No uppercase tracking eyebrow labels, no section numbering labels, no decorative dots.
 - No three equal cards; summaries use one panel with dividers.
-- No hand-drawn SVG icons or fake screenshots; no official game art (the Primogem image in 1 and 2.3 is the one exception).
+- No hand-drawn SVG icons or fake screenshots; no official game art (the Primogem image, the logo and the footer scenery in 1 are the exceptions).
 - No invented numbers in UI: every count comes from the data or the API.
 - No `100vh`, no `scroll` listeners, no animation without a purpose, reduced motion always respected.
 - Copy self-check before release: every visible string is read once for grammar, clarity and the ID / EN split.

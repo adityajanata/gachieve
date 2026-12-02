@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * URLs, copy and search text of the public pages that search engines index: tutorials, categories and
- * the tracker's About section (PRD Decisions Log 68, 69, 72). No SQL: the pages get their data from TutorialService and AchievementCatalog.
+ * the footer's About text (PRD Decisions Log 68, 69, 72). No SQL: the pages get their data from TutorialService and AchievementCatalog.
  */
 final class PublicPage
 {
@@ -44,12 +44,7 @@ final class PublicPage
             'hidden' => 'Tersembunyi',
             'readTutorial' => 'Baca tutorial',
             'page' => 'Halaman {page}',
-            'aboutTitle' => 'Tentang {site}',
-            'aboutIntro' => '{site} adalah achievement tracker Genshin Impact buatan penggemar. Anda dapat melacak {count} achievement Genshin Impact dari {groups} kategori, termasuk achievement tersembunyi, dan melihat berapa dari {primo} Primogem yang masih bisa Anda kumpulkan.',
-            'aboutFeatures' => 'Tandai achievement satu per satu atau banyak sekaligus dengan Bulk Mark, lalu saring daftarnya berdasarkan status, versi game, tutorial, dan achievement tersembunyi. Tanpa akun, progres Anda tersimpan di browser ini. Masuk dengan Google untuk menyimpannya ke akun dan membukanya dari perangkat lain.',
-            'aboutTutorials' => 'Bingung cara mendapatkan sebuah achievement? Baca tutorial yang ditulis dan ditinjau oleh kontributor {site}, lengkap dengan langkah dan video. Setiap kategori juga punya halaman sendiri berisi daftar achievement, versi game, dan total Primogem.',
-            'aboutLangs' => '{site} gratis, tersedia dalam bahasa Indonesia dan Inggris, dengan tema terang dan gelap. Tidak perlu memasang aplikasi: cukup buka {site} di browser ponsel atau komputer Anda.',
-            'aboutTopCategories' => 'Kategori dengan achievement terbanyak',
+            'about' => '{site} adalah achievement tracker Genshin Impact buatan penggemar untuk melacak semua achievement di setiap kategori, termasuk yang tersembunyi, beserta Primogem hadiahnya. Tandai achievement satu per satu atau sekaligus dengan Bulk Mark, baca tutorial dari kontributor, dan simpan progres di browser atau di akun Google Anda. Gratis, dalam bahasa Indonesia dan Inggris, tanpa perlu memasang aplikasi.',
         ],
         'en' => [
             'title' => 'How to Get the {name} Achievement',
@@ -72,12 +67,7 @@ final class PublicPage
             'hidden' => 'Hidden',
             'readTutorial' => 'Read the tutorial',
             'page' => 'Page {page}',
-            'aboutTitle' => 'About {site}',
-            'aboutIntro' => '{site} is a fan-made Genshin Impact achievement tracker. Track {count} Genshin Impact achievements across {groups} categories, hidden achievements included, and see how many of the {primo} Primogems you can still collect.',
-            'aboutFeatures' => 'Mark achievements one at a time or many at once with Bulk Mark, then filter the list by status, game version, tutorial and hidden achievements. Without an account, your progress is saved in this browser. Sign in with Google to save it to an account and open it on other devices.',
-            'aboutTutorials' => 'Not sure how to get an achievement? Read the guides written and reviewed by {site} contributors, with steps and videos. Every category also has its own page listing its achievements, game versions and total Primogems.',
-            'aboutLangs' => '{site} is free, available in Indonesian and English, with light and dark themes. There is nothing to install: just open {site} in the browser on your phone or computer.',
-            'aboutTopCategories' => 'Categories with the most achievements',
+            'about' => '{site} is a fan-made Genshin Impact achievement tracker for every achievement in every category, hidden ones included, and the Primogems they reward. Mark achievements one at a time or all at once with Bulk Mark, read guides from contributors, and keep your progress in this browser or in your Google account. Free, in Indonesian and English, with nothing to install.',
         ],
     ];
 
