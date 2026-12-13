@@ -151,31 +151,22 @@ function toggleRow(row, wanted) {
 }
 
 /**
- * Approves the selected versions one by one through the single approve action, so every version keeps its own checks.
- * A rate limit stops the run; whatever was not approved stays selected.
+ * Runs one review action on each selected version in order, through the single-version endpoint, so every version
+ * keeps its own checks. A rate limit stops the run; whatever did not go through stays selected. Ends with one toast.
+ * call(row) does the request; doneMessage(count) is the success toast; progressKey and partialKey are label keys.
  */
-async function approveSelected(trigger, progress) {
-    const rows = [...selected.values()];
-    const confirmed = await confirmAction({
-        title: t('bulkApproveTitle', { count: rows.length }),
-        text: t('bulkApproveText'),
-        confirmLabel: 'Approve',
-    });
-    if (!confirmed) return;
-
+async function runSelected(rows, trigger, progress, { call, progressKey, partialKey, doneMessage }) {
     bulkRunning = true;
-    root.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.disabled = true; });
+    root.querySelectorAll('input[type="checkbox"], .adm-action-bar button').forEach((input) => { input.disabled = true; });
     setButtonLoading(trigger, true);
-    let approved = 0;
-    let points = 0;
+    let done = 0;
     let firstError = null;
     for (const row of rows) {
-        progress.textContent = t('bulkApproving', { done: approved + 1, total: rows.length });
+        progress.textContent = t(progressKey, { done: done + 1, total: rows.length });
         try {
-            const result = await apiPost('reviews', 'approve', { version_id: row.version_id });
-            points += result.points.reduce((sum, entry) => sum + entry.points, 0);
+            await call(row);
             selected.delete(row.version_id);
-            approved++;
+            done++;
         } catch (error) {
             firstError ??= error;
             // Already approved or rejected elsewhere: it left the queue, so it leaves the selection too.
@@ -190,21 +181,62 @@ async function approveSelected(trigger, progress) {
     bulkRunning = false;
 
     if (firstError) {
-        const partial = t('bulkApprovePartial', { done: approved, failed: rows.length - approved });
+        const partial = t(partialKey, { done, failed: rows.length - done });
         if (!rateLimitToast(firstError, `${partial} `)) toastError(`${partial} ${firstError.message}`);
     } else {
-        toastSuccess(points > 0 ? t('bulkApproveDonePoints', { count: approved, points }) : t('bulkApproveDone', { count: approved }));
+        toastSuccess(doneMessage(done));
     }
     // The queue just shrank, so the current page may no longer exist.
     page = 1;
     render();
 }
 
-/** The sticky bar under the queue: selection count, progress, and Approve selected. Hidden while nothing is selected. */
+async function approveSelected(trigger, progress) {
+    const rows = [...selected.values()];
+    const confirmed = await confirmAction({
+        title: t('bulkApproveTitle', { count: rows.length }),
+        text: t('bulkApproveText'),
+        confirmLabel: 'Approve',
+    });
+    if (!confirmed) return;
+
+    let points = 0;
+    await runSelected(rows, trigger, progress, {
+        call: async (row) => {
+            const result = await apiPost('reviews', 'approve', { version_id: row.version_id });
+            points += result.points.reduce((sum, entry) => sum + entry.points, 0);
+        },
+        progressKey: 'bulkApproving',
+        partialKey: 'bulkApprovePartial',
+        doneMessage: (count) => (points > 0 ? t('bulkApproveDonePoints', { count, points }) : t('bulkApproveDone', { count })),
+    });
+}
+
+/** One reason for every selected version; the prompt is the confirmation. */
+async function rejectSelected(trigger, progress) {
+    const rows = [...selected.values()];
+    const reason = await promptText({
+        title: t('bulkRejectTitle', { count: rows.length }),
+        label: t('bulkRejectLabel'),
+        confirmLabel: 'Reject',
+        maxLength: 1000,
+    });
+    if (reason === null) return;
+
+    await runSelected(rows, trigger, progress, {
+        call: (row) => apiPost('reviews', 'reject', { version_id: row.version_id, reason }),
+        progressKey: 'bulkRejecting',
+        partialKey: 'bulkRejectPartial',
+        doneMessage: (count) => t('bulkRejectDone', { count }),
+    });
+}
+
+/** The sticky bar under the queue: selection count, progress, Reject selected and Approve selected. Hidden while nothing is selected. */
 function bulkBar() {
     const count = el('span', { className: 'adm-save-status' });
+    const rejectButton = button('Reject selected', 'danger', (event) => rejectSelected(event.currentTarget, count), { compact: false });
     const approveButton = button('Approve selected', 'primary', (event) => approveSelected(event.currentTarget, count), { compact: false });
-    const bar = el('div', { className: 'adm-action-bar' }, [count, el('div', { className: 'adm-action-buttons' }, [approveButton])]);
+    const bar = el('div', { className: 'adm-action-bar' }, [count, el('div', { className: 'adm-action-buttons' }, [rejectButton, approveButton])]);
     function update() {
         if (bulkRunning) return;
         bar.hidden = selected.size === 0;
