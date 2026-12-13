@@ -202,7 +202,7 @@ All button labels are English, at most 3 words, one line.
 | Primary | `--accent` fill, white text (dark: `#062435` text), pill | The single main action of a view: Apply, Submit for Review, Publish, Approve, Save |
 | Secondary | `--surface` fill, `--border-strong` 1 px outline, `--text` | Other actions: Check, Bulk Mark, Cancel, Load more |
 | Ghost | No fill, `--accent` text, `--surface-muted` on hover | Low-weight actions in rows and toolbars |
-| Danger | `--danger` text, outline on hover; filled only inside confirmation popups | Reject, Discard, Delete account, Force Unlock |
+| Danger | `--danger` text, outline on hover; filled only inside confirmation popups | Reject, Delete (editor), Delete account, Force Unlock |
 | Icon button | 40 px circle (44 px hit area), ghost style, `aria-label` required | Theme toggle, close, menu |
 
 - Heights: 40 px default, 36 px compact (admin tables), 48 px for the main action in mobile sheets.
@@ -287,7 +287,7 @@ Every alert, toast, confirmation and prompt uses SweetAlert2, wrapped once in `a
 - **Animation:** SweetAlert2's default show / hide classes are replaced with our own opacity plus scale (0.96 to 1) using the `enter` / `exit` durations; disabled under reduced motion.
 - **Icons:** SweetAlert2's built-in icons are replaced with Phosphor icons through `iconHtml` (`check-circle` accent, `warning-circle` danger, `warning` warning, `info` accent).
 - **Toast:** top right on desktop, top center on mobile, 3,000 ms (errors and info 5,000 ms), pause on hover, max one visible (a new toast replaces the old).
-- **Text:** toast and popup text is English when it is technical (errors) and follows ID / EN when it is content. Button labels are always English: OK, Cancel, Undo, Retry, Keep editing, Save and close, Delete, Reject.
+- **Text:** toast and popup text is English when it is technical (errors) and follows ID / EN when it is content. Button labels are always English: OK, Cancel, Undo, Retry, Keep editing, Save and close, Leave without saving, Delete, Reject.
 
 | Situation | Type | Example |
 | --- | --- | --- |
@@ -301,7 +301,7 @@ Every alert, toast, confirmation and prompt uses SweetAlert2, wrapped once in `a
 | Bulk approve finished | Success toast, or error toast when any was not approved | "30 tutorial disetujui. 300 poin diberikan ke penulisnya." |
 | Reject tutorial | Prompt with required textarea (1 to 1,000 chars); Reject / Cancel | |
 | Bulk reject | Same prompt, title with the count, one reason for every selected version; then a success toast, or error toast when any was not rejected | "Tolak 12 tutorial?", then "12 tutorial ditolak" |
-| Delete account, discard draft, force unlock, delete user | Danger confirmation; destructive button on the right | |
+| Delete account, delete draft, force unlock, delete user | Danger confirmation; destructive button on the right | |
 
 ### 3.9 Skeleton, empty and banners
 
@@ -448,7 +448,7 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Tables:** `small` text, row height 48 px, header row sticky, bottom divider per row, actions at the row end as ghost buttons or a "more" menu, pagination at the bottom (3.13). On mobile each row becomes a stacked block with label and value pairs.
 - **Dashboard:** one panel with four numbers separated by vertical dividers (users by role, pending reviews, published tutorials, active locks), then the pending reviews list.
 - **All Tutorials:** search plus state filter chips (None, Live, Draft, Pending, Rejected, Locked); each row shows names ID and EN, live version, open version status chip, lock holder, **Edit**.
-- **Editor:** top bar with achievement name, status chip, lock status ("Locked by you" plus time left, shown in `--warning` during the last 2 minutes, with a tooltip explaining the lock, 3.12), language tabs ID | EN, each showing a check icon once it has content, TinyMCE per tab (frame `--radius-input`, toolbar on `--surface-muted`), YouTube URL input with live thumbnail preview, sticky action bar: Preview (ghost), Save (secondary), Submit for Review (primary, Contributor) or Publish (primary, Administrator), Discard (danger ghost). Autosave status text: "Saved 12:04" or "Saving...".
+- **Editor:** top bar with achievement name, status chip, lock status ("Locked by you" plus time left, shown in `--warning` during the last 2 minutes, with a tooltip explaining the lock, 3.12), language tabs ID | EN, each showing a check icon once it has content, TinyMCE per tab (frame `--radius-input`, toolbar on `--surface-muted`), YouTube URL input with live thumbnail preview, sticky action bar, right to left: Publish (primary, `globe-simple` icon, Administrator) or Submit for Review (primary, `paper-plane-tilt` icon, Contributor), Save (secondary, `floppy-disk` icon), then three icon-only buttons whose label is a tooltip (3.12): Preview (ghost, `eye`), Cancel (ghost, `arrow-u-up-left`: leaves without saving and releases the lock, asking first only when there are unsaved changes) and Delete (danger, `trash`: deletes the open version after a danger confirmation; shown only when a version exists, the live tutorial stays). Below 768 px every button shows its label, full width, stacked top to bottom from Publish to Delete. The back arrow in the top bar still saves and closes. Autosave status text: "Saved 12:04" or "Saving...".
 - **Approvals:** queue table with a checkbox column and "Pilih semua di halaman ini" above it. Columns: achievement (names ID and EN), game version of the achievement ("Versi game", `v` plus `game_version` from the data files, for example `v2.3`), author, type, languages, submitted, actions. While anything is selected, a sticky bar shows "12 dari 30 dipilih" (progress "Menyetujui 7 dari 30" while running) and **Reject selected** (danger, opens the reject prompt once: one reason for every selected version) beside **Approve selected** (primary, one confirmation); progress "Menolak 7 dari 30" while rejecting. The selection holds at most 30 and survives page changes; the 31st tick shows an info toast naming the 30 per 10 minutes limit, shared by approve and reject. The result is one toast: success with the count (and the points total for approve), or the done and not done counts with the reason. Then a review page with Proposed and Live side by side on desktop (stacked tabs on mobile); when nothing is live yet (a first version), only Proposed is shown, at full width. Review history below, sticky bar with Approve (primary) and Reject (danger, opens the prompt).
 - **Users:** the user cell has a 32 px avatar (first letter when there is no picture), the name with the top badge chip, and the email below. For the writer agent Charlotte the role is plain text and there is no Delete button; Disable stays.
 - **Approvals author:** a tutorial from the writer agent shows a 24 px round robot chip (`ph-fill ph-robot`, `--accent-soft` with `--accent-strong`) after the name, with the tooltip "Ditulis oleh agen AI" (3.12).

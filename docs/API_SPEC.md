@@ -137,7 +137,7 @@ A **translation** object is `{ body_html, video: { provider: "youtube", video_id
 - **`submit`** needs text or a video in at least one language (`VALIDATION_FAILED` otherwise), moves `draft` to `pending_review`, writes a `tutorial_reviews` row and releases the lock.
 - **`publish`** is the Administrator path: the open version becomes `published`, the old live version becomes `replaced`, `tutorials.live_version_id` moves, the lock is released. Administrators earn no points, but a version a Contributor created and an Administrator took over still grants its points to that Contributor (Decisions Log 19).
 - **`withdraw`** (version owner only) moves `pending_review` back to `draft`. **`discard`** deletes an open version (owner or Administrator); its uploaded images are left for the image cleanup.
-- **`release`** drops the lock when the editor closes; the client saves first. It accepts CSRF in the body because it is called with `navigator.sendBeacon`.
+- **`release`** drops the lock when the editor closes; the client saves first, except on Cancel, which leaves unsaved changes behind (DESIGN 4.5). It accepts CSRF in the body because it is called with `navigator.sendBeacon`.
 
 ### 4.3 `reviews.php` (Administrator)
 

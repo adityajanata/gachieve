@@ -28,16 +28,21 @@ export function primogem() {
     });
 }
 
+/** The content a loading button had, so an icon next to its label comes back too. */
+const loadingContent = new WeakMap();
+
 /** Loading state (DESIGN 3.1): a spinner replaces the label and the button keeps its width. */
 export function setButtonLoading(button, loading) {
     if (loading) {
+        if (loadingContent.has(button)) return;
         button.style.minWidth = `${button.offsetWidth}px`;
-        button.dataset.label = button.textContent;
+        loadingContent.set(button, [...button.childNodes]);
         button.replaceChildren(icon('ph ph-circle-notch ui-spin'));
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
     } else {
-        button.textContent = button.dataset.label;
+        if (loadingContent.has(button)) button.replaceChildren(...loadingContent.get(button));
+        loadingContent.delete(button);
         button.style.minWidth = '';
         button.disabled = false;
         button.removeAttribute('aria-busy');

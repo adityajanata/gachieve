@@ -302,7 +302,7 @@ async function onPrimary() {
 }
 
 async function onDiscard() {
-    const confirmed = await confirmDanger({ title: t('discardTitle'), text: t('discardWarning'), confirmLabel: 'Discard' });
+    const confirmed = await confirmDanger({ title: t('discardTitle'), text: t('discardWarning'), confirmLabel: 'Delete' });
     if (!confirmed) return;
     try {
         await apiPost('editor', 'discard', { version_id: session.versionId });
@@ -327,6 +327,21 @@ async function onPreview() {
     } finally {
         setButtonLoading(ui.preview, false);
     }
+}
+
+/** Leaves without saving: only a change made since the last save is asked about first. The lock is released. */
+async function onCancel() {
+    if (isDirty() && session.holdsLock) {
+        const confirmed = await confirmAction({ title: t('cancelTitle'), text: t('cancelText'), confirmLabel: 'Leave without saving' });
+        if (!confirmed) return;
+    }
+    session.leaving = true;
+    session.keeper?.stop();
+    if (session.holdsLock) {
+        session.holdsLock = false;
+        await apiPost('editor', 'release', { tutorial_id: session.tutorialId }).catch(() => {});
+    }
+    goToList();
 }
 
 async function closeEditor() {
@@ -433,7 +448,19 @@ function buildPage(opened) {
         on: { click: () => showTab(lang) },
     }, [el('span', { text: lang.toUpperCase() }), panels[lang].tabIcon])]));
 
-    const makeButton = (label, classes, onClick) => el('button', { className: `ui-btn ${classes}`, text: label, attrs: { type: 'button' }, on: { click: onClick } });
+    /**
+     * An action button with an icon. An icon-only button keeps its label for screen readers and shows it as a tooltip;
+     * below 768 px every label is visible, since there is no hover (studio.css).
+     */
+    const makeButton = (label, iconClass, classes, onClick, { iconOnly = false } = {}) => {
+        const button = el('button', {
+            className: `ui-btn ${classes}${iconOnly ? ' adm-btn-icon-only' : ''}`,
+            attrs: { type: 'button' },
+            on: { click: onClick },
+        }, [icon(iconClass), el('span', { className: 'adm-btn-label', text: label })]);
+        if (iconOnly) tooltip(button, () => label);
+        return button;
+    };
 
     ui = {
         tabs,
@@ -445,10 +472,13 @@ function buildPage(opened) {
             el('p', { text: t('rejectedReason', { reason: opened.rejection_reason ?? '' }) }),
         ]),
         saveStatus: el('span', { className: 'adm-save-status', attrs: { role: 'status' } }),
-        save: makeButton('Save', 'ui-btn-secondary', onSave),
-        preview: makeButton('Preview', 'ui-btn-ghost', onPreview),
-        primary: makeButton(context.isAdmin ? 'Publish' : 'Submit for Review', 'ui-btn-primary', onPrimary),
-        discard: makeButton('Discard', 'ui-btn-danger', onDiscard),
+        primary: context.isAdmin
+            ? makeButton('Publish', 'ph ph-globe-simple', 'ui-btn-primary', onPrimary)
+            : makeButton('Submit for Review', 'ph ph-paper-plane-tilt', 'ui-btn-primary', onPrimary),
+        save: makeButton('Save', 'ph ph-floppy-disk', 'ui-btn-secondary', onSave),
+        preview: makeButton('Preview', 'ph ph-eye', 'ui-btn-ghost', onPreview, { iconOnly: true }),
+        cancel: makeButton('Cancel', 'ph ph-arrow-u-up-left', 'ui-btn-ghost', onCancel, { iconOnly: true }),
+        discard: makeButton('Delete', 'ph ph-trash', 'ui-btn-danger', onDiscard, { iconOnly: true }),
     };
     ui.discard.hidden = opened.version_id === null;
     ui.lock.append(icon('ph ph-lock-simple'), el('span', { text: t('lockedByYou'), attrs: { 'data-i18n': 'lockedByYou' } }), ui.lockTime);
@@ -465,7 +495,7 @@ function buildPage(opened) {
         ui.rejection,
         el('div', { className: 'ui-segmented adm-editor-tabs', attrs: { role: 'group', 'aria-label': t('editorLanguage') } }, Object.values(tabs)),
         ...LANGS.map((lang) => panels[lang].slot),
-        el('div', { className: 'adm-action-bar' }, [ui.saveStatus, el('div', { className: 'adm-action-buttons' }, [ui.discard, ui.preview, ui.save, ui.primary])]),
+        el('div', { className: 'adm-action-bar' }, [ui.saveStatus, el('div', { className: 'adm-action-buttons adm-editor-actions' }, [ui.discard, ui.cancel, ui.preview, ui.save, ui.primary])]),
     );
     renderStatus();
     LANGS.forEach(updateThumbnail);

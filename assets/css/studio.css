@@ -143,6 +143,15 @@
 .adm-action-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
 .adm-save-status { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
 /* From 768 px the bar floats inside the content column as a card: full border, rounded, a gap from the screen edge. */
+/* Editor actions (DESIGN 4.5): icon-only buttons from 768 px with the label as a tooltip; below it every button shows its label, stacked with Publish on top. */
+@media (min-width: 768px) {
+    .adm-btn-icon-only { width: 40px; padding: 0; font-size: 20px; }
+    .adm-btn-icon-only .adm-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 767px) {
+    .adm-editor-actions { flex-direction: column-reverse; width: 100%; margin-left: 0; }
+    .adm-editor-actions .ui-btn { width: 100%; }
+}
 @media (min-width: 768px) {
     .adm-action-bar { bottom: 16px; margin: 0; padding: 12px 12px 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-md); }
 }
