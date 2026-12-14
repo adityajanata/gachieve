@@ -174,6 +174,8 @@ export const labels = {
     pendingLockedText: 'This version is waiting for review. Its owner can withdraw it from All Tutorials to edit it again.',
 
     queueEmpty: 'No tutorials are waiting for review.',
+    queueSearch: 'Search by name, id or version id',
+    queueNoMatch: 'No waiting tutorial matches this search.',
     colSelect: 'Select',
     agentHint: 'Written by the AI agent',
     selectAllPage: 'Select all on this page',

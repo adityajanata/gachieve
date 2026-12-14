@@ -174,6 +174,8 @@ export const labels = {
     pendingLockedText: 'Versi ini sedang menunggu tinjauan. Pemiliknya dapat menariknya dari Semua Tutorial untuk menyuntingnya lagi.',
 
     queueEmpty: 'Tidak ada tutorial yang menunggu tinjauan.',
+    queueSearch: 'Cari berdasarkan nama, id atau nomor versi',
+    queueNoMatch: 'Tidak ada tutorial di antrean yang cocok dengan pencarian ini.',
     colSelect: 'Pilih',
     agentHint: 'Ditulis oleh agen AI',
     selectAllPage: 'Pilih semua di halaman ini',

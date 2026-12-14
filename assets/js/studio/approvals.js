@@ -7,15 +7,17 @@ import { toastCountdown, toastError, toastInfo, toastSuccess } from '../core/toa
 import { tooltip } from '../core/tooltip.js';
 import { renderTutorial } from '../core/tutorial-view.js';
 import { bootAdmin, renderOnLang } from './shell.js';
-import { actionGroup, button, checkbox, createLoader, dataTable, dateText, emptyState, pagination, runAction, statusChip } from './ui.js';
+import { actionGroup, button, checkbox, createLoader, dataTable, dateText, emptyState, pagination, runAction, searchField, statusChip } from './ui.js';
 
 // Matches the review rate limit (API 6.1: 30 approvals per 10 minutes), so one bulk run cannot outrun it.
 const BULK_MAX = 30;
 
 await bootAdmin();
 const root = byId('adm-root');
-const load = createLoader(root);
+const results = el('div', { className: 'adm-results' });
+const load = createLoader(results);
 let page = 1;
+let query = '';
 let reviewing = null;
 /** version_id to queue row. Kept across pages until approved or unticked. */
 const selected = new Map();
@@ -87,6 +89,11 @@ function historyList(history) {
     ]);
 }
 
+/** The achievement id and the version id, both of which the queue search finds. */
+function idLine(row) {
+    return `ID ${row.achievement_id} · #${row.version_id}`;
+}
+
 function reviewPage(row, data) {
     let lang = getLang();
     // A first version has nothing live to compare with, so the proposed column takes the full width.
@@ -121,6 +128,7 @@ function reviewPage(row, data) {
             el('div', { className: 'adm-stack' }, [
                 el('span', { className: 'adm-strong', text: row.name_id }),
                 el('span', { className: 'adm-muted', text: `${row.name_en} · v${row.version_no} · ${row.created_by_name}` }),
+                el('span', { className: 'adm-muted', text: idLine(row) }),
             ]),
         ]),
         tabs,
@@ -157,7 +165,7 @@ function toggleRow(row, wanted) {
  */
 async function runSelected(rows, trigger, progress, { call, progressKey, partialKey, doneMessage }) {
     bulkRunning = true;
-    root.querySelectorAll('input[type="checkbox"], .adm-action-bar button').forEach((input) => { input.disabled = true; });
+    root.querySelectorAll('input[type="checkbox"], input[type="search"], .adm-action-bar button').forEach((input) => { input.disabled = true; });
     setButtonLoading(trigger, true);
     let done = 0;
     let firstError = null;
@@ -254,7 +262,7 @@ function agentChip() {
 }
 
 function queuePage({ items, meta }) {
-    if (items.length === 0) return emptyState('ph-seal-check', t('queueEmpty'));
+    if (items.length === 0) return emptyState('ph-seal-check', t(query.trim() ? 'queueNoMatch' : 'queueEmpty'));
     const { bar, update } = bulkBar();
     const rowChecks = new Map();
     const all = checkbox(false, t('selectAllPage'));
@@ -295,6 +303,7 @@ function queuePage({ items, meta }) {
                 render: (row) => el('div', { className: 'adm-stack' }, [
                     el('span', { className: 'adm-strong', text: row.name_id }),
                     el('span', { className: 'adm-muted', text: row.name_en }),
+                    el('span', { className: 'adm-muted', text: idLine(row) }),
                 ]),
             },
             { label: t('colGameVersion'), render: (row) => (row.game_version ? `v${row.game_version}` : '') },
@@ -325,12 +334,24 @@ function queuePage({ items, meta }) {
     return result;
 }
 
+function refreshQueue() {
+    load(() => apiGetPage('reviews', 'queue', { q: query, page }), queuePage);
+}
+
+/** The search box stays outside the results, so it keeps focus while the queue reloads under it. */
 function render() {
     if (reviewing) {
         const row = reviewing;
+        root.replaceChildren(results);
         load(() => apiGet('reviews', 'get', { version_id: row.version_id }), (data) => reviewPage(row, data));
     } else {
-        load(() => apiGetPage('reviews', 'queue', { page }), queuePage);
+        const search = searchField(query, t('queueSearch'), (value) => {
+            query = value;
+            page = 1;
+            refreshQueue();
+        });
+        root.replaceChildren(el('div', { className: 'adm-toolbar' }, [search]), results);
+        refreshQueue();
     }
 }
 

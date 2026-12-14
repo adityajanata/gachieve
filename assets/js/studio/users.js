@@ -6,10 +6,9 @@ import { formatNumber, formatPerson, t } from '../core/i18n.js';
 import { confirmDanger } from '../core/modal.js';
 import { toastSuccess } from '../core/toast.js';
 import { bootAdmin, renderOnLang } from './shell.js';
-import { actionGroup, button, createLoader, dataTable, dateText, emptyState, pagination, runAction } from './ui.js';
+import { actionGroup, button, createLoader, dataTable, dateText, emptyState, pagination, runAction, searchField } from './ui.js';
 
 const ROLES = ['traveler', 'contributor', 'administrator'];
-const SEARCH_DEBOUNCE_MS = 250;
 
 const { user: me } = await bootAdmin();
 const root = byId('adm-root');
@@ -119,7 +118,6 @@ function refresh() {
 }
 
 function renderPage() {
-    let timer = null;
     const filterChanged = (key) => (value) => {
         state[key] = value;
         state.page = 1;
@@ -127,18 +125,7 @@ function renderPage() {
     };
     root.replaceChildren(
         el('div', { className: 'adm-toolbar' }, [
-            el('div', { className: 'trk-search adm-search' }, [
-                icon('ph ph-magnifying-glass'),
-                el('input', {
-                    attrs: { type: 'search', value: state.q, placeholder: t('usersSearch'), 'aria-label': t('usersSearch'), autocomplete: 'off' },
-                    on: {
-                        input: (event) => {
-                            clearTimeout(timer);
-                            timer = setTimeout(() => filterChanged('q')(event.target.value), SEARCH_DEBOUNCE_MS);
-                        },
-                    },
-                }),
-            ]),
+            searchField(state.q, t('usersSearch'), filterChanged('q')),
             select('adm-filter-role', state.role, [['', t('allRoles')], ...ROLES.map((role) => [role, roleLabel(role)])], filterChanged('role'), t('colRole')),
             select('adm-filter-active', state.active, [['', t('allStatus')], ['1', t('userActive')], ['0', t('userDisabled')]], filterChanged('active'), t('colStatus')),
         ]),

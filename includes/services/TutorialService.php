@@ -180,7 +180,7 @@ final class TutorialService
         $matches = [];
         foreach (AchievementCatalog::names() as $achievementId => $names) {
             $row = $states[$achievementId] ?? null;
-            if (self::matchesQuery($achievementId, $names, $needle) && self::matchesState($row, $state)) {
+            if (AchievementCatalog::matches($achievementId, $needle) && self::matchesState($row, $state)) {
                 $matches[$achievementId] = ['names' => $names, 'row' => $row];
             }
         }
@@ -216,15 +216,6 @@ final class TutorialService
             $states[(int) $row['achievement_id']] = $row;
         }
         return $states;
-    }
-
-    /** @param array{id: string, en: string} $names */
-    private static function matchesQuery(int $achievementId, array $names, string $needle): bool
-    {
-        return $needle === ''
-            || (string) $achievementId === $needle
-            || mb_stripos($names['id'], $needle) !== false
-            || mb_stripos($names['en'], $needle) !== false;
     }
 
     /** @param array<string, mixed>|null $row */

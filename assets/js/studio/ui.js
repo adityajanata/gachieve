@@ -118,6 +118,25 @@ export function pagination(meta, onPage) {
     ]);
 }
 
+const SEARCH_DEBOUNCE_MS = 250;
+
+/** The Studio search box (DESIGN 4.5): calls onSearch with the text once typing pauses. */
+export function searchField(value, label, onSearch) {
+    let timer = null;
+    return el('div', { className: 'trk-search adm-search' }, [
+        icon('ph ph-magnifying-glass'),
+        el('input', {
+            attrs: { type: 'search', value, placeholder: label, 'aria-label': label, autocomplete: 'off' },
+            on: {
+                input: (event) => {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => onSearch(event.target.value), SEARCH_DEBOUNCE_MS);
+                },
+            },
+        }),
+    ]);
+}
+
 export function emptyState(iconName, text) {
     return el('div', { className: 'ui-empty' }, [icon(`ph ${iconName}`), el('p', { text })]);
 }

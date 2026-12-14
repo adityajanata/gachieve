@@ -130,7 +130,7 @@ A **translation** object is `{ body_html, video: { provider: "youtube", video_id
 | `discard` | POST | C | `{ version_id }` | `{}` |
 | `release` | POST | C | `{ tutorial_id }` (sendBeacon allowed) | `{}` |
 
-- **`list`** is built from the achievement JSON joined with tutorial state, so every achievement appears. `state` filter: `none`, `live`, `draft`, `pending_review`, `rejected`, `locked`. `lock` is `{ held_by_name, held_by_email, expires_at } | null`; `held_by_email` is `null` unless the caller is an Administrator. Each row also has `tutorial_id` (`null` until a tutorial row exists), `live` is `{ version_no, published_at, author } | null` and `open_version` is `{ version_id, version_no, status, created_at, owner_id, author } | null`.
+- **`list`** is built from the achievement JSON joined with tutorial state, so every achievement appears. `q` matches part of the name in either language, or a stage id of the achievement (any stage, not only `achievement_id`). `state` filter: `none`, `live`, `draft`, `pending_review`, `rejected`, `locked`. `lock` is `{ held_by_name, held_by_email, expires_at } | null`; `held_by_email` is `null` unless the caller is an Administrator. Each row also has `tutorial_id` (`null` until a tutorial row exists), `live` is `{ version_no, published_at, author } | null` and `open_version` is `{ version_id, version_no, status, created_at, owner_id, author } | null`.
 - **`open`** takes the lock (creating the `tutorials` row on first use). It returns `LOCK_HELD` if someone else holds a fresh lock, and `OPEN_VERSION_EXISTS` if another user owns the open version. An Administrator may pass `take_over: true` to edit that version; ownership and points stay with the creator. A `pending_review` version stays closed for everyone and returns `INVALID_STATE`; its owner uses `withdraw` first. If there is no open version, `content` is a copy of the live version as the starting point. `lock` is `{ expires_at, timeout_seconds, warn_before_seconds, heartbeat_seconds }`.
 - **`heartbeat`** is sent every `heartbeat_seconds`. `active: true` means the user typed or clicked since the last beat; only then is `last_activity_at` moved forward. Lost lock returns `LOCK_LOST`.
 - **`save`** first checks `tutorials.locked_by` equals the caller and the lock is fresh, otherwise `LOCK_LOST` (stale tabs can never overwrite). The first save creates the version row as `draft`; a `rejected` version goes back to `draft`. `content_input` is `{ id: { body_html, video_url } | null, en: { … } | null }`; the server sanitizes HTML and parses `video_url` into a YouTube id (`VALIDATION_FAILED` if not YouTube), then stores the video's channel, reused from an earlier save of the same video or looked up through YouTube's oEmbed; a failed lookup stores no channel and does not fail the save (PRD Decisions Log 74). Autosave on the 2-minute warning and on timeout uses the same action with `autosave: true`.
@@ -143,11 +143,12 @@ A **translation** object is `{ body_html, video: { provider: "youtube", video_id
 
 | Action | Method | Who | Request | Response `data` |
 | --- | --- | --- | --- | --- |
-| `queue` | GET | A | `?page=&per_page=` | `[{ version_id, achievement_id, name_id, name_en, game_version, version_no, created_by_name, created_by_is_agent, submitted_at, is_update, langs }]` + `meta` |
+| `queue` | GET | A | `?q=&page=&per_page=` | `[{ version_id, achievement_id, name_id, name_en, game_version, version_no, created_by_name, created_by_is_agent, submitted_at, is_update, langs }]` + `meta` |
 | `get` | GET | A | `?version_id=` | `{ proposed: content, live: content \| null, history: [review] }` |
 | `approve` | POST | A | `{ version_id }` | `{ status: "published", points: [{ event_key, points }], badges: [badge_key] }` |
 | `reject` | POST | A | `{ version_id, reason }` | `{ status: "rejected" }` |
 
+- **`queue`** lists the pending versions, oldest first. `q` matches like `editor.list` and also an exact `version_id`; it narrows the whole queue before paging, and `meta.total` counts the matches.
 - Both writes check the version is still `pending_review` (`INVALID_STATE` otherwise), so two Administrators cannot act on it twice.
 - `approve` runs in one transaction: version `published`, old live `replaced`, `live_version_id` moved, review row written, points granted to the creator through `PointsService` (the ledger unique key stops double awards), badges checked.
 - `reject` needs `reason` of 1 to 1000 characters; the Contributor sees it in `editor.open` as `rejection_reason`.

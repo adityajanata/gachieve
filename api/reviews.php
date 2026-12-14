@@ -10,7 +10,7 @@ Policy::dispatch([
         'role' => Policy::ADMINISTRATOR,
         'handler' => static function (): never {
             ['page' => $page, 'per_page' => $perPage] = Request::pagination();
-            $result = ReviewService::queue($page, $perPage);
+            $result = ReviewService::queue(Request::query('q') ?? '', $page, $perPage);
             Response::page($result['items'], $page, $perPage, $result['total']);
         },
     ],

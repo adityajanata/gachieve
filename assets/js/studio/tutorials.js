@@ -5,9 +5,7 @@ import { formatPerson, getLang, t } from '../core/i18n.js';
 import { confirmDanger } from '../core/modal.js';
 import { toastSuccess } from '../core/toast.js';
 import { bootAdmin, renderOnLang } from './shell.js';
-import { actionGroup, button, createLoader, dataTable, dateText, emptyState, pagination, runAction, statusChip } from './ui.js';
-
-const SEARCH_DEBOUNCE_MS = 250;
+import { actionGroup, button, createLoader, dataTable, dateText, emptyState, pagination, runAction, searchField, statusChip } from './ui.js';
 
 const STATES = [
     ['', 'stateAll'],
@@ -111,6 +109,7 @@ function renderResults({ items, meta }) {
             render: (row) => el('div', { className: 'adm-stack' }, [
                 el('span', { className: 'adm-strong', text: row.name_id }),
                 el('span', { className: 'adm-muted', text: row.name_en }),
+                el('span', { className: 'adm-muted', text: `ID ${row.achievement_id}` }),
             ]),
         },
         { label: t('colLive'), render: liveCell },
@@ -130,23 +129,11 @@ function refresh() {
 }
 
 function renderPage() {
-    let timer = null;
-    const search = el('div', { className: 'trk-search adm-search' }, [
-        icon('ph ph-magnifying-glass'),
-        el('input', {
-            attrs: { type: 'search', value: state.q, placeholder: t('tutorialsSearch'), 'aria-label': t('tutorialsSearch'), autocomplete: 'off' },
-            on: {
-                input: (event) => {
-                    clearTimeout(timer);
-                    timer = setTimeout(() => {
-                        state.q = event.target.value;
-                        state.page = 1;
-                        refresh();
-                    }, SEARCH_DEBOUNCE_MS);
-                },
-            },
-        }),
-    ]);
+    const search = searchField(state.q, t('tutorialsSearch'), (value) => {
+        state.q = value;
+        state.page = 1;
+        refresh();
+    });
     const chips = el('div', { className: 'adm-chip-row', attrs: { role: 'group', 'aria-label': t('colStatus') } }, STATES.map(([value, label]) => el('button', {
         className: 'ui-chip',
         text: t(label),

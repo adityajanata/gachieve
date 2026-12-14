@@ -28,27 +28,30 @@ final class ReviewService
         return (int) Database::pdo()->query("SELECT COUNT(*) FROM tutorial_versions WHERE status = 'pending_review'")->fetchColumn();
     }
 
-    /** @return array{items: list<array<string, mixed>>, total: int} */
-    public static function queue(int $page, int $perPage): array
+    /**
+     * The pending versions, oldest first. $query narrows them by version id, stage id or achievement name, over the
+     * whole queue and before paging, so the names are matched here and not in SQL.
+     *
+     * @return array{items: list<array<string, mixed>>, total: int}
+     */
+    public static function queue(string $query, int $page, int $perPage): array
     {
-        $pdo = Database::pdo();
-        $statement = $pdo->prepare(
+        $statement = Database::pdo()->query(
             "SELECT v.id, v.version_no, v.submitted_at, v.created_by, t.achievement_id, t.live_version_id, u.display_name
              FROM tutorial_versions v
              JOIN tutorials t ON t.id = v.tutorial_id
              LEFT JOIN users u ON u.id = v.created_by
              WHERE v.status = 'pending_review'
-             ORDER BY v.submitted_at, v.id
-             LIMIT :limit OFFSET :offset"
+             ORDER BY v.submitted_at, v.id"
         );
-        $statement->bindValue('limit', $perPage, PDO::PARAM_INT);
-        $statement->bindValue('offset', ($page - 1) * $perPage, PDO::PARAM_INT);
-        $statement->execute();
+        $needle = trim($query);
+        $matches = array_values(array_filter($statement->fetchAll(), static fn (array $row): bool => (string) $row['id'] === $needle
+            || AchievementCatalog::matches((int) $row['achievement_id'], $needle)));
 
         $names = AchievementCatalog::names();
         $versions = AchievementCatalog::versions();
         $items = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach (array_slice($matches, ($page - 1) * $perPage, $perPage) as $row) {
             $achievementId = (int) $row['achievement_id'];
             $items[] = [
                 'version_id' => (int) $row['id'],
@@ -64,7 +67,7 @@ final class ReviewService
                 'langs' => TutorialService::langs((int) $row['id']),
             ];
         }
-        return ['items' => $items, 'total' => self::pendingCount()];
+        return ['items' => $items, 'total' => count($matches)];
     }
 
     /** @return array{proposed: array<string, mixed>, live: ?array<string, mixed>, history: list<array<string, mixed>>} */

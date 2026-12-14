@@ -126,6 +126,27 @@ final class AchievementCatalog
         return self::$groups[$lang];
     }
 
+    /**
+     * Whether an achievement answers a Studio search: a stage id of it (any stage, not only the key), or part of
+     * its name in either language. An empty search matches everything.
+     */
+    public static function matches(int $achievementId, string $needle): bool
+    {
+        if ($needle === '') {
+            return true;
+        }
+        if (ctype_digit($needle) && in_array((int) $needle, self::stages()[$achievementId]['ids'] ?? [], true)) {
+            return true;
+        }
+        $names = self::names()[$achievementId] ?? [];
+        foreach ($names as $name) {
+            if (mb_stripos($name, $needle) !== false) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function hasAchievement(int $achievementId): bool
     {
         return isset(self::names()[$achievementId]);
