@@ -70,6 +70,7 @@
     --z-swal: 60;
 
     --header-h: 56px;
+    --bottom-nav-h: 64px;
     --dur-check: 200ms;
     --dur-enter: 260ms;
     --dur-exit: 180ms;
@@ -350,7 +351,7 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .ui-header { background: var(--bar); } }
 .ui-header.is-stuck { box-shadow: var(--shadow-sm); }
-/* A phone in landscape has no height to spare for a sticky header with search and chips. */
+/* A phone in landscape has no height to spare for a sticky header with search. */
 @media (max-height: 500px) { .ui-header { position: static; } }
 .ui-header-inner {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "search search";
@@ -386,21 +387,14 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
     .ui-header-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand search actions"; gap: 24px; padding: 0 24px; }
 }
 
-/* Category chips: mobile and tablet */
-/* min-height holds one 36 px chip row plus padding before the chips load, so the header does not grow later. */
-.trk-chips { display: flex; gap: 8px; min-height: 48px; overflow-x: auto; padding: 4px 16px 8px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
-.trk-chips::-webkit-scrollbar { display: none; }
+/* Filter chips */
 .ui-chip {
     flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 12px;
     border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface);
-    color: var(--text); font-size: 14px; line-height: 20px; white-space: nowrap; scroll-snap-align: start;
+    color: var(--text); font-size: 14px; line-height: 20px; white-space: nowrap;
 }
 .ui-chip:hover { background: var(--surface-muted); }
-.trk-chip-count { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-subtle); }
 .ui-chip[aria-current="true"], .ui-chip[aria-current="true"]:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-.ui-chip[aria-current="true"] .trk-chip-count { color: var(--accent-strong); }
-@media (min-width: 768px) { .trk-chips { padding: 4px 24px 8px; scroll-padding-inline: 24px; } }
-@media (min-width: 1024px) { .trk-chips { display: none; } }
 
 /* Banner */
 .ui-banner { display: flex; align-items: center; gap: 12px; padding: 4px 8px 4px 16px; border-radius: var(--radius-card); background: var(--surface-muted); font-size: 14px; line-height: 20px; color: var(--text); }
@@ -503,6 +497,32 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 .trk-side-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .trk-side-count { flex: none; font-size: 12px; line-height: 16px; font-weight: 500; }
 
+/* Bottom navigation: the tracker's menu under 1024 px. It also replaces the header's account button there. */
+@media (max-width: 1023px) {
+    .trk-page { padding-bottom: var(--bottom-nav-h); }
+    .trk-page .ui-header .ui-account { display: none; }
+}
+.trk-bottom-nav {
+    position: fixed; inset: auto 0 0; z-index: var(--z-sticky); display: flex; justify-content: center;
+    height: var(--bottom-nav-h); padding: 0 8px; border-top: 1px solid var(--border); background: var(--bar);
+}
+.trk-bottom-item {
+    flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; max-width: 160px;
+    color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500;
+}
+.trk-bottom-item i { font-size: 24px; line-height: 1; }
+.trk-bottom-item:hover { color: var(--text); }
+.trk-bottom-item:active { transform: scale(0.98); }
+.trk-bottom-item:disabled { color: var(--text-subtle); cursor: default; }
+.trk-bottom-item[aria-current="true"] { color: var(--accent-strong); font-weight: 600; }
+.trk-bottom-item:focus-visible { outline-offset: -2px; }
+@media (min-width: 1024px) { .trk-bottom-nav { display: none; } }
+/* A phone in landscape: icon and name share one line, so the bar takes less of the height. */
+@media (max-height: 500px) {
+    .trk-page { --bottom-nav-h: 48px; }
+    .trk-bottom-item { flex-direction: row; gap: 8px; }
+}
+
 /* Filters */
 .trk-filter-bar { display: flex; }
 .trk-filter-controls { display: none; }
@@ -511,7 +531,8 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
     .trk-filter-bar { display: block; padding: 8px 0; }
     .trk-filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 }
-.trk-list { scroll-margin-top: 176px; }
+.trk-list { scroll-margin-top: 124px; }
+@media (min-width: 1024px) { .trk-list { scroll-margin-top: 176px; } }
 /* Rows scroll under the sticky bar, so it is nearly opaque instead of a second glass layer. */
 @media (min-width: 1024px) {
     .trk-filter-bar { position: sticky; top: var(--header-h); z-index: var(--z-sticky); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bar); }
@@ -616,8 +637,8 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .ui-dialog-handle { display: flex; justify-content: center; align-items: center; height: 24px; touch-action: none; cursor: grab; }
 .ui-dialog-handle::before { content: ""; width: 40px; height: 4px; border-radius: var(--radius-pill); background: var(--border-strong); }
 .ui-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 12px 8px 24px; }
-.ui-dialog-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
-.ui-dialog-subtitle { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); }
+.ui-dialog-title { margin: 0; overflow-wrap: anywhere; font-size: 20px; line-height: 28px; font-weight: 600; }
+.ui-dialog-subtitle { margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); }
 .ui-dialog-body { flex: 1; min-height: 0; padding: 8px 24px 24px; overflow-y: auto; }
 .ui-dialog-foot { padding: 12px 24px; border-top: 1px solid var(--border); }
 .ui-dialog-drawer { height: 100dvh; max-height: 100dvh; border-radius: 0; }
@@ -628,6 +649,10 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
     .ui-dialog-root-drawer { align-items: stretch; justify-content: flex-end; padding: 0; }
     .ui-dialog-drawer { max-width: 560px; height: 100dvh; max-height: 100dvh; border-radius: var(--radius-modal) 0 0 var(--radius-modal); }
 }
+/* Left drawer: the same at every width it is used, with the backdrop showing beside it. */
+.ui-dialog-root-drawer-left { align-items: stretch; justify-content: flex-start; padding: 0; }
+.ui-dialog-drawer-left { width: calc(100% - 56px); max-width: 320px; height: 100dvh; max-height: 100dvh; border-radius: 0 var(--radius-modal) var(--radius-modal) 0; }
+.ui-dialog-drawer-left .ui-dialog-body { padding: 8px 12px 24px; }
 
 /* Bulk Mark */
 .trk-bulk { display: grid; gap: 16px; }
@@ -785,5 +810,5 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
     /* The sky holds still: stars at their own brightness, clouds wherever they were placed. */
     .ui-star, .ui-cloud { animation: none; }
     .ui-btn, .trk-row, .ui-icon-btn, .ui-check-box::before { transition: none; }
-    .ui-btn:active, .ui-icon-btn:active, .ui-segmented button:active, .ui-chip:active, .trk-side-item:active, .ui-check:active .ui-check-box { transform: none; }
+    .ui-btn:active, .ui-icon-btn:active, .ui-segmented button:active, .ui-chip:active, .trk-side-item:active, .trk-bottom-item:active, .ui-check:active .ui-check-box { transform: none; }
 }

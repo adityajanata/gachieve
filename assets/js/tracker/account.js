@@ -17,6 +17,8 @@ export function createAccount({ onSignedIn, onSignedOut }) {
     let email = null;
     let closeMenu = null;
     let topBadge = null;
+    // Guest sign-in sheet: where Google's button goes while it is open, and how to close it.
+    let guestSheet = null;
 
     function avatar(size) {
         return userAvatar({ name: user.display_name, url: user.avatar_url, size });
@@ -32,6 +34,10 @@ export function createAccount({ onSignedIn, onSignedOut }) {
         headerSlot.append(headerButton);
         // A phone header has room for Google's icon-only button.
         google.renderButton(headerButton, window.matchMedia(MOBILE).matches ? { ...base, type: 'icon' } : { ...base, type: 'standard', text: 'signin' });
+        if (guestSheet) {
+            guestSheet.slot.replaceChildren();
+            google.renderButton(guestSheet.slot, { ...base, type: 'standard', text: 'signin_with', size: 'large' });
+        }
     }
 
     async function loadEmail() {
@@ -49,6 +55,7 @@ export function createAccount({ onSignedIn, onSignedOut }) {
             user = result.user;
             await loadEmail();
             renderSignedIn();
+            guestSheet?.close();
             await onSignedIn({ user, email, isNew: result.is_new });
             loadBadges();
         } catch (error) {
@@ -113,10 +120,10 @@ export function createAccount({ onSignedIn, onSignedOut }) {
         return el('a', { className: 'ui-menu-item', attrs: { href } }, [icon(`ph ${iconName}`), el('span', { text })]);
     }
 
-    function menuItems(afterChoice) {
+    function menuItems(afterChoice, withStudio = true) {
         return [
             user.role === 'contributor' ? linkItem('studio/my-points.php', 'ph-medal', 'My Points') : null,
-            user.role !== 'traveler' ? linkItem('studio/index.php', 'ph-pencil-ruler', 'Studio') : null,
+            withStudio && user.role !== 'traveler' ? linkItem('studio/index.php', 'ph-pencil-ruler', 'Studio') : null,
             el('button', {
                 className: 'ui-menu-item',
                 attrs: { type: 'button' },
@@ -148,12 +155,31 @@ export function createAccount({ onSignedIn, onSignedOut }) {
         return topBadge ? el('div', { className: 'ui-menu-badge' }, [badgePill(topBadge.badge_key, topBadge.title)]) : null;
     }
 
+    function openMenuSheet(withStudio) {
+        const close = openDialog({
+            title: user.display_name,
+            body: el('div', { className: 'ui-menu-list' }, [menuEmail(), menuBadge(), ...menuItems(() => close(), withStudio)]),
+        });
+    }
+
+    function openGuestSheet() {
+        const slot = el('div', { className: 'ui-account' }, [
+            el('p', { className: 'ui-field-help', text: 'Google sign-in could not load. Check your connection and reload the page.' }),
+        ]);
+        const close = openDialog({
+            title: t('profileTitle'),
+            body: el('div', { className: 'ui-profile' }, [el('p', { className: 'ui-field-help', text: t('guestSignIn') }), slot]),
+            onClose: () => {
+                guestSheet = null;
+            },
+        });
+        guestSheet = { slot, close };
+        renderGoogleButtons();
+    }
+
     function openMenu(button) {
         if (window.matchMedia(MOBILE).matches) {
-            const close = openDialog({
-                title: user.display_name,
-                body: el('div', { className: 'ui-menu-list' }, [menuEmail(), menuBadge(), ...menuItems(() => close())]),
-            });
+            openMenuSheet(true);
             return;
         }
         if (closeMenu) {
@@ -291,6 +317,12 @@ export function createAccount({ onSignedIn, onSignedOut }) {
         isSignedIn: () => user !== null,
 
         role: () => user?.role ?? null,
+
+        /** The tracker's bottom navigation: the account menu without Studio (it has its own item there), or sign-in for a Guest. */
+        openPanel() {
+            if (user) openMenuSheet(false);
+            else openGuestSheet();
+        },
 
         /** Reads the session. A failure here means Guest mode, so the tracker always works. */
         async boot() {

@@ -8,6 +8,7 @@ import { onStoredChange, readStored, writeStored } from '../core/storage.js';
 import { toastError, toastSuccess } from '../core/toast.js';
 import { createAccount } from './account.js';
 import { exportProgress, readBackup } from './backup.js';
+import { createBottomNav } from './bottom-nav.js';
 import { openBulkMark } from './bulk-mark.js';
 import { isCatalogLoaded, loadCatalog } from './catalog.js';
 import { createCategoryNav } from './category-nav.js';
@@ -43,12 +44,15 @@ let linkedGroupId = takeLinkedCategory();
 let query = '';
 let loadToken = 0;
 
-const nav = createCategoryNav(byId('trk-sidebar'), byId('trk-chips'), (groupId) => {
-    activeGroupId = groupId;
-    if (query) clearSearch();
-    renderList();
-    refreshCounts();
-    nav.revealActive(activeGroupId);
+const nav = createCategoryNav(byId('trk-sidebar'), selectCategory);
+
+const bottomNav = createBottomNav({
+    onHome: () => {
+        if (catalog) selectCategory(null);
+        window.scrollTo(0, 0);
+    },
+    onCategory: nav.openDrawer,
+    onProfile: account.openPanel,
 });
 
 const filters = createFilters({
@@ -67,6 +71,13 @@ const list = createList(listNode, {
     onHowTo: tutorialModal.open,
     onToggle: toggleStage,
 });
+
+function selectCategory(groupId) {
+    activeGroupId = groupId;
+    if (query) clearSearch();
+    renderList();
+    refreshCounts();
+}
 
 /** Cards only need to know which achievements have a tutorial. If this fails, the modal still asks the server per click. */
 async function loadTutorialIndex() {
@@ -140,6 +151,7 @@ async function importLocalProgress() {
 
 async function handleSignedIn({ user, email, isNew }) {
     signedIn = true;
+    bottomNav.setRole(user.role);
     const addedCount = await importLocalProgress();
     await loadData();
     syncBanners();
@@ -152,6 +164,7 @@ async function handleSignedIn({ user, email, isNew }) {
 
 function handleSignedOut() {
     signedIn = false;
+    bottomNav.setRole(null);
     progress.useGuest();
     syncBanners();
     if (catalog) {
@@ -214,6 +227,7 @@ function refreshCounts() {
     const stats = computeStats(catalog, progress);
     updateSummary(catalog, stats, narrowedSummary());
     nav.update(stats, activeGroupId);
+    bottomNav.setCategory(activeGroupId);
     return stats;
 }
 
@@ -269,6 +283,7 @@ async function loadSession() {
     if (!sessionBoot) {
         sessionBoot = account.boot().then((user) => {
             signedIn = user !== null;
+            bottomNav.setRole(account.role());
             syncBanners();
         });
     }
@@ -303,7 +318,6 @@ async function loadData() {
         filterBar.inert = false;
         bulkOpenButton.disabled = false;
         renderList();
-        if (linked) nav.revealActive(activeGroupId);
     } catch (error) {
         if (token !== loadToken) return;
         console.error(error);

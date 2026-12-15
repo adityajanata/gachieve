@@ -42,14 +42,20 @@
 /* Status chip */
 .adm-status { display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
 .adm-status-pending_review { color: var(--warning); }
-.adm-status-published { background: var(--accent-soft); color: var(--accent-strong); }
-.adm-status-rejected { color: var(--danger); }
+.adm-status-published, .adm-status-active { background: var(--accent-soft); color: var(--accent-strong); }
+.adm-status-rejected, .adm-status-disabled { color: var(--danger); }
 
 /* Toolbar */
 .adm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .adm-search { flex: 1 1 280px; }
 .adm-search input { padding-right: 16px; }
 .adm-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Phones swap the filter chips for one Filter button that opens them as a sheet. */
+@media (max-width: 767px) { .adm-chip-row { display: none; } }
+@media (min-width: 768px) { .adm-filter-open { display: none; } }
+.adm-filter-option { justify-content: space-between; }
+.adm-filter-option[aria-current="true"], .adm-filter-option[aria-current="true"] i { color: var(--accent-strong); font-weight: 600; }
+.adm-filter-option[aria-current="true"] { background: var(--accent-soft); }
 
 /* Table */
 /* clip rounds the corners without becoming a scroll container, so the header row can stick to the page. */
@@ -81,6 +87,18 @@
 .adm-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .adm-user-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .adm-agent-chip { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-strong); font-size: 14px; cursor: help; }
+
+/* Users below 768 px: one card per user, its actions behind the three dots. */
+.adm-total { margin-left: auto; white-space: nowrap; }
+.adm-user-cards { display: grid; gap: 12px; }
+.adm-user-card { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.adm-user-card-head { display: flex; align-items: flex-start; gap: 12px; }
+.adm-user-card-id { flex: 1; }
+.adm-user-card-email { overflow-wrap: anywhere; }
+.adm-user-card-menu { margin: -8px -8px 0 -8px; }
+.adm-user-card-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; font-size: 14px; line-height: 20px; }
+.adm-user-card-meta dd { margin: 0; }
+.adm-menu-danger, .adm-menu-danger i { color: var(--danger); }
 
 /* Bulk select (Approvals) */
 @media (min-width: 768px) { .adm-table .adm-col-check { width: 56px; } }

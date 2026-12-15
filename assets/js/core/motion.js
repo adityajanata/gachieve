@@ -94,11 +94,14 @@ export function rowsIn(rows) {
     gsap.from(rows.slice(0, 12), { opacity: 0, duration: 0.2, stagger: 0.02, clearProps: 'opacity' });
 }
 
-/** axis: 'y' for a modal or sheet coming from below, 'x' for a drawer coming from the right. */
-export function dialogIn(backdrop, panel, axis) {
+/**
+ * axis: 'y' for a modal or sheet coming from below, 'x' for a drawer coming from the side.
+ * offset: where the panel starts and ends, 12 px; negative for a drawer on the left.
+ */
+export function dialogIn(backdrop, panel, axis, offset) {
     if (!animated()) return;
     gsap.set(backdrop, { opacity: 0 });
-    gsap.set(panel, { opacity: 0, [axis]: 12 });
+    gsap.set(panel, { opacity: 0, [axis]: offset });
     // Start after the browser has painted the new overlay. Otherwise that first heavy frame eats most of the 260 ms.
     requestAnimationFrame(() => requestAnimationFrame(() => {
         if (panel.dataset.closing) return;
@@ -107,7 +110,7 @@ export function dialogIn(backdrop, panel, axis) {
     }));
 }
 
-export function dialogOut(backdrop, panel, axis, done) {
+export function dialogOut(backdrop, panel, axis, offset, done) {
     if (!animated()) {
         done();
         return;
@@ -115,5 +118,5 @@ export function dialogOut(backdrop, panel, axis, done) {
     panel.dataset.closing = 'true';
     gsap.killTweensOf([backdrop, panel]);
     gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.in' });
-    gsap.to(panel, { opacity: 0, [axis]: 12, duration: 0.18, ease: 'power2.in', onComplete: done });
+    gsap.to(panel, { opacity: 0, [axis]: offset, duration: 0.18, ease: 'power2.in', onComplete: done });
 }

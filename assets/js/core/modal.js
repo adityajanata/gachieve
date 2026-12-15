@@ -188,10 +188,15 @@ function enableDragToClose(handle, panel, close) {
     handle.addEventListener('pointercancel', finish);
 }
 
-/** kind: 'modal' (modal on desktop, bottom sheet on mobile) or 'drawer' (right drawer on desktop, full screen on mobile). */
+/**
+ * kind: 'modal' (modal on desktop, bottom sheet on mobile), 'drawer' (right drawer on desktop, full screen on mobile)
+ * or 'drawer-left' (left drawer at every width, beside a strip of backdrop).
+ */
 export function openDialog({ title, subtitle, body, footer, kind = 'modal', onClose }) {
-    const drawer = kind === 'drawer';
-    const axis = drawer && window.matchMedia('(min-width: 768px)').matches ? 'x' : 'y';
+    const left = kind === 'drawer-left';
+    const drawer = kind === 'drawer' || left;
+    const axis = left || (drawer && window.matchMedia('(min-width: 768px)').matches) ? 'x' : 'y';
+    const offset = left ? -12 : 12;
     const trigger = document.activeElement;
     const titleId = 'ui-dialog-title';
 
@@ -204,7 +209,7 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
     const handle = drawer ? null : el('div', { className: 'ui-dialog-handle', attrs: { 'aria-hidden': 'true' } });
 
     const panel = el('div', {
-        className: `ui-dialog${drawer ? ' ui-dialog-drawer' : ''}`,
+        className: `ui-dialog${drawer ? ` ui-dialog-${kind}` : ''}`,
         attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titleId },
     }, [
         handle,
@@ -220,7 +225,7 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
     ]);
 
     const backdrop = el('div', { className: 'ui-dialog-backdrop', on: { click: () => close() } });
-    const root = el('div', { className: `ui-dialog-root${drawer ? ' ui-dialog-root-drawer' : ''}` }, [backdrop, panel]);
+    const root = el('div', { className: `ui-dialog-root${drawer ? ` ui-dialog-root-${kind}` : ''}` }, [backdrop, panel]);
 
     function onKeydown(event) {
         // A confirmation popup above this dialog handles its own keys.
@@ -251,7 +256,7 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
     function close() {
         closing ??= new Promise((resolve) => {
             document.removeEventListener('keydown', onKeydown);
-            dialogOut(backdrop, panel, axis, () => {
+            dialogOut(backdrop, panel, axis, offset, () => {
                 onClose?.();
                 root.remove();
                 openCount--;
@@ -274,7 +279,7 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
     openCount++;
     document.addEventListener('keydown', onKeydown);
     closeButton.focus();
-    dialogIn(backdrop, panel, axis);
+    dialogIn(backdrop, panel, axis, offset);
 
     return close;
 }

@@ -1,58 +1,72 @@
-// Category navigation: sidebar on desktop, chip row on mobile and tablet. Both show the same state.
+// Category navigation: the sidebar on desktop, a left drawer under 1024 px. Both hold the same list.
 import { el } from '../core/dom.js';
 import { formatRatio, t } from '../core/i18n.js';
+import { openDialog } from '../core/modal.js';
 
-export function createCategoryNav(sidebar, chips, onSelect) {
-    let entries = [];
+export function createCategoryNav(sidebar, onSelect) {
+    let catalog = null;
+    let stats = null;
+    let activeGroupId = null;
+    let sidebarEntries = [];
+    let drawerEntries = [];
 
-    function addEntry(groupId, name, total) {
-        const sideCount = el('span', { className: 'trk-side-count' });
-        const chipCount = el('span', { className: 'trk-chip-count' });
-        const select = () => onSelect(groupId);
-        const sideButton = el('button', {
-            className: 'trk-side-item',
-            attrs: { type: 'button' },
-            on: { click: select },
-        }, [el('span', { className: 'trk-side-name', text: name }), sideCount]);
-        const chipButton = el('button', {
-            className: 'ui-chip',
-            attrs: { type: 'button' },
-            on: { click: select },
-        }, [el('span', { text: name }), chipCount]);
-        sidebar.append(sideButton);
-        chips.append(chipButton);
-        entries.push({ groupId, total, sideCount, chipCount, sideButton, chipButton });
+    function fillList(container, choose) {
+        const addEntry = (groupId, name, total) => {
+            const count = el('span', { className: 'trk-side-count' });
+            const button = el('button', {
+                className: 'trk-side-item',
+                attrs: { type: 'button' },
+                on: { click: () => choose(groupId) },
+            }, [el('span', { className: 'trk-side-name', text: name }), count]);
+            container.append(button);
+            return { groupId, total, count, button };
+        };
+        return [
+            addEntry(null, t('allCategories'), catalog.items.length),
+            ...catalog.groups.map((group) => addEntry(group.id, group.name, group.items.length)),
+        ];
+    }
+
+    function paint(entries) {
+        for (const { groupId, total, count, button } of entries) {
+            const done = groupId === null ? stats.doneCount : stats.byGroup.get(groupId);
+            count.textContent = formatRatio(done, total);
+            if (groupId === activeGroupId) button.setAttribute('aria-current', 'true');
+            else button.removeAttribute('aria-current');
+        }
     }
 
     return {
-        build(catalog) {
+        build(nextCatalog) {
+            catalog = nextCatalog;
             sidebar.replaceChildren();
-            chips.replaceChildren();
-            entries = [];
-            addEntry(null, t('allCategories'), catalog.items.length);
-            catalog.groups.forEach((group) => addEntry(group.id, group.name, group.items.length));
+            sidebarEntries = fillList(sidebar, onSelect);
         },
 
-        update(stats, activeGroupId) {
-            for (const entry of entries) {
-                const done = entry.groupId === null ? stats.doneCount : stats.byGroup.get(entry.groupId);
-                const text = formatRatio(done, entry.total);
-                entry.sideCount.textContent = text;
-                entry.chipCount.textContent = text;
-                const active = entry.groupId === activeGroupId;
-                for (const button of [entry.sideButton, entry.chipButton]) {
-                    if (active) button.setAttribute('aria-current', 'true');
-                    else button.removeAttribute('aria-current');
-                }
-            }
+        update(nextStats, nextActiveGroupId) {
+            stats = nextStats;
+            activeGroupId = nextActiveGroupId;
+            paint(sidebarEntries);
+            paint(drawerEntries);
         },
 
-        /** Only on selection: a stage toggle must not move the chip row the user scrolled. */
-        revealActive(activeGroupId) {
-            const entry = entries.find((candidate) => candidate.groupId === activeGroupId);
-            if (entry && chips.offsetParent !== null) {
-                entry.chipButton.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-            }
+        openDrawer() {
+            const body = el('nav', { attrs: { 'aria-label': t('categories') } });
+            // The list changes once the drawer is gone: the page cannot scroll to its first row while locked.
+            drawerEntries = fillList(body, async (groupId) => {
+                await close();
+                onSelect(groupId);
+            });
+            paint(drawerEntries);
+            const close = openDialog({
+                title: t('categories'),
+                body,
+                kind: 'drawer-left',
+                onClose: () => {
+                    drawerEntries = [];
+                },
+            });
+            body.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
         },
     };
 }

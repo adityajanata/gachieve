@@ -2,7 +2,7 @@
 import { apiGetPage, apiPost } from '../core/api.js';
 import { byId, el, icon } from '../core/dom.js';
 import { formatPerson, getLang, t } from '../core/i18n.js';
-import { confirmDanger } from '../core/modal.js';
+import { confirmDanger, openDialog } from '../core/modal.js';
 import { toastSuccess } from '../core/toast.js';
 import { bootAdmin, renderOnLang } from './shell.js';
 import { actionGroup, button, createLoader, dataTable, dateText, emptyState, pagination, runAction, searchField, statusChip } from './ui.js';
@@ -128,6 +128,34 @@ function refresh() {
     load(() => apiGetPage('editor', 'list', { q: state.q, state: state.state, page: state.page }), renderResults);
 }
 
+function applyState(value) {
+    state.state = value;
+    state.page = 1;
+    renderPage();
+}
+
+/** Phones: the same choices as the chips, in a sheet. Picking one applies it and closes the sheet. */
+function openStateFilter() {
+    const close = openDialog({
+        title: 'Filter',
+        body: el('div', { className: 'ui-menu-list', attrs: { role: 'group', 'aria-label': t('colStatus') } }, STATES.map(([value, label]) => {
+            const current = state.state === value;
+            return el('button', {
+                className: 'ui-menu-item adm-filter-option',
+                attrs: { type: 'button', 'aria-current': String(current) },
+                on: {
+                    click: async () => {
+                        await close();
+                        applyState(value);
+                        // renderPage built a new button, so focus goes to that one.
+                        byId('adm-filter-open').focus();
+                    },
+                },
+            }, [el('span', { text: t(label) }), current ? icon('ph-bold ph-check') : null]);
+        })),
+    });
+}
+
 function renderPage() {
     const search = searchField(state.q, t('tutorialsSearch'), (value) => {
         state.q = value;
@@ -138,15 +166,15 @@ function renderPage() {
         className: 'ui-chip',
         text: t(label),
         attrs: { type: 'button', 'aria-current': String(state.state === value) },
-        on: {
-            click: () => {
-                state.state = value;
-                state.page = 1;
-                renderPage();
-            },
-        },
+        on: { click: () => applyState(value) },
     })));
-    root.replaceChildren(el('div', { className: 'adm-toolbar' }, [search, chips]), results);
+    const activeLabel = state.state === '' ? null : t(STATES.find(([value]) => value === state.state)[1]);
+    const filterButton = el('button', {
+        className: 'ui-btn ui-btn-secondary adm-filter-open',
+        attrs: { id: 'adm-filter-open', type: 'button', 'aria-haspopup': 'dialog' },
+        on: { click: openStateFilter },
+    }, [icon('ph ph-sliders-horizontal'), el('span', { text: activeLabel ? `Filter: ${activeLabel}` : 'Filter' })]);
+    root.replaceChildren(el('div', { className: 'adm-toolbar' }, [search, filterButton, chips]), results);
     refresh();
 }
 

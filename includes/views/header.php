@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** @var bool|null $trackerTools Search, Bulk Mark and category chips belong to the tracker only. */
+/** @var bool|null $trackerTools Search and Bulk Mark belong to the tracker only. */
 $trackerTools ??= true;
 ?>
 <header id="ui-header" class="ui-header">
@@ -39,7 +39,4 @@ $trackerTools ??= true;
             <div id="ui-account-slot" class="ui-account"></div>
         </div>
     </div>
-    <?php if ($trackerTools): ?>
-    <nav id="trk-chips" class="trk-chips" data-i18n-aria="categories"></nav>
-    <?php endif; ?>
 </header>

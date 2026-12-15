@@ -13,7 +13,7 @@ require __DIR__ . '/includes/views/head.php';
 ?>
 <body data-bulk-max="<?= (int) Config::get('bulk.max_items') ?>"
       data-google-client-id="<?= htmlspecialchars((string) Config::get('auth.google_client_id'), ENT_QUOTES, 'UTF-8') ?>">
-<div id="ui-app-root" class="ui-page">
+<div id="ui-app-root" class="ui-page trk-page">
     <?php require __DIR__ . '/includes/views/header.php'; ?>
 
     <main class="ui-content">
@@ -84,6 +84,7 @@ require __DIR__ . '/includes/views/head.php';
     </main>
 
     <?php require __DIR__ . '/includes/views/footer.php'; ?>
+    <?php require __DIR__ . '/includes/views/bottom-nav.php'; ?>
 </div>
 <div id="ui-live" class="ui-sr-only" aria-live="polite"></div>
 <script type="module" src="assets/js/tracker/main.js"></script>

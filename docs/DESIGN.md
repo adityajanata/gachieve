@@ -159,7 +159,7 @@ In dark mode shadows switch to `rgb(0 0 0 / 0.35)` and containers rely more on `
 | Layer | Value |
 | --- | --- |
 | The fixed sky layers (painted gradient and the living sky), behind all content | -1 |
-| Sticky filter bar, sticky table headers, sticky admin action bar | 30 |
+| Sticky filter bar, sticky table headers, sticky admin action bar, bottom navigation | 30 |
 | Sticky header (with its account menu), drawer, bottom sheet, dropdown | 40 |
 | Modal and its backdrop | 50 |
 | SweetAlert2 container | 60 |
@@ -244,7 +244,7 @@ The list uses compact rows, not cards.
 
 ### 3.5 Chips and segmented toggles
 
-- **Category chip (mobile):** pill, 36 px high, `--surface` with outline; selected uses `--accent-soft` fill and `--accent-strong` text. Shows the name and `12/57`.
+- **Filter chip** (Studio, All Tutorials, from 768 px): pill, 36 px high, `--surface` with outline; selected uses `--accent-soft` fill and `--accent-strong` text.
 - **Segmented toggle:** pill track in `--surface-muted`, selected segment is `--surface` with `--shadow-sm`. Used for language (ID | EN), status filter (All | Done | On progress | Not done) and the bulk mark mode tabs, where one segment is always selected, and for the on/off filters (Has tutorial | Hidden), where each segment switches on and off by itself, so both, one or neither can be active.
 
 ### 3.6 Progress summary
@@ -272,6 +272,7 @@ One wide panel under the header, not three equal cards:
 | --- | --- | --- |
 | Modal | Desktop: tutorial, profile, confirmations not handled by SweetAlert2 | Max width 720 px, max height 85 dvh, internal scroll, `--radius-modal` |
 | Drawer (right) | Desktop: bulk mark | Width 560 px, full height, left corners 24 px |
+| Drawer (left) | Under 1024 px: categories | Screen width minus 56 px, at most 320 px, full height, right corners 24 px |
 | Bottom sheet | Mobile: tutorial, filters, profile | Max height 92 dvh, top corners 24 px, drag handle, close button |
 | Full screen | Mobile: bulk mark | 100 dvh, sticky header with close and the primary action at the bottom |
 
@@ -313,6 +314,7 @@ Every alert, toast, confirmation and prompt uses SweetAlert2, wrapped once in `a
 ### 3.10 Avatar, badges and account menu
 
 - **Avatar:** 32 px circle with the Google photo; fallback is the first letter of `display_name` on `--accent-soft`.
+- **Account on the tracker under 1024 px:** the header has no avatar or Google button; **Profile** in the bottom navigation (3.14) opens the account menu as a sheet, without its Studio item, or for a Guest a sheet with one sentence and Google's button.
 - **Account menu** (dropdown on desktop, sheet on mobile): display name with the user's own email under it as a `caption` label in `--text-muted`, top badge, then Profile, My Points (Contributor), Studio (Contributor and Administrator, `pencil-ruler` icon), Sign out.
 - **Names in messages:** a toast or popup that names a person shows "Name (email)" when the viewer may see that email (their own, or any user for an Administrator), and the name alone otherwise (PRD Decisions Log 57).
 - **Contributor badges:** Phosphor icon inside a pill, tinted with a step of the sky scale so tiers stay on-palette:
@@ -346,6 +348,13 @@ Badge art can replace the icons later without changing layout (same 24 / 48 px s
 - Each item is a 36 px pill (44 px tall hit area), `small` text in `--text`, `--surface-muted` on hover. The current page uses `--accent-soft` with `--accent-strong` text, weight 600 and `aria-current="page"`. Steps that lead nowhere (first and previous on page 1, next and last on the last page) stay in place in `--text-subtle` so nothing shifts.
 - Below 480 px the numbers and gaps hide and "7 / 20" (`small`, 600, tabular) sits between the steps, which grow to 44 px.
 - Public pages render it on the server as links (`includes/views/public-pagination.php`); Studio tables build the same markup with buttons (`studio/ui.js`). Nothing renders for a single page.
+
+### 3.14 Bottom navigation (tracker, under 1024 px)
+
+- A fixed bar at the bottom of the tracker, 64 px tall (48 px with icon and name on one line when the screen is at most 500 px high), `--bar` with a 1 px `--border` top line, layer 30. The page keeps the same space free at its end, so the footer is never covered.
+- Items, each a 24 px icon over its name (`caption`), equal widths up to 160 px, names in English in both languages: **Home** (`house`), **Category** (`squares-four`), **Studio** (`pencil-ruler`, Contributor and Administrator only), **Profile** (`user-circle`).
+- Home shows all categories, clears the search and goes to the top; filters stay. Category opens the category drawer (4.1). Studio opens `/studio`. Profile opens the account sheet (3.10).
+- Text is `--text-muted`; the current item uses `--accent-strong`, weight 600 and a Fill icon: Home while all categories show, Category while one is chosen.
 
 ---
 
@@ -383,33 +392,35 @@ Numbers in the sketches below are examples only.
 - **Filters** (all combine with search): status (All, Done, On progress, Not done; On progress shows achievements with some stages done but not all, which in the data means a 3-stage achievement with 1 or 2 done, and Not done still includes them; the label is "On progress" in both languages; in the phone sheet below 480 px the four options form a 2 by 2 grid), version (1.0 to 7.1, multi-select), has tutorial and hidden (on/off segments; hidden shows only achievements marked hidden in the data), sort (Default order, Name A to Z, Version newest, Version oldest). Version and sort are both dropdown buttons that open a panel under them; sort reads "Urutkan" and, for any order but the default, "Urutkan: Versi terbaru"; picking an order applies it and closes the panel, and the active one has a check. In the bar the sort panel opens toward the left.
 - **Rendering large lists:** rows render in chunks of 50 per category or result set. An IntersectionObserver near the end loads the next chunk, with a **Load more** button as fallback. This keeps "Keajaiban Dunia" (980 rows) light on phones.
 - **Search results:** replace the category view with one list grouped by category headings, matched words highlighted with `--accent-soft` background.
-- **Linked category:** `?category={id}` (from **Open Tracker** on the public pages, 4.7 and 4.8) selects that category once the data loads, scrolls its chip into view on mobile, and is removed from the address. An unknown id leaves All categories.
+- **Linked category:** `?category={id}` (from **Open Tracker** on the public pages, 4.7 and 4.8) selects that category once the data loads, and is removed from the address. An unknown id leaves All categories.
 - **About text:** the About panel that sat under the list was replaced by one paragraph in the footer (4.9, PRD Decisions Log 73). The rest of this item is kept for history only: under the list, before the footer, one `.ui-doc` panel with 32 px above it, rendered on the server for readers and search engines (PRD Decisions Log 72): `h2` "Tentang Gachieve" / "About Gachieve" (20/28, 600), four paragraphs in `small` `--text-muted` (14/22), `h3` "Kategori dengan achievement terbanyak" / "Categories with the most achievements" (16/24, 600), the 10 largest categories as the hub's link rows (name, then the count in `caption` `--text-muted`), then **All Tutorials** (`book-open`) and **All Categories** (`squares-four`), secondary buttons that wrap. It follows the ID | EN toggle like the rest of the content.
 
-**Tablet (768 to 1023 px):** sidebar becomes the horizontal chip row (as mobile); filters stay inline; Bulk Mark is an icon button (as mobile), so the search field keeps its width.
+**Tablet (768 to 1023 px):** the sidebar moves into the category drawer and the bottom navigation shows (as mobile); filters stay inline; Bulk Mark is an icon button (as mobile), so the search field keeps its width.
 
 **Mobile (< 768 px)**
 
 ```
 ┌ Header 56 px ───────────────────────────┐
-│ ≋ Gachieve                 ⇪  ID|EN  ◐  ●│   (⇪ = Bulk Mark icon button)
+│ ≋ Gachieve                    ⇪  ID|EN  ◐│   (⇪ = Bulk Mark icon button)
 ├─────────────────────────────────────────┤
 │ [ Search ............................ ] │   sticky with the header
-│ ‹ chip  chip  chip  chip ›               │   scroll-snap categories
-│ [ Filter (2) ]                           │   opens filter bottom sheet
 ├─────────────────────────────────────────┤
 │ 77%   ◆ 9.870 / 14.085                  │
 │ ▬▬▬▬▬▬▬▬▬▬▬▬▭▭▭                         │
+│ [ Filter (2) ]                           │   opens filter bottom sheet
 ├─────────────────────────────────────────┤
 │ Name                        v6.7         │
 │ Description                              │
 │ [☐ Stage 1 ◆5] [☐ Stage 2 ◆10]           │   stages wrap below text
 │ [☐ Stage 3 ◆20]       How To Achieve     │
+├─────────────────────────────────────────┤
+│  Home    Category    Studio    Profile   │   fixed (3.14)
 └─────────────────────────────────────────┘
 ```
 
 - Below 480 px the wordmark drops its logo and takes two lines, so the header actions fit.
-- The search field and chip row stay sticky; the progress summary scrolls away.
+- The search field stays sticky; the progress summary scrolls away.
+- **Category drawer:** slides in from the left, titled "Kategori" / "Categories", with the same list as the desktop sidebar (name and `done/total`, active item in `--accent-soft`), opened at the active item. Choosing one closes the drawer, then shows that category.
 - The filter button shows the number of active filters.
 
 ### 4.2 Bulk Mark (drawer on desktop, full screen on mobile)
@@ -447,10 +458,10 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Shell:** pages live at `/studio`, tab title "Studio - Gachieve". Left sidebar nav 240 px: All Tutorials and My Points (Contributor) first, then an "Admin" group heading (`caption`, `--text-subtle`) over Dashboard, Approvals, Users, Points Settings, Audit Log and Maintenance, shown to Administrators only. Items are hidden when the role lacks access, and the active item is in `--accent-soft`. On mobile the sidebar becomes a top bar with a menu sheet titled "Studio".
 - **Tables:** `small` text, row height 48 px, header row sticky, bottom divider per row, actions at the row end as ghost buttons or a "more" menu, pagination at the bottom (3.13). On mobile each row becomes a stacked block with label and value pairs.
 - **Dashboard:** one panel with four numbers separated by vertical dividers (users by role, pending reviews, published tutorials, active locks), then the pending reviews list.
-- **All Tutorials:** search (name or stage id) plus state filter chips (None, Live, Draft, Pending, Rejected, Locked); each row shows names ID and EN, the achievement id ("ID 80442"), live version, open version status chip, lock holder, **Edit**.
+- **All Tutorials:** search (name or stage id) plus state filter chips (None, Live, Draft, Pending, Rejected, Locked); below 768 px one **Filter** button (secondary, `sliders-horizontal`) replaces the chips and opens the same choices as a sheet, where picking one applies it and closes the sheet, and the button then names it ("Filter: Draf"); each row shows names ID and EN, the achievement id ("ID 80442"), live version, open version status chip, lock holder, **Edit**.
 - **Editor:** top bar with achievement name, status chip, lock status ("Locked by you" plus time left, shown in `--warning` during the last 2 minutes, with a tooltip explaining the lock, 3.12), language tabs ID | EN, each showing a check icon once it has content, TinyMCE per tab (frame `--radius-input`, toolbar on `--surface-muted`), YouTube URL input with live thumbnail preview, sticky action bar, right to left: Publish (primary, `globe-simple` icon, Administrator) or Submit for Review (primary, `paper-plane-tilt` icon, Contributor), Save (secondary, `floppy-disk` icon), then three icon-only buttons whose label is a tooltip (3.12): Preview (ghost, `eye`), Cancel (ghost, `arrow-u-up-left`: leaves without saving and releases the lock, asking first only when there are unsaved changes) and Delete (danger, `trash`: deletes the open version after a danger confirmation; shown only when a version exists, the live tutorial stays). Below 768 px every button shows its label, full width, stacked top to bottom from Publish to Delete. The back arrow in the top bar still saves and closes. Autosave status text: "Saved 12:04" or "Saving...".
 - **Approvals:** a search field above the queue (name, stage id or version id) that searches the whole queue; every row and the review page header show "ID 80442 · #1078" (achievement id, version id). The queue is a table with a checkbox column and "Pilih semua di halaman ini" above it. Columns: achievement (names ID and EN), game version of the achievement ("Versi game", `v` plus `game_version` from the data files, for example `v2.3`), author, type, languages, submitted, actions. While anything is selected, a sticky bar shows "12 dari 30 dipilih" (progress "Menyetujui 7 dari 30" while running) and **Reject selected** (danger, opens the reject prompt once: one reason for every selected version) beside **Approve selected** (primary, one confirmation); progress "Menolak 7 dari 30" while rejecting. The selection holds at most 30 and survives page changes; the 31st tick shows an info toast naming the 30 per 10 minutes limit, shared by approve and reject. The result is one toast: success with the count (and the points total for approve), or the done and not done counts with the reason. Then a review page with Proposed and Live side by side on desktop (stacked tabs on mobile); when nothing is live yet (a first version), only Proposed is shown, at full width. Review history below, sticky bar with Approve (primary) and Reject (danger, opens the prompt).
-- **Users:** the user cell has a 32 px avatar (first letter when there is no picture), the name with the top badge chip, and the email below. For the writer agent Charlotte the role is plain text and there is no Delete button; Disable stays.
+- **Users:** the user cell has a 32 px avatar (first letter when there is no picture), the name with the top badge chip, and the email below. For the writer agent Charlotte the role is plain text and there is no Delete button; Disable stays. A "Total: 128" chip beside the page title counts the users that match the search and filters. Below 768 px each user is a card instead of a table row: a 40 px avatar, the name, the email and the top badge chip, the status as a chip (active in `--accent-soft`, disabled in `--danger` text) and a `dots-three-vertical` button, then role, points, joined and last sign-in as a two-column grid of `caption` labels over values. The dots open a sheet with **Edit**, **Disable** or **Enable**, and **Delete**. Edit holds only role and status (for Charlotte only status) with **Save**; disabling asks for confirmation either way. Your own card has no dots.
 - **Approvals author:** a tutorial from the writer agent shows a 24 px round robot chip (`ph-fill ph-robot`, `--accent-soft` with `--accent-strong`) after the name, with the tooltip "Ditulis oleh agen AI" (3.12).
 - **Points Settings, Audit Log, Maintenance:** standard tables and forms. Maintenance shows the dry-run list first, then **Delete Unused** behind a danger confirmation.
 
@@ -518,7 +529,7 @@ GSAP is the only animation library. Every animation answers "what does this tell
 | Cascade | Earlier stages follow with a 40 ms stagger | Shows the dependency |
 | Rollback | Horizontal nudge 4 px twice (160 ms) | Error feedback |
 | Progress and Primogem numbers | Count to the new value (`count`) | State change |
-| Modal / drawer / sheet | Fade plus 12 px slide (sheet from bottom, drawer from right) (`enter` / `exit`) | State change |
+| Modal / drawer / sheet | Fade plus 12 px slide (sheet from bottom, drawer from its own side) (`enter` / `exit`) | State change |
 | SweetAlert2 popup and toast | Fade plus scale 0.96 to 1 | State change |
 | Rows appearing (load more) | Fade in, 20 ms stagger, max 12 animated rows per batch | Continuity |
 
