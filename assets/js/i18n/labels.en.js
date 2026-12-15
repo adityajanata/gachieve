@@ -238,6 +238,7 @@ export const labels = {
     event_tutorial_published_new: 'New tutorial approved',
     event_tutorial_published_update: 'Updated version approved',
     event_translation_added: 'New language added',
+    pointsReversed: 'Points reversed because the tutorial was deleted ({event})',
 
     pointsTotal: 'Total points',
     nextBadgeText: '{points} points to go until {title}',

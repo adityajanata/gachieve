@@ -68,7 +68,7 @@ export const labels = {
     bulkUndone: '{count} stage dibatalkan',
     bulkLastAction: 'Aksi massal terakhir',
     bulkLastActionDetail: '{count} stage ditandai pada {date}.',
-    bulkBackup: 'Cadangan',
+    bulkBackup: 'Backup',
     bulkBackupHint: 'Simpan progres sebagai file JSON, atau tambahkan progres dari file tersebut. Import tidak menghapus progres yang sudah ada.',
     bulkImportNothing: 'Tidak ada progres baru di file ini.',
     stageMarked: '{name} ditandai selesai',
@@ -238,6 +238,7 @@ export const labels = {
     event_tutorial_published_new: 'Tutorial baru disetujui',
     event_tutorial_published_update: 'Versi pembaruan disetujui',
     event_translation_added: 'Bahasa baru ditambahkan',
+    pointsReversed: 'Poin dibatalkan karena tutorial dihapus ({event})',
 
     pointsTotal: 'Total poin',
     nextBadgeText: '{points} poin lagi menuju {title}',

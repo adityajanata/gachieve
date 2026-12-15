@@ -40,9 +40,11 @@ final class PointsService
 
         $pdo = Database::pdo();
         $rule = $pdo->prepare('SELECT points FROM point_rules WHERE event_key = :event AND is_active = 1');
+        // The achievement is stored too: the version is gone once its tutorial is deleted.
         $insert = $pdo->prepare(
-            "INSERT IGNORE INTO point_ledger (user_id, event_key, entry_type, points, version_id)
-             VALUES (:user, :event, 'award', :points, :version)"
+            "INSERT IGNORE INTO point_ledger (user_id, event_key, entry_type, points, version_id, achievement_id)
+             SELECT :user, :event, 'award', :points, v.id, t.achievement_id
+             FROM tutorial_versions v JOIN tutorials t ON t.id = v.tutorial_id WHERE v.id = :version"
         );
         $granted = [];
         foreach ($events as $event) {
@@ -95,8 +97,8 @@ final class PointsService
         }
         $marks = implode(',', array_fill(0, count($versionIds), '?'));
         Database::pdo()->prepare(
-            "INSERT IGNORE INTO point_ledger (user_id, event_key, entry_type, points, version_id)
-             SELECT user_id, event_key, 'reversal', -points, version_id
+            "INSERT IGNORE INTO point_ledger (user_id, event_key, entry_type, points, version_id, achievement_id)
+             SELECT user_id, event_key, 'reversal', -points, version_id, achievement_id
              FROM point_ledger WHERE entry_type = 'award' AND version_id IN ({$marks})"
         )->execute($versionIds);
     }
@@ -168,9 +170,10 @@ final class PointsService
         $nextBadge = $next->fetch();
 
         $recent = $pdo->prepare(
-            'SELECT event_key, entry_type, points, created_at FROM point_ledger WHERE user_id = :user ORDER BY id DESC LIMIT 20'
+            'SELECT event_key, entry_type, points, achievement_id, created_at FROM point_ledger WHERE user_id = :user ORDER BY id DESC LIMIT 20'
         );
         $recent->execute(['user' => $userId]);
+        $names = AchievementCatalog::names();
 
         return [
             'total' => $total,
@@ -190,6 +193,9 @@ final class PointsService
                 'event_key' => $row['event_key'],
                 'entry_type' => $row['entry_type'],
                 'points' => (int) $row['points'],
+                'achievement_id' => $row['achievement_id'] === null ? null : (int) $row['achievement_id'],
+                'name_id' => $names[$row['achievement_id'] ?? 0]['id'] ?? null,
+                'name_en' => $names[$row['achievement_id'] ?? 0]['en'] ?? null,
                 'created_at' => Time::iso($row['created_at']),
             ], $recent->fetchAll()),
         ];

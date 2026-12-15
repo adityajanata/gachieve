@@ -449,7 +449,7 @@ Numbers in the sketches below are examples only.
 ### 4.4 Profile and My Points
 
 - **Profile** (modal / sheet): avatar, display name input, email (read only), **Save**; a separated danger zone with **Delete Account** (danger confirmation).
-- **My Points** (Contributor, in the Studio): total points in `display`, next badge with "35 poin lagi menuju Seasoned Guide" and a thin progress bar, earned badges as a wrapping row of badge pills, recent ledger entries as a simple list (date, event, points; reversals in `--danger`).
+- **My Points** (Contributor, in the Studio): total points in `display`, next badge with "35 poin lagi menuju Seasoned Guide" and a thin progress bar, earned badges as a wrapping row of badge pills, recent ledger entries as a simple list: date, the achievement name (600) over the event in `caption` `--text-muted` (the event alone when the achievement is not known), and points. A reversal is in `--danger` and its event reads "Poin dibatalkan karena tutorial dihapus ({event})".
 
 ### 4.5 Studio
 

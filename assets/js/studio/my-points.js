@@ -2,7 +2,7 @@
 import { apiGet } from '../core/api.js';
 import { badgePill } from '../core/badge.js';
 import { byId, el } from '../core/dom.js';
-import { formatNumber, t } from '../core/i18n.js';
+import { formatNumber, getLang, t } from '../core/i18n.js';
 import { bootAdmin, renderOnLang } from './shell.js';
 import { createLoader, dateText, emptyState } from './ui.js';
 
@@ -11,6 +11,22 @@ const load = createLoader(byId('adm-root'));
 
 function signed(points) {
     return `${points > 0 ? '+' : ''}${formatNumber(points)}`;
+}
+
+/** A negative entry keeps the event it takes back, so the line says why the points went away. */
+function eventText({ event_key: key, entry_type: type }) {
+    const event = t(`event_${key}`);
+    return type === 'reversal' ? t('pointsReversed', { event }) : event;
+}
+
+/** The achievement's name leads; entries from before it was recorded may have none. */
+function eventCell(entry) {
+    const name = getLang() === 'id' ? entry.name_id : entry.name_en;
+    if (!name) return el('span', { className: 'adm-ledger-event', text: eventText(entry) });
+    return el('div', { className: 'adm-stack adm-ledger-event' }, [
+        el('span', { className: 'adm-strong', text: name }),
+        el('span', { className: 'adm-muted', text: eventText(entry) }),
+    ]);
 }
 
 function nextBadge(total, next) {
@@ -42,7 +58,7 @@ function renderPoints({ total, badges, next_badge: next, recent }) {
                 ? emptyState('ph-medal', t('pointsRecentEmpty'))
                 : el('ul', { className: 'adm-ledger' }, recent.map((entry) => el('li', {}, [
                     el('span', { className: 'adm-muted', text: dateText(entry.created_at) }),
-                    el('span', { className: 'adm-ledger-event', text: t(`event_${entry.event_key}`) }),
+                    eventCell(entry),
                     el('span', {
                         className: entry.entry_type === 'reversal' ? 'adm-ledger-points is-reversal' : 'adm-ledger-points',
                         text: signed(entry.points),

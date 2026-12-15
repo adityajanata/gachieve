@@ -194,7 +194,7 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | `save_rule` | POST | A | `{ event_key, points, is_active }` | `{ rule }` \[`points_settings_change`\] |
 | `save_badge` | POST | A | `{ id?, badge_key, title, min_points, sort_order, is_active }` | `{ badge }` \[`points_settings_change`\] |
 
-- `total` is `SUM(points)` from `point_ledger`; `recent` holds the last 20 entries `{ event_key, entry_type, points, created_at }`.
+- `total` is `SUM(points)` from `point_ledger`; `recent` holds the last 20 entries `{ event_key, entry_type, points, achievement_id, name_id, name_en, created_at }`. `achievement_id` and both names are `null` for an old entry whose deleted tutorial could not be traced (PRD Decisions Log 77).
 - Unseen badges (`seen: false`) let the client show a "new badge" popup once, then call `mark_seen`.
 - Changing rules affects future awards only; badges are turned off with `is_active`, never deleted.
 - Administrators calling `mine` get `total: 0` and no badges, since they earn no points.
