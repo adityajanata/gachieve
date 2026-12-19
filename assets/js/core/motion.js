@@ -120,3 +120,29 @@ export function dialogOut(backdrop, panel, axis, offset, done) {
     gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.in' });
     gsap.to(panel, { opacity: 0, [axis]: offset, duration: 0.18, ease: 'power2.in', onComplete: done });
 }
+
+/** A card joins or leaves the pile (core/stack-cards.js). Its depth in the pile is CSS, so only opacity and y move here. */
+export function cardIn(card) {
+    if (!animated()) return;
+    gsap.from(card, { opacity: 0, y: 12, duration: 0.26, ease: 'power3.out', clearProps: 'opacity,transform' });
+}
+
+export function cardOut(card, done) {
+    if (!animated()) {
+        done();
+        return;
+    }
+    gsap.killTweensOf(card);
+    gsap.to(card, { opacity: 0, y: 12, duration: 0.18, ease: 'power2.in', onComplete: done });
+}
+
+/** The blurred backdrop behind the pile. */
+export function pileBackdrop(backdrop, shown) {
+    if (!animated()) {
+        backdrop.style.opacity = '';
+        return;
+    }
+    gsap.killTweensOf(backdrop);
+    if (shown) gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.26, ease: 'power3.out' });
+    else gsap.to(backdrop, { opacity: 0, duration: 0.18, ease: 'power2.in' });
+}

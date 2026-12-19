@@ -143,7 +143,9 @@ textarea { resize: vertical; }
 ::placeholder { opacity: 1; color: var(--text-subtle); }
 a { color: inherit; text-decoration: none; }
 a[href], button, select, label { cursor: pointer; }
-:disabled { cursor: not-allowed; }
+/* Wins over every component's own pointer cursor. A loading button is only waiting, so it says so. */
+:disabled { cursor: not-allowed !important; }
+:disabled[aria-busy="true"] { cursor: progress !important; }
 body {
     margin: 0;
     background: var(--bg);
@@ -367,9 +369,20 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 }
 /* Mobile shows Bulk Mark as an icon button (DESIGN 4.1). Tablet does too, so the search field keeps its width. */
 @media (max-width: 1023px) {
-    .trk-bulk-open.ui-btn { width: 40px; padding: 0; font-size: 20px; }
-    .trk-bulk-open span { display: none; }
+    .trk-header-tool.ui-btn { width: 40px; padding: 0; font-size: 20px; }
+    .trk-header-tool span { display: none; }
 }
+/* Detect and its history share one pill: two buttons with a line between them. */
+.trk-detect-tools { display: inline-flex; flex: none; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); }
+.trk-detect-tools > button { min-height: 38px; color: var(--text); }
+.trk-detect-tools > button:hover { background: var(--surface-muted); }
+.trk-detect-tools > button:active { transform: none; }
+.trk-detect-tools > button:focus-visible { outline-offset: -2px; }
+.trk-detect-tools > .ui-btn { padding-right: 12px; border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.trk-detect-tools > .ui-icon-btn { height: 38px; margin: 0; border-left: 1px solid var(--border-strong); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+/* The wider touch areas stop at the line, so neither button takes the other's clicks. */
+.trk-detect-tools > .ui-btn::after { inset: -4px 0 -4px -3px; }
+.trk-detect-tools > .ui-icon-btn::after { inset: -4px -3px -4px 0; }
 .ui-wordmark-logo { flex: none; width: 36px; height: 28px; background: var(--logo) center / contain no-repeat; }
 .ui-header-actions { grid-area: actions; display: flex; align-items: center; gap: 4px; }
 .trk-search { grid-area: search; position: relative; display: flex; align-items: center; }
@@ -513,7 +526,7 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 .trk-bottom-item i { font-size: 24px; line-height: 1; }
 .trk-bottom-item:hover { color: var(--text); }
 .trk-bottom-item:active { transform: scale(0.98); }
-.trk-bottom-item:disabled { color: var(--text-subtle); cursor: default; }
+.trk-bottom-item:disabled { color: var(--text-subtle); }
 .trk-bottom-item[aria-current="true"] { color: var(--accent-strong); font-weight: 600; }
 .trk-bottom-item:focus-visible { outline-offset: -2px; }
 @media (min-width: 1024px) { .trk-bottom-nav { display: none; } }
@@ -781,6 +794,40 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .ui-cloud-mid { width: 90%; height: 30%; background: var(--cloud-mid); box-shadow: 0 0 4rem 0 var(--cloud-mid); }
 .ui-cloud-front { width: 80%; height: 5%; background: var(--cloud-front); box-shadow: 0 0 4rem 0 var(--cloud-front); }
 
+/* Detection (Decisions Log 78): the pile of waiting cards, and what a card holds. */
+.ui-stack { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; justify-items: center; align-content: center; gap: 32px; padding: 16px; }
+/* The owner asked for a blurred page here, so the card gets all the attention (PRD Decisions Log 79). Dialogs stay without blur. */
+.ui-stack-backdrop { position: absolute; inset: 0; background: var(--backdrop); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ui-stack-count { position: relative; margin: 0; padding: 4px 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-solid); color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: var(--shadow-md); }
+/* Every card shares one cell, so all are as tall as the tallest and only their top edges peek out. */
+.ui-stack-pile { display: grid; isolation: isolate; width: 440px; max-width: 100%; }
+.ui-stack-card { position: relative; grid-area: 1 / 1; min-width: 0; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-modal); background: var(--surface-solid); color: var(--text); box-shadow: var(--shadow-lg); transform-origin: top; transition: translate var(--dur-enter) var(--ease-out), scale var(--dur-enter) var(--ease-out); }
+.ui-stack-card[data-depth="1"] { translate: 0 -8px; scale: 0.96; }
+.ui-stack-card[data-depth="2"] { translate: 0 -16px; scale: 0.92; }
+.ui-stack-card:focus { outline: none; }
+.trk-detect-card { display: grid; align-content: space-between; gap: 16px; height: 100%; }
+.trk-detect-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.trk-detect-label { display: flex; align-items: center; gap: 8px; color: var(--accent-strong); font-size: 12px; line-height: 16px; font-weight: 500; }
+.trk-detect-label i { font-size: 20px; }
+.trk-detect-single { display: grid; gap: 4px; }
+.trk-detect-name { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; overflow-wrap: anywhere; }
+.trk-detect-meta { display: flex; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+.trk-detect-meta span:first-child { margin-right: 8px; }
+.trk-detect-card .trk-bulk-fieldset { gap: 8px; max-height: 40dvh; overflow-y: auto; }
+.trk-detect-card .trk-bulk-radio { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; align-items: start; align-content: center; }
+.trk-detect-card .trk-bulk-meta { grid-column: 2; }
+.trk-detect-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.trk-detect-guide { display: grid; gap: 16px; }
+.trk-detect-history { display: grid; margin: 0; padding: 0; list-style: none; }
+.trk-detect-history > li + li { border-top: 1px solid var(--border); }
+.trk-detect-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-radius: var(--radius-input); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.trk-detect-row:hover { background: var(--surface-muted); }
+.trk-detect-row-text { display: grid; min-width: 0; }
+.trk-detect-row-name { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.trk-detect-status { display: flex; flex: none; align-items: center; gap: 4px; color: var(--text-muted); font-size: 12px; line-height: 16px; font-weight: 500; }
+.trk-detect-status i { font-size: 16px; }
+.trk-detect-status.is-done { color: var(--accent-strong); }
+
 /* SweetAlert2 */
 .ui-swal-popup .swal2-textarea { width: auto; margin: 8px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface); color: var(--text); font: 400 14px/20px Poppins, sans-serif; box-shadow: none; }
 .ui-swal-popup .swal2-input-label { margin: 8px 16px 0; color: var(--text); font-size: 14px; line-height: 20px; font-weight: 500; justify-content: flex-start; }
@@ -809,6 +856,6 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
     .ui-skeleton, .ui-skeleton-text, .ui-swal-in, .ui-swal-out, .ui-spin { animation: none; }
     /* The sky holds still: stars at their own brightness, clouds wherever they were placed. */
     .ui-star, .ui-cloud { animation: none; }
-    .ui-btn, .trk-row, .ui-icon-btn, .ui-check-box::before { transition: none; }
+    .ui-btn, .trk-row, .ui-icon-btn, .ui-check-box::before, .ui-stack-card { transition: none; }
     .ui-btn:active, .ui-icon-btn:active, .ui-segmented button:active, .ui-chip:active, .trk-side-item:active, .trk-bottom-item:active, .ui-check:active .ui-check-box { transform: none; }
 }

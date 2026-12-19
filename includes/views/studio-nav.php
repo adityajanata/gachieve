@@ -22,6 +22,7 @@ $navGroups = [
         ['points', 'studio/points.php', 'ph-sliders-horizontal', 'navPoints', $isAdministrator],
         ['audit', 'studio/audit.php', 'ph-clock-counter-clockwise', 'navAudit', $isAdministrator],
         ['maintenance', 'studio/maintenance.php', 'ph-broom', 'navMaintenance', $isAdministrator],
+        ['settings', 'studio/settings.php', 'ph-gear-six', 'navSettings', $isAdministrator],
     ])],
 ];
 ?>

@@ -17,7 +17,7 @@ A website where Genshin Impact players track which achievements they have earned
 
 **Non-Goals (v1)**
 
-- Automatic sync with the game account (no official API).
+- Automatic sync with the game account (no official API). Detection from a shared screen, which the user confirms, is not a sync (Decisions Log 78).
 - Social features (comments, leaderboards).
 - Public tutorial submissions from Travelers or Guests.
 
@@ -156,6 +156,14 @@ After the user submits input, the system checks it and shows a report:
 - The Inquiry step runs in the browser against the already loaded JSON, so it puts no load on the server. Apply sends only stage ids, and the server re-validates every id against the JSON before saving.
 - Maximum items per bulk action is a config value (`bulk_max_items`, default 2000, higher than the number of achievements so "mark everything" still works), on top of the 1 MB request body cap. Above the limit the user gets a clear message and nothing is processed.
 
+### 5.6a Achievement Detection
+
+- Desktop Chromium browsers only, and only while an Administrator has it switched on in Settings (Decisions Log 78).
+- **Auto-Detect** opens a short guide (the game must run borderless, not fullscreen); **Start** asks the browser to share the Genshin window. **Stop**, or the browser's own control, ends it.
+- Each banner the game shows becomes a card with **Confirm** and **Dismiss**, in the middle of a blurred page. Cards stack, oldest in front. Nothing is marked without Confirm.
+- **Detection history** keeps the last 50 detections in the browser, so a card dismissed by mistake can be opened again (Decisions Log 79).
+- The picture is read in the browser and never sent or stored.
+
 ### 5.7 Studio and Tutorial Review Workflow
 
 The Studio (`/studio`) is available to Contributor and Administrator, with different scopes. Pages only Administrators can open sit under an "Admin" heading in its nav.
@@ -270,8 +278,9 @@ No Node on the server. `node_modules` is only used locally for data preparation 
 | `uploads` | Tutorial image tracking | id, path, mime, size, uploaded\_by, version\_id (nullable, provenance only), created\_at |
 | `bulk_history` | Last bulk action, for undo | id, user\_id, stage\_ids (JSON), created\_at |
 | rate\_limits | Fixed-window request counters for rate limiting (no Redis needed) | rate\_key (SHA-256 of action + IP or user id, primary key), window\_start, hits; old rows purged daily |
-| admin\_audit\_log | Trail of Administrator actions: force unlock, role change, disable or delete account, delete tutorial, points settings, image cleanup | id, actor\_id, actor\_name (snapshot), action, target\_type, target\_id, detail (JSON), created\_at |
+| admin\_audit\_log | Trail of Administrator actions: force unlock, role change, disable or delete account, delete tutorial, points settings, image cleanup, feature switches | id, actor\_id, actor\_name (snapshot), action, target\_type, target\_id, detail (JSON), created\_at |
 | schema\_migrations | Which migration files were applied on top of the v1 baseline | version (primary key), applied\_at |
+| feature\_flags | Features an Administrator switches on or off in Settings (migration 0004, Decisions Log 78) | feature\_key (primary key), is\_enabled, updated\_at |
 
 ## 8. Security Requirements
 
@@ -332,7 +341,8 @@ genshin-achievements/
 │   ├── points.php             Points Settings: rules and badges (Administrator)
 │   ├── my-points.php          My Points (Contributor)
 │   ├── audit.php              Audit log viewer (Administrator)
-│   └── maintenance.php        Clean unused images (Administrator)
+│   ├── maintenance.php        Clean unused images (Administrator)
+│   └── settings.php           Feature switches (Administrator, Decisions Log 78)
 │
 ├── api/                       JSON endpoints, thin: check method, role, CSRF, rate limit → service → JSON
 │   ├── auth.php               Sign in, sign out, current user, CSRF token
@@ -344,7 +354,8 @@ genshin-achievements/
 │   ├── uploads.php            Image upload for TinyMCE
 │   ├── users.php              Profile (display name, delete own account), admin user actions
 │   ├── points.php             My points and badges, mark badges seen, settings (Administrator)
-│   └── admin.php              Dashboard, force unlock, delete tutorial, audit log list, image cleanup
+│   └── admin.php              Dashboard, force unlock, delete tutorial, audit log list, image cleanup,
+│                              feature switches
 │
 ├── includes/                  PHP only, denied from the web
 │   ├── bootstrap.php          Autoloader, config, error handling, session, DB time zone
@@ -358,7 +369,7 @@ genshin-achievements/
 │   │                          ProgressService, BulkService, TutorialService,
 │   │                          LockService, ReviewService, PointsService,
 │   │                          UploadService, UserService, AuditService,
-│   │                          RateLimitService
+│   │                          RateLimitService, FeatureService
 │   ├── content/               AchievementCatalog (reads data/*.json for server checks),
 │   │                          HtmlSanitizer, VideoEmbed, PublicPage (URLs, copy and
 │   │                          search text of the public tutorial and category pages, footer About text)
@@ -373,7 +384,7 @@ genshin-achievements/
 │   ├── js/
 │   │   ├── core/              api.js, i18n.js, storage.js, toast.js, modal.js, dom.js,
 │   │   │                      motion.js, theme.js, theme-init.js, lang-init.js, badge.js,
-│   │   │                      tutorial-view.js, sky.js, tooltip.js, page-shell.js (header
+│   │   │                      tutorial-view.js, sky.js, tooltip.js, stack-cards.js, page-shell.js (header
 │   │                      controls and the footer's ID | EN text swap, shared by every page)
 │   │   ├── i18n/              labels.id.js, labels.en.js (content labels only)
 │   │   ├── tracker/           catalog.js, search.js, progress.js, cards.js,
@@ -383,12 +394,16 @@ genshin-achievements/
 │   │   │                      public-page.js (tutorial and category pages, hub and index),
 │   │   │                      banner-init.js (classic script in head, before first paint:
 │   │   │                      guest banner guess from localStorage, so it causes no layout shift),
+│   │   │                      detect-ui.js, detect-capture.js, detect-banner.js, detect-ocr.js,
+│   │   │                      detect-match.js, detect-queue.js, detect-history.js
+│   │   │                      (detection, Decisions Log 78, 79),
 │   │   │                      bulk-prompt.md (Bulk Mark AI prompt, owner-edited)
 │   │   ├── studio/            shell.js, ui.js, dashboard.js, tutorials.js, editor.js,
 │   │   │                      tinymce-config.js, lock.js, approvals.js, users.js,
-│   │   │                      points.js, my-points.js, audit.js, maintenance.js
+│   │   │                      points.js, my-points.js, audit.js, maintenance.js,
+│   │   │                      settings.js
 │   │   └── vendor/            Self-hosted, never edited: tinymce/, tippy-6.3.7/,
-│   │                          popper-2.11.8/ (with source maps and licenses)
+│   │                          popper-2.11.8/, tesseract-7.0.0/ (with source maps and licenses)
 │   └── img/                   logo-day.webp, logo-night.webp, footer-scene-day.webp,
 │                              footer-scene-night.webp, primogem.png, charlotte.webp,
 │                              favicon.svg, apple-touch-icon.png (Decisions Log 73)
@@ -399,7 +414,7 @@ genshin-achievements/
 │   ├── create_database.sql    Local XAMPP only
 │   ├── schema.sql             v1 baseline
 │   ├── seed_points.sql
-│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77) and later
+│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78) and later
 └── storage/
     ├── logs/                  app.log; denied from the web, git-ignored
     └── sessions/              PHP session files (Decisions Log 71); denied from the web, git-ignored
@@ -510,6 +525,8 @@ No open questions remain. Decisions taken:
 75. Approvals has bulk reject (M5, supersedes the last sentence of 61). **Reject selected** (danger) sits beside **Approve selected** in the same sticky bar and uses the same selection of at most 30 versions. It opens the reject prompt once: one reason (1 to 1000 characters) for every selected version, and the prompt is the confirmation. The client calls the existing `reviews.reject` once per version, in order, with that reason; there is no bulk endpoint. Approve and reject share the `review` rate limit (API 6.1), so a rate limit stops the run and versions that were not rejected stay selected, as with bulk approve. The limit notice and the rate limit toast name both approvals and rejections.
 76. Bottom navigation on the tracker (M2). Under 1024 px a fixed bar at the bottom holds **Home**, **Category**, **Studio** (Contributor and Administrator only) and **Profile**, each an icon with its name in English. It replaces the horizontal category chips, which were hard to use with 73 categories: Category opens a drawer from the left with the same list as the desktop sidebar. Home shows all categories, clears the search and goes to the top; filters stay. The avatar or Google button leaves the header there: Profile opens the account menu (without Studio) or, for a Guest, a sheet with Google's button. The desktop layout, the Studio and the public pages do not change (DESIGN 3.7, 3.10, 3.14, 4.1).
 77. Point history names the achievement (M4). Deleting a tutorial reverses the points of everyone who earned any from it, and the negative entry used to show the same text as the award. It now says the points were reversed because the tutorial was deleted, and every entry shows its achievement. Migration `0003_ledger_achievement.sql` adds a nullable `achievement_id` to `point_ledger`, because the version row that led to the achievement is deleted with the tutorial. It fills existing entries from the tutorials that remain, and reversals from the `tutorial_delete` audit row when exactly one was written within 2 seconds; otherwise it stays null. `points.mine` adds `achievement_id`, `name_id` and `name_en` to each `recent` entry. Run the migration before deploying the code. An update by another user never takes points from the earlier author (API 5.2, DESIGN 4.4).
+78. Achievement detection and the Settings page (M2). **Detection:** while the tracker is open on a desktop, **Auto-Detect** in the header lets the user share the Genshin window. The browser looks for the game's "Achievement Completed" banner, reads the name from the picture, and shows a card the user confirms or dismisses; several detections stack. Nothing is marked without **Confirm**, which does the same as the stage's checkbox. It only reads the shared picture: no game files, memory, network traffic or account access, so it is not a sync with the game account (section 2). Frames stay in the browser tab and are never sent or stored. Text recognition is Tesseract.js 7.0.0, self-hosted in `assets/js/vendor/tesseract-7.0.0/` (about 6 MB, loaded only after **Start**), with the Indonesian model alone, because it read the Indonesian and the English samples equally well. The game must run in Indonesian or English; the name is looked up in both data files, whatever the site's language. A name that fits several achievements, or an achievement with several open stages, offers a choice; stages that are done are skipped. The CSP allows `'wasm-unsafe-eval'` for the recognizer, which permits WebAssembly but not `eval`. It works in Chrome, Edge and other Chromium browsers on a desktop; elsewhere the button stays hidden. **Settings:** a Studio page for Administrators, in the Studio navigation and in the account menu above Sign out, holds on/off switches for features. The first is `achievement_detection`, off by default. While it is off, the Auto-Detect button is not in the page at all. Switches are in the `feature_flags` table (migration `0004_feature_flags.sql`), read through `FeatureService`; each change is audited as `feature_toggle`.
+79. Detection cards are centered and kept in a history (M2, extends 78). A card opens in the middle of the page over a blurred backdrop and has to be answered before the rest of the page can be used; the owner asked for the blur, which other dialogs still leave out. **Detection history** (clock button, the right half of the Auto-Detect pill) lists the last 50 detections of this browser, in localStorage (`ga.detectHistory`), so it does not follow the account. Opening one shows its card again: a dismissed detection can still be confirmed, and one whose stage is marked as done has **Dismiss** and **Confirm** disabled and only closes. The state follows the progress itself, so unmarking the stage makes the card usable again. The recognition model is served as `ind.traineddata`, without `.gz` though it is gzipped, because download managers such as IDM take over `.gz` requests.
 
 ## 12. Milestones
 

@@ -30,8 +30,9 @@ function indexOf(item) {
     return index;
 }
 
-function withinEdits(a, b, limit) {
-    if (Math.abs(a.length - b.length) > limit) return false;
+/** Edits that turn a into b, or null once it is certain to take more than limit. Shared by search and detection. */
+export function editDistance(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return null;
     let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
     for (let i = 1; i <= a.length; i++) {
         const current = [i];
@@ -41,10 +42,14 @@ function withinEdits(a, b, limit) {
             current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
             best = Math.min(best, current[j]);
         }
-        if (best > limit) return false;
+        if (best > limit) return null;
         previous = current;
     }
-    return previous[b.length] <= limit;
+    return previous[b.length] <= limit ? previous[b.length] : null;
+}
+
+function withinEdits(a, b, limit) {
+    return editDistance(a, b, limit) !== null;
 }
 
 function scoreToken(token, index) {

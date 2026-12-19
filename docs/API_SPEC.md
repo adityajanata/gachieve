@@ -208,10 +208,13 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | `delete_tutorial` | POST | A | `{ tutorial_id }` | `{}` \[`tutorial_delete`\] |
 | `audit` | GET | A | `?filter_action=&actor_id=&page=&per_page=` | `[{ actor_name, action, target_type, target_id, detail, created_at }]` + `meta` |
 | `cleanup_images` | POST | A | `{ dry_run: bool }` | `{ scanned, unused: [path], deleted_count, freed_bytes }` \[`image_cleanup`, only when not a dry run\] |
+| `features` | GET | A |  | `[{ feature_key, is_enabled }]` |
+| `set_feature` | POST | A | `{ feature_key, is_enabled: bool }` | `{ feature_key, is_enabled }` \[`feature_toggle`\] |
 
 - After `force_unlock`, the previous holder's next heartbeat or save gets `LOCK_LOST` with `reason: "force_unlocked"`; their client keeps the unsaved text locally so it is not lost.
 - `delete_tutorial` removes the tutorial with all its versions and writes a reversal ledger entry for every award those versions earned; badges stay. It returns `LOCK_HELD` while someone else holds a fresh lock, so force unlock comes first. Images are left for the image cleanup.
 - `cleanup_images` deletes only files not referenced in any `body_html` and older than 24 hours. The client always shows the dry-run list first.
+- `set_feature` answers `VALIDATION_FAILED` for an unknown key. There is no public endpoint for switches: the server leaves a switched-off feature out of the page (PRD Decisions Log 78).
 
 ## 6. Limits, Timing and Client Rules
 

@@ -16,7 +16,7 @@ require __DIR__ . '/includes/views/public-open.php';
         <?php // Both languages are in the page; app.css shows the one that matches <html lang>, which the ID | EN toggle sets. ?>
         <article class="ui-doc ui-prose ui-lang-block" lang="id">
             <h1>Kebijakan Privasi</h1>
-            <p class="ui-doc-meta">Terakhir diperbarui: 26 November 2026</p>
+            <p class="ui-doc-meta">Terakhir diperbarui: 20 Desember 2026</p>
             <p>Gachieve adalah tracker achievement Genshin Impact buatan penggemar. Situs ini tidak berafiliasi dengan HoYoverse. Halaman ini menjelaskan data apa yang kami simpan, untuk apa, dan bagaimana Anda dapat mengatur atau menghapusnya.</p>
 
             <h2>Pengelola dan kontak</h2>
@@ -28,9 +28,11 @@ require __DIR__ . '/includes/views/public-open.php';
                 <li>stage yang sudah Anda tandai selesai,</li>
                 <li>aksi Bulk Mark terakhir, agar bisa dibatalkan,</li>
                 <li>pilihan bahasa dan tema,</li>
+                <li>50 achievement terakhir yang dikenali Auto-Detect, jika Anda memakainya,</li>
                 <li>apakah Anda sudah menutup banner informasi.</li>
             </ul>
             <p>Data ini hanya ada di perangkat dan browser tersebut. Data akan hilang jika Anda menghapus data situs di browser. Gunakan Export di Bulk Mark untuk menyimpan cadangannya.</p>
+            <p>Jika Anda memakai Auto-Detect, gambar layar game yang Anda bagikan hanya dibaca di browser Anda untuk mengenali nama achievement. Gambar itu tidak dikirim ke server kami dan tidak disimpan.</p>
 
             <h2>Saat Anda masuk dengan Google</h2>
             <p>Login memakai Sign in with Google. Kami tidak pernah menerima kata sandi Google Anda. Dari Google kami menerima dan menyimpan:</p>
@@ -102,7 +104,7 @@ require __DIR__ . '/includes/views/public-open.php';
 
         <article class="ui-doc ui-prose ui-lang-block" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="ui-doc-meta">Last updated: 26 November 2026</p>
+            <p class="ui-doc-meta">Last updated: 20 December 2026</p>
             <p>Gachieve is a fan-made Genshin Impact achievement tracker. It is not affiliated with HoYoverse. This page explains what data we keep, why, and how you can manage or delete it.</p>
 
             <h2>Who runs this site</h2>
@@ -114,9 +116,11 @@ require __DIR__ . '/includes/views/public-open.php';
                 <li>the stages you marked as done,</li>
                 <li>your last Bulk Mark action, so it can be undone,</li>
                 <li>your language and theme choice,</li>
+                <li>the last 50 achievements Auto-Detect recognized, if you use it,</li>
                 <li>whether you closed the information banner.</li>
             </ul>
             <p>This data stays on that device and browser only. It is lost when you clear the site data in your browser. Use Export in Bulk Mark to keep a backup.</p>
+            <p>If you use Auto-Detect, the game screen you share is only read in your browser to recognize achievement names. The picture is not sent to our server and is not stored.</p>
 
             <h2>When you sign in with Google</h2>
             <p>Sign-in uses Sign in with Google. We never receive your Google password. From Google we receive and keep:</p>

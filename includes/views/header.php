@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
-/** @var bool|null $trackerTools Search and Bulk Mark belong to the tracker only. */
+/**
+ * @var bool|null $trackerTools Search, Auto-Detect and Bulk Mark belong to the tracker only.
+ * @var bool|null $detectionEnabled Achievement detection, switched in Studio Settings
+ */
 $trackerTools ??= true;
+$detectionEnabled ??= false;
 ?>
 <header id="ui-header" class="ui-header">
     <div class="ui-header-inner">
@@ -23,8 +27,20 @@ $trackerTools ??= true;
         </div>
         <?php endif; ?>
         <div class="ui-header-actions">
+            <?php if ($trackerTools && $detectionEnabled): ?>
+            <?php // Shown by detect-ui.js only where the browser can capture a window. ?>
+            <div id="trk-detect-tools" class="trk-detect-tools" role="group" aria-label="Achievement detection" hidden>
+                <button id="trk-detect-open" type="button" class="ui-btn trk-header-tool" aria-label="Auto-Detect">
+                    <i class="ph ph-scan" aria-hidden="true"></i>
+                    <span>Auto-Detect</span>
+                </button>
+                <button id="trk-detect-history" type="button" class="ui-icon-btn" aria-label="Detection history" title="Detection history">
+                    <i class="ph ph-clock-counter-clockwise" aria-hidden="true"></i>
+                </button>
+            </div>
+            <?php endif; ?>
             <?php if ($trackerTools): ?>
-            <button id="trk-bulk-open" type="button" class="ui-btn ui-btn-secondary trk-bulk-open" aria-label="Bulk Mark" disabled>
+            <button id="trk-bulk-open" type="button" class="ui-btn ui-btn-secondary trk-header-tool" aria-label="Bulk Mark" disabled>
                 <i class="ph ph-list-checks" aria-hidden="true"></i>
                 <span>Bulk Mark</span>
             </button>

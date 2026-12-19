@@ -9,6 +9,9 @@ $tagline = 'Achievement Tracker Genshin Impact';
 $pageTitle = Config::get('app.name') . ' | ' . $tagline;
 $pageDescription = 'Lacak semua achievement Genshin Impact kamu, tandai beberapa sekaligus, dan baca tutorial cara dapetinnya. Gratis, bisa dipakai tanpa akun.';
 
+// Read by header.php: the Auto-Detect button exists only while an Administrator has the feature on (Decisions Log 78).
+$detectionEnabled = FeatureService::isEnabled(FeatureService::ACHIEVEMENT_DETECTION);
+
 require __DIR__ . '/includes/views/head.php';
 ?>
 <body data-bulk-max="<?= (int) Config::get('bulk.max_items') ?>"

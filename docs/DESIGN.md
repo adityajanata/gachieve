@@ -161,7 +161,7 @@ In dark mode shadows switch to `rgb(0 0 0 / 0.35)` and containers rely more on `
 | The fixed sky layers (painted gradient and the living sky), behind all content | -1 |
 | Sticky filter bar, sticky table headers, sticky admin action bar, bottom navigation | 30 |
 | Sticky header (with its account menu), drawer, bottom sheet, dropdown | 40 |
-| Modal and its backdrop | 50 |
+| Modal and its backdrop, card stack | 50 |
 | SweetAlert2 container | 60 |
 
 The header sits at 40, above the other sticky bars, so the account menu that opens from it covers the filter bar.
@@ -206,7 +206,7 @@ All button labels are English, at most 3 words, one line.
 | Icon button | 40 px circle (44 px hit area), ghost style, `aria-label` required | Theme toggle, close, menu |
 
 - Heights: 40 px default, 36 px compact (admin tables), 48 px for the main action in mobile sheets.
-- States: hover (slightly darker fill), active (`scale 0.98`, `press`), focus-visible (ring, see 7), disabled (`--surface-muted` fill, `--text-subtle` text, no shadow), loading (label replaced by an inline spinner of the same width so the button does not resize).
+- States: hover (slightly darker fill), active (`scale 0.98`, `press`), focus-visible (ring, see 7), disabled (`--surface-muted` fill, `--text-subtle` text, no shadow, `not-allowed` cursor; `progress` while loading), loading (label replaced by an inline spinner of the same width so the button does not resize).
 - One primary button per view. Two buttons with the same intent never appear together.
 
 ### 3.2 Inputs
@@ -276,7 +276,7 @@ One wide panel under the header, not three equal cards:
 | Bottom sheet | Mobile: tutorial, filters, profile | Max height 92 dvh, top corners 24 px, drag handle, close button |
 | Full screen | Mobile: bulk mark | 100 dvh, sticky header with close and the primary action at the bottom |
 
-- Backdrop `rgb(10 21 32 / 0.45)` with no blur, because a full-screen blur made overlays stutter; click on backdrop closes (except while saving).
+- Backdrop `rgb(10 21 32 / 0.45)` with no blur, because a full-screen blur made overlays stutter (the card stack in 3.15 is the exception); click on backdrop closes (except while saving).
 - Focus moves into the container on open, is trapped while open and returns to the trigger on close. `Esc` closes.
 - Page scroll is locked while open.
 
@@ -315,7 +315,7 @@ Every alert, toast, confirmation and prompt uses SweetAlert2, wrapped once in `a
 
 - **Avatar:** 32 px circle with the Google photo; fallback is the first letter of `display_name` on `--accent-soft`.
 - **Account on the tracker under 1024 px:** the header has no avatar or Google button; **Profile** in the bottom navigation (3.14) opens the account menu as a sheet, without its Studio item, or for a Guest a sheet with one sentence and Google's button.
-- **Account menu** (dropdown on desktop, sheet on mobile): display name with the user's own email under it as a `caption` label in `--text-muted`, top badge, then Profile, My Points (Contributor), Studio (Contributor and Administrator, `pencil-ruler` icon), Sign out.
+- **Account menu** (dropdown on desktop, sheet on mobile): display name with the user's own email under it as a `caption` label in `--text-muted`, top badge, then Profile, My Points (Contributor), Studio (Contributor and Administrator, `pencil-ruler` icon), Settings (Administrator, `gear-six` icon), Sign out.
 - **Names in messages:** a toast or popup that names a person shows "Name (email)" when the viewer may see that email (their own, or any user for an Administrator), and the name alone otherwise (PRD Decisions Log 57).
 - **Contributor badges:** Phosphor icon inside a pill, tinted with a step of the sky scale so tiers stay on-palette:
 
@@ -356,6 +356,14 @@ Badge art can replace the icons later without changing layout (same 24 / 48 px s
 - Home shows all categories, clears the search and goes to the top; filters stay. Category opens the category drawer (4.1). Studio opens `/studio`. Profile opens the account sheet (3.10).
 - Text is `--text-muted`; the current item uses `--accent-strong`, weight 600 and a Fill icon: Home while all categories show, Category while one is chosen.
 
+### 3.15 Card stack
+
+- `core/stack-cards.js`: cards that must be answered first, centered over the whole page, 440 px wide, `--surface-solid`, 1 px `--border`, `--radius-modal`, `--shadow-lg`, padding 24, layer 50. The backdrop is `--backdrop` with a 12 px blur (owner decision, PRD Decisions Log 79; the only blurred backdrop). A click on it does nothing.
+- The oldest card is in front and is the only one that can be used; up to two more peek out 8 px each above it at 96% and 92% size. From two cards on, a pill above the stack gives the count.
+- The card itself takes the focus, not a button, so a key pressed by accident answers nothing. Focus stays inside and returns when the last card is gone. `Esc` dismisses the front card.
+- Used by detection (PRD Decisions Log 78): `seal-question` Fill icon with "Kemungkinan achievement baru", the name (20/28, 600), description, category and Primogem, or radio options when several fit, then **Dismiss** (ghost) and **Confirm** (primary). Dismissing a new card shows a toast that it is kept in the history.
+- **Detection history:** a modal with one row per detection, newest first: name, date and time, and a status, `seal-check` Fill "Sudah ditandai selesai" in `--accent-strong` or `seal-question` "Belum dikonfirmasi" in `--text-muted`. A row opens its card over the modal, with a close button; when it is done, Dismiss and Confirm are disabled.
+
 ---
 
 ## 4. Page Layouts
@@ -388,7 +396,7 @@ Numbers in the sketches below are examples only.
 ```
 
 - **Sidebar:** "Semua kategori" first, then the 73 categories in data order, each with name (wraps to at most 2 lines; names reach about 60 characters) and `done/total`. Active item uses `--accent-soft` and a Fill icon.
-- **Header actions:** wordmark (Poppins 700, `--text`, after the 36 by 28 px logo, `--logo`), search, Bulk Mark (secondary), language toggle, theme toggle, then avatar or the Google sign-in button (Google's own rendered button, pill shape, "outline" theme in light and "filled_black" in dark).
+- **Header actions:** wordmark (Poppins 700, `--text`, after the 36 by 28 px logo, `--logo`), search, Auto-Detect (secondary, `scan` icon, desktop Chromium only and only while switched on; reads **Stop** with a `stop-circle` Fill icon while running) and its history (icon only, `clock-counter-clockwise`) as the two halves of one pill with a line between them, Bulk Mark (secondary), language toggle, theme toggle, then avatar or the Google sign-in button (Google's own rendered button, pill shape, "outline" theme in light and "filled_black" in dark).
 - **Filters** (all combine with search): status (All, Done, On progress, Not done; On progress shows achievements with some stages done but not all, which in the data means a 3-stage achievement with 1 or 2 done, and Not done still includes them; the label is "On progress" in both languages; in the phone sheet below 480 px the four options form a 2 by 2 grid), version (1.0 to 7.1, multi-select), has tutorial and hidden (on/off segments; hidden shows only achievements marked hidden in the data), sort (Default order, Name A to Z, Version newest, Version oldest). Version and sort are both dropdown buttons that open a panel under them; sort reads "Urutkan" and, for any order but the default, "Urutkan: Versi terbaru"; picking an order applies it and closes the panel, and the active one has a check. In the bar the sort panel opens toward the left.
 - **Rendering large lists:** rows render in chunks of 50 per category or result set. An IntersectionObserver near the end loads the next chunk, with a **Load more** button as fallback. This keeps "Keajaiban Dunia" (980 rows) light on phones.
 - **Search results:** replace the category view with one list grouped by category headings, matched words highlighted with `--accent-soft` background.
@@ -455,7 +463,7 @@ Numbers in the sketches below are examples only.
 
 Same tokens and components, denser and plainer. No hero, no decorative panels.
 
-- **Shell:** pages live at `/studio`, tab title "Studio - Gachieve". Left sidebar nav 240 px: All Tutorials and My Points (Contributor) first, then an "Admin" group heading (`caption`, `--text-subtle`) over Dashboard, Approvals, Users, Points Settings, Audit Log and Maintenance, shown to Administrators only. Items are hidden when the role lacks access, and the active item is in `--accent-soft`. On mobile the sidebar becomes a top bar with a menu sheet titled "Studio".
+- **Shell:** pages live at `/studio`, tab title "Studio - Gachieve". Left sidebar nav 240 px: All Tutorials and My Points (Contributor) first, then an "Admin" group heading (`caption`, `--text-subtle`) over Dashboard, Approvals, Users, Points Settings, Audit Log, Maintenance and Settings, shown to Administrators only. Items are hidden when the role lacks access, and the active item is in `--accent-soft`. On mobile the sidebar becomes a top bar with a menu sheet titled "Studio".
 - **Tables:** `small` text, row height 48 px, header row sticky, bottom divider per row, actions at the row end as ghost buttons or a "more" menu, pagination at the bottom (3.13). On mobile each row becomes a stacked block with label and value pairs.
 - **Dashboard:** one panel with four numbers separated by vertical dividers (users by role, pending reviews, published tutorials, active locks), then the pending reviews list.
 - **All Tutorials:** search (name or stage id) plus state filter chips (None, Live, Draft, Pending, Rejected, Locked); below 768 px one **Filter** button (secondary, `sliders-horizontal`) replaces the chips and opens the same choices as a sheet, where picking one applies it and closes the sheet, and the button then names it ("Filter: Draf"); each row shows names ID and EN, the achievement id ("ID 80442"), live version, open version status chip, lock holder, **Edit**.
@@ -464,6 +472,7 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Users:** the user cell has a 32 px avatar (first letter when there is no picture), the name with the top badge chip, and the email below. For the writer agent Charlotte the role is plain text and there is no Delete button; Disable stays. A "Total: 128" chip beside the page title counts the users that match the search and filters. Below 768 px each user is a card instead of a table row: a 40 px avatar, the name, the email and the top badge chip, the status as a chip (active in `--accent-soft`, disabled in `--danger` text) and a `dots-three-vertical` button, then role, points, joined and last sign-in as a two-column grid of `caption` labels over values. The dots open a sheet with **Edit**, **Disable** or **Enable**, and **Delete**. Edit holds only role and status (for Charlotte only status) with **Save**; disabling asks for confirmation either way. Your own card has no dots.
 - **Approvals author:** a tutorial from the writer agent shows a 24 px round robot chip (`ph-fill ph-robot`, `--accent-soft` with `--accent-strong`) after the name, with the tooltip "Ditulis oleh agen AI" (3.12).
 - **Points Settings, Audit Log, Maintenance:** standard tables and forms. Maintenance shows the dry-run list first, then **Delete Unused** behind a danger confirmation.
+- **Settings:** under "Fitur", one panel row per feature: name, one-sentence description, and an On | Off segmented control that saves at once with a toast (PRD Decisions Log 78).
 
 ### 4.6 Privacy policy (`privacy.php`)
 
@@ -531,6 +540,7 @@ GSAP is the only animation library. Every animation answers "what does this tell
 | Progress and Primogem numbers | Count to the new value (`count`) | State change |
 | Modal / drawer / sheet | Fade plus 12 px slide (sheet from bottom, drawer from its own side) (`enter` / `exit`) | State change |
 | SweetAlert2 popup and toast | Fade plus scale 0.96 to 1 | State change |
+| Stacked card | Fade plus 12 px slide in, fade out; the cards behind move forward (CSS transition, `enter`) | State change |
 | Rows appearing (load more) | Fade in, 20 ms stagger, max 12 animated rows per batch | Continuity |
 
 | Living sky | Stars twinkle, clouds drift (CSS keyframes, see 2.9) | Atmosphere: the owner-approved exception to "every animation is feedback" |

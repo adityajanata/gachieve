@@ -12,6 +12,34 @@ export function isDialogOpen() {
     return openCount > 0;
 }
 
+/** Every overlay calls this once when it opens, and unlockScroll() once when it is gone. */
+export function lockScroll() {
+    openCount++;
+    if (openCount > 1) return;
+    // The page keeps its width when the scrollbar goes away, and overlays still reach the screen edge.
+    document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
+    document.body.classList.add('ui-scroll-lock');
+}
+
+export function unlockScroll() {
+    openCount--;
+    if (openCount > 0) return;
+    document.body.classList.remove('ui-scroll-lock');
+    document.body.style.paddingRight = '';
+}
+
+/** Keeps Tab inside the panel. The page behind is not inert (that costs a full style pass on a long list). */
+export function trapTab(event, panel) {
+    const items = [...panel.querySelectorAll(FOCUSABLE)].filter((item) => item.offsetParent !== null);
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!panel.contains(active) || active === (event.shiftKey ? first : last) || (event.shiftKey && active === panel)) {
+        event.preventDefault();
+        (event.shiftKey && panel.contains(active) ? last : first).focus();
+    }
+}
+
 // Titles always go through titleText: SweetAlert2 parses `title` as HTML, and some titles carry admin-set text.
 function popupOptions() {
     return {
@@ -234,21 +262,7 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
             close();
             return;
         }
-        if (event.key !== 'Tab') return;
-        const items = [...panel.querySelectorAll(FOCUSABLE)].filter((item) => item.offsetParent !== null);
-        const first = items[0];
-        const last = items[items.length - 1];
-        // The page behind is not inert (that costs a full style pass on a long list), so focus must never leave.
-        if (!panel.contains(document.activeElement)) {
-            event.preventDefault();
-            first.focus();
-        } else if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
+        if (event.key === 'Tab') trapTab(event, panel);
     }
 
     let closing = null;
@@ -259,11 +273,7 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
             dialogOut(backdrop, panel, axis, offset, () => {
                 onClose?.();
                 root.remove();
-                openCount--;
-                if (openCount === 0) {
-                    document.body.classList.remove('ui-scroll-lock');
-                    document.body.style.paddingRight = '';
-                }
+                unlockScroll();
                 trigger?.focus?.();
                 resolve();
             });
@@ -272,11 +282,8 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
     }
 
     if (handle) enableDragToClose(handle, panel, close);
-    // The page keeps its width when the scrollbar goes away, and overlays still reach the screen edge.
-    document.body.style.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
     document.body.append(root);
-    document.body.classList.add('ui-scroll-lock');
-    openCount++;
+    lockScroll();
     document.addEventListener('keydown', onKeydown);
     closeButton.focus();
     dialogIn(backdrop, panel, axis, offset);

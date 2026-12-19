@@ -5,7 +5,7 @@ import { t } from '../core/i18n.js';
 import { bootAdmin, renderOnLang } from './shell.js';
 import { createLoader, dataTable, dateText, emptyState, pagination } from './ui.js';
 
-const ACTIONS = ['role_change', 'account_disable', 'account_enable', 'account_delete', 'force_unlock', 'tutorial_delete', 'points_settings_change', 'image_cleanup'];
+const ACTIONS = ['role_change', 'account_disable', 'account_enable', 'account_delete', 'force_unlock', 'tutorial_delete', 'points_settings_change', 'image_cleanup', 'feature_toggle'];
 
 await bootAdmin();
 const root = byId('adm-root');

@@ -4,6 +4,8 @@ DirectoryIndex index.php
 AddType application/json .map
 # The Bulk Mark AI prompt (assets/js/tracker/bulk-prompt.md) is plain Markdown read by fetch.
 AddType "text/markdown; charset=utf-8" .md
+# The text recognition model. A neutral type, so download managers do not take it for an archive.
+AddType application/x-tesseract-model .traineddata
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -28,7 +30,7 @@ AddType "text/markdown; charset=utf-8" .md
     Header always set X-Frame-Options "DENY"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/gsap@3.12.5/ https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/ https://cdn.jsdelivr.net/npm/svg-clouds@1.0.1/ https://accounts.google.com/gsi/client https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/ https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/ https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/; img-src 'self' data: blob: https://*.googleusercontent.com https://i.ytimg.com; connect-src 'self' blob: https://accounts.google.com/gsi/ https://cloudflareinsights.com/cdn-cgi/rum; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/gsap@3.12.5/ https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/ https://cdn.jsdelivr.net/npm/svg-clouds@1.0.1/ https://accounts.google.com/gsi/client https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/ https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/ https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/; img-src 'self' data: blob: https://*.googleusercontent.com https://i.ytimg.com; connect-src 'self' blob: https://accounts.google.com/gsi/ https://cloudflareinsights.com/cdn-cgi/rum; frame-src https://accounts.google.com/gsi/ https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
     # Revalidate through ETag. ES modules have no build hash, so a stale copy of one
     # file next to a fresh copy of another would break the page after every update.

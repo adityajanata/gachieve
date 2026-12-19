@@ -62,4 +62,17 @@ Policy::dispatch([
             return $result;
         },
     ],
+    'features' => [
+        'method' => 'GET',
+        'role' => Policy::ADMINISTRATOR,
+        'handler' => static fn (): array => ['features' => FeatureService::list()],
+    ],
+    'set_feature' => [
+        'method' => 'POST',
+        'role' => Policy::ADMINISTRATOR,
+        'handler' => static function (array $user): array {
+            $body = Request::json();
+            return ['feature' => FeatureService::set(Validator::text($body, 'feature_key', 64), Validator::bool($body, 'is_enabled'), $user)];
+        },
+    ],
 ]);

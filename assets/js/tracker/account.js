@@ -134,6 +134,7 @@ export function createAccount({ onSignedIn, onSignedOut }) {
                     },
                 },
             }, [icon('ph ph-user-circle'), el('span', { text: 'Profile' })]),
+            user.role === 'administrator' ? linkItem('studio/settings.php', 'ph-gear-six', 'Settings') : null,
             el('button', {
                 className: 'ui-menu-item',
                 attrs: { type: 'button' },

@@ -12,6 +12,7 @@ import { createBottomNav } from './bottom-nav.js';
 import { openBulkMark } from './bulk-mark.js';
 import { isCatalogLoaded, loadCatalog } from './catalog.js';
 import { createCategoryNav } from './category-nav.js';
+import { createDetection } from './detect-ui.js';
 import { createFilters } from './filters.js';
 import { createList } from './cards.js';
 import { computeStats, computeTotals, createProgress } from './progress.js';
@@ -70,6 +71,14 @@ const list = createList(listNode, {
     tutorialKeys,
     onHowTo: tutorialModal.open,
     onToggle: toggleStage,
+});
+
+// The server prints the button only while the feature is on (Studio Settings).
+const detection = byId('trk-detect-open') && createDetection({
+    getCatalog: () => catalog,
+    loadCatalogs: () => Promise.all([loadCatalog('id'), loadCatalog('en')]),
+    progress,
+    onConfirm: (item, stageIndex) => toggleStage(item, stageIndex, true),
 });
 
 function selectCategory(groupId) {
@@ -228,6 +237,7 @@ function refreshCounts() {
     updateSummary(catalog, stats, narrowedSummary());
     nav.update(stats, activeGroupId);
     bottomNav.setCategory(activeGroupId);
+    detection?.refresh();
     return stats;
 }
 
