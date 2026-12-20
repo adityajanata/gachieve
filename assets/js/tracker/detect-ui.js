@@ -238,7 +238,7 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
     function openGuide() {
         const startButton = el('button', {
             className: 'ui-btn ui-btn-primary',
-            text: 'Start',
+            text: 'Start Monitor',
             attrs: { type: 'button' },
             on: {
                 click: () => {
@@ -251,6 +251,10 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
             title: t('detectTitle'),
             body: el('div', { className: 'trk-detect-guide' }, [
                 el('p', { className: 'trk-bulk-hint', text: t('detectIntro') }),
+                el('figure', { className: 'trk-detect-example' }, [
+                    el('img', { attrs: { src: 'assets/img/detect-example.webp', alt: t('detectExampleAlt'), width: 1344, height: 756, decoding: 'async' } }),
+                    el('figcaption', { className: 'ui-field-help', text: t('detectExample') }),
+                ]),
                 el('ol', { className: 'trk-bulk-steps' }, ['detectStep1', 'detectStep2', 'detectStep3', 'detectStep4'].map((key) => el('li', { text: t(key) }))),
                 el('div', { className: 'ui-banner ui-banner-info', attrs: { role: 'note' } }, [icon('ph-fill ph-info'), el('p', { text: t('detectPrivacy') })]),
             ]),

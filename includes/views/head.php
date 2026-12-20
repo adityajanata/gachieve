@@ -29,7 +29,8 @@ $ogLocales = ['id' => 'id_ID', 'en' => 'en_US'];
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $escape($pageTitle) ?></title>
+    <?php // Tells a local tab from the live site at a glance. ?>
+    <title><?= Request::isLocalHost() ? '[DEV] ' : '' ?><?= $escape($pageTitle) ?></title>
     <base href="<?= $escape((string) Config::get('app.base_path')) ?>">
     <?php if ($pageNoindex): ?>
     <meta name="robots" content="noindex, nofollow">

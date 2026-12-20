@@ -818,6 +818,8 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .trk-detect-card .trk-bulk-meta { grid-column: 2; }
 .trk-detect-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .trk-detect-guide { display: grid; gap: 16px; }
+.trk-detect-example { display: grid; gap: 8px; }
+.trk-detect-example img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-card); }
 .trk-detect-history { display: grid; margin: 0; padding: 0; list-style: none; }
 .trk-detect-history > li + li { border-top: 1px solid var(--border); }
 .trk-detect-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-radius: var(--radius-input); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }

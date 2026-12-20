@@ -28,7 +28,7 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 - Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", the About text and links to the privacy policy (4.6), the tutorial hub (4.7) and the category index (4.8). See 4.9.
 - No official game logos, character art, achievement icons or HoYoverse fonts. Visual flavor comes from color, shape and Phosphor icons only.
-- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73).
+- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73). One game screenshot (`assets/img/detect-example.webp`, UID blurred in the file) shows the achievement banner in the Auto-Detect guide, full width with `--radius-card`, a 1 px `--border` and a caption (PRD Decisions Log 80).
 
 ---
 

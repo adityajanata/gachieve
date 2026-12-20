@@ -4,9 +4,10 @@ import { initPageShell } from '../core/page-shell.js';
 
 const titles = { id: 'Kebijakan Privasi', en: 'Privacy Policy' };
 const siteName = document.title.split(' | ').pop();
+const devMark = document.title.startsWith('[DEV] ') ? '[DEV] ' : ''; // Set by head.php on localhost.
 
 function paintTitle(lang) {
-    document.title = `${titles[lang]} | ${siteName}`;
+    document.title = `${devMark}${titles[lang]} | ${siteName}`;
 }
 
 initPageShell();

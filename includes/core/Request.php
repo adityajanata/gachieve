@@ -55,6 +55,13 @@ final class Request
         return (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     }
 
+    /** The site is opened on this computer (localhost), with or without a port. */
+    public static function isLocalHost(): bool
+    {
+        $host = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')));
+        return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
+    }
+
     public static function isHttps(): bool
     {
         return ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off';
