@@ -32,7 +32,8 @@ function isSameText(a, b) {
 
 /**
  * Must be called from a click. Rejects when the user cancels the browser's picker.
- * onBanner(canvas) is awaited, and frames that arrive meanwhile are dropped. onEnd runs when sharing stops, whoever stopped it.
+ * onBanner(canvas) is awaited, and frames that arrive meanwhile are dropped; an error it throws skips that banner only.
+ * onEnd runs when sharing stops, whoever stopped it.
  */
 export async function startCapture({ onBanner, onEnd }) {
     const stream = await navigator.mediaDevices.getDisplayMedia({
@@ -82,7 +83,13 @@ export async function startCapture({ onBanner, onEnd }) {
                 } finally {
                     frame.close();
                 }
-                if (text) await onBanner(text);
+                if (!text) continue;
+                // One banner that cannot be read is skipped; only the track ending stops the capture.
+                try {
+                    await onBanner(text);
+                } catch (error) {
+                    console.error(error);
+                }
             }
         } catch (error) {
             console.error(error);
