@@ -677,7 +677,7 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .trk-bulk-guide { display: grid; gap: 8px; }
 .trk-bulk-steps { display: grid; gap: 12px; margin: 0; padding-left: 20px; list-style: decimal; font-size: 14px; line-height: 20px; color: var(--text-muted); }
 .trk-bulk-steps > li { padding-left: 4px; }
-.trk-bulk-steps .ui-field { margin-top: 8px; }
+.trk-bulk-steps .ui-field, .trk-bulk-video { margin-top: 8px; }
 .trk-bulk-steps > li::marker { font-weight: 600; color: var(--text); }
 .trk-bulk-prompt { color: var(--text); }
 .trk-bulk-report { display: grid; gap: 8px; }
@@ -718,7 +718,7 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .ui-video-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
 .ui-video-credit a:hover { color: var(--accent-strong); text-decoration: underline; }
 .ui-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-card); background: var(--surface-muted); }
-.ui-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.ui-video iframe, .ui-video video { display: block; width: 100%; height: 100%; border: 0; }
 .ui-video-play { display: block; width: 100%; height: 100%; }
 .ui-video-play img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ui-video-icon { position: absolute; top: 50%; left: 50%; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-size: 24px; transform: translate(-50%, -50%); transition: background-color 120ms ease-out; }

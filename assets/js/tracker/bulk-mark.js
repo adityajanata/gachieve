@@ -9,6 +9,31 @@ import { MODE_JSON, MODE_NAME, runInquiry, stageIdsToApply } from './bulk-inquir
 const PROMPT_URL = 'assets/js/tracker/bulk-prompt.md';
 let promptRequest = null;
 
+/** Example recording for step 1 of the JSON guide: 960px, 30 fps, no audio, about 2 MB. */
+const GUIDE_VIDEO_URL = 'assets/img/select-achievements.mp4';
+
+/**
+ * Step 1's example clip. It loops muted with no controls, like an animated picture, and only
+ * downloads when the drawer opens. With reduced motion preferred it waits for Play instead.
+ */
+function guideVideo() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const video = el('video', {
+        attrs: {
+            src: GUIDE_VIDEO_URL,
+            autoplay: !reduce,
+            loop: true,
+            playsinline: true,
+            controls: reduce,
+            preload: reduce ? 'metadata' : 'auto',
+            'aria-hidden': reduce ? null : 'true',
+        },
+    });
+    // Autoplay is allowed only while muted, and the muted attribute set from script does not mute.
+    video.muted = true;
+    return el('div', { className: 'ui-video trk-bulk-video' }, [video]);
+}
+
 /** Loads the AI prompt once per page. A failed load is forgotten, so the next drawer opening tries again. */
 function loadPrompt() {
     promptRequest ??= fetch(PROMPT_URL).then((response) => {
@@ -102,7 +127,7 @@ function jsonGuide() {
     return el('section', { className: 'trk-bulk-guide' }, [
         el('h3', { className: 'trk-bulk-heading', text: t('bulkGuideTitle') }),
         el('ol', { className: 'trk-bulk-steps' }, [
-            step('bulkGuideStep1'),
+            step('bulkGuideStep1', guideVideo()),
             step('bulkGuideStep2', promptField),
             step('bulkGuideStep3'),
             step('bulkGuideStep4'),
