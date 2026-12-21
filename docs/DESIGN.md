@@ -28,7 +28,7 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 - Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", the About text and links to the privacy policy (4.6), the tutorial hub (4.7) and the category index (4.8). See 4.9.
 - No official game logos, character art, achievement icons or HoYoverse fonts. Visual flavor comes from color, shape and Phosphor icons only.
-- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73). One game screenshot (`assets/img/detect-example.webp`, UID blurred in the file) shows the achievement banner in the Auto-Detect guide, full width with `--radius-card`, a 1 px `--border` and a caption (PRD Decisions Log 80).
+- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73). One game screenshot (`assets/img/detect-example.webp`, UID blurred in the file) shows the achievement banner in the Auto-Detect guide, full width with `--radius-card`, a 1 px `--border` and a caption (PRD Decisions Log 80). One screen recording (`assets/img/select-achievements.mp4`) shows step 1 of the Bulk Mark JSON guide (4.2, PRD Decisions Log 81).
 
 ---
 
@@ -433,7 +433,7 @@ Numbers in the sketches below are examples only.
 
 ### 4.2 Bulk Mark (drawer on desktop, full screen on mobile)
 
-1. Title "Bulk Mark" and a short hint for the active mode. The JSON tab shows a numbered guide "Cara penggunaan" instead: (1) record the achievement list, (2) send the recording to an AI (Claude or Gemini recommended) with the prompt, (3) paste the JSON below and press **Check**, (4) press **Apply** when it is valid. Step 2 holds a read-only textarea "Prompt untuk AI" (Poppins, not mono) with **Copy prompt** (secondary). The prompt is the Markdown file `assets/js/tracker/bulk-prompt.md`, one text for both languages, edited by the owner and loaded when the drawer opens.
+1. Title "Bulk Mark" and a short hint for the active mode. The JSON tab shows a numbered guide "Cara penggunaan" instead: (1) record the achievement list, (2) send the recording to an AI (Claude or Gemini recommended) with the prompt, (3) paste the JSON below and press **Check**, (4) press **Apply** when it is valid. Step 1 holds the example recording `assets/img/select-achievements.mp4` in a 16:9 `.ui-video` box (`--radius-card`), 8 px below the text: muted, looping, no controls, `aria-hidden`, loaded only when the drawer opens; with reduced motion it waits for Play and shows its controls (PRD Decisions Log 81). Step 2 holds a read-only textarea "Prompt untuk AI" (Poppins, not mono) with **Copy prompt** (secondary). The prompt is the Markdown file `assets/js/tracker/bulk-prompt.md`, one text for both languages, edited by the owner and loaded when the drawer opens.
 2. Segmented tabs: **By name + stage (JSON)** (default, left) | **By name**. Each tab shows a small format example under the textarea.
 3. Textarea (JSON tab in JetBrains Mono).
 4. **Check** (secondary) runs Inquiry in the browser.
@@ -584,7 +584,7 @@ GSAP is the only animation library. Every animation answers "what does this tell
 - One accent, one radius system, one icon family, one theme per page (no section flips).
 - No uppercase tracking eyebrow labels, no section numbering labels, no decorative dots.
 - No three equal cards; summaries use one panel with dividers.
-- No hand-drawn SVG icons or fake screenshots; no official game art (the Primogem image, the logo and the footer scenery in 1 are the exceptions).
+- No hand-drawn SVG icons or fake screenshots; no official game art (the owner-approved images and the recording listed in 1 are the exceptions).
 - No invented numbers in UI: every count comes from the data or the API.
 - No `100vh`, no `scroll` listeners, no animation without a purpose, reduced motion always respected.
 - Copy self-check before release: every visible string is read once for grammar, clarity and the ID / EN split.
