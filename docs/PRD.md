@@ -161,7 +161,7 @@ After the user submits input, the system checks it and shows a report:
 - Desktop Chromium browsers only, and only while an Administrator has it switched on in Settings (Decisions Log 78).
 - **Auto-Detect** opens a short guide (the game must run borderless, not fullscreen); **Start Monitor** asks the browser to share the Genshin window. **Stop**, or the browser's own control, ends it.
 - Each banner the game shows becomes a card with **Confirm** and **Dismiss**, in the middle of a blurred page. Cards stack, oldest in front. Nothing is marked without Confirm.
-- **Detection history** keeps the last 50 detections in the browser, so a card dismissed by mistake can be opened again (Decisions Log 79).
+- **Detection history** keeps the last 50 detections, in the account when signed in and in the browser for a Guest, so a card dismissed by mistake can be opened again. It also lists the last 50 monitor sessions: start, end and why the monitor stopped (Decisions Log 79, 83).
 - The picture is read in the browser and never sent or stored.
 
 ### 5.7 Studio and Tutorial Review Workflow
@@ -244,7 +244,7 @@ Contributors earn points for approved tutorial work and unlock badges with title
 - **Display name**: the public name shown in tutorial credits. It defaults to the Google name and the user can change it.
 - **Disabled accounts**: an Administrator can disable an account (`is_active` off); it can no longer sign in.
 - **Becoming a Contributor**: only an Administrator promotes a Traveler, from the Users page. There is no request flow in version 1.
-- **Deleting an account** removes the user's progress, points, badges and bulk history. Tutorials the user wrote stay, and their author is shown as **Deleted Account**.
+- **Deleting an account** removes the user's progress, points, badges, bulk history and detection history. Tutorials the user wrote stay, and their author is shown as **Deleted Account**.
 
 ## 6. Architecture and Tech Stack
 
@@ -280,6 +280,8 @@ No Node on the server. `node_modules` is only used locally for data preparation 
 | rate\_limits | Fixed-window request counters for rate limiting (no Redis needed) | rate\_key (SHA-256 of action + IP or user id, primary key), window\_start, hits; old rows purged daily |
 | admin\_audit\_log | Trail of Administrator actions: force unlock, role change, disable or delete account, delete tutorial, points settings, image cleanup, feature switches | id, actor\_id, actor\_name (snapshot), action, target\_type, target\_id, detail (JSON), created\_at |
 | schema\_migrations | Which migration files were applied on top of the v1 baseline | version (primary key), applied\_at |
+| detection\_history | Last 50 Auto-Detect detections per user (migration 0005, Decisions Log 83) | id, user\_id, client\_id (UUID, unique per user), detected\_at, targets (JSON), stage\_id (null until confirmed) |
+| detection\_sessions | Last 50 Auto-Detect monitor sessions per user (migration 0005, Decisions Log 83) | id, user\_id, client\_id (UUID, unique per user), started\_at, last\_seen\_at, ended\_at, stop\_reason |
 | feature\_flags | Features an Administrator switches on or off in Settings (migration 0004, Decisions Log 78) | feature\_key (primary key), is\_enabled, updated\_at |
 
 ## 8. Security Requirements
@@ -348,6 +350,7 @@ genshin-achievements/
 │   ├── auth.php               Sign in, sign out, current user, CSRF token
 │   ├── progress.php           Load, set and unset stages; import guest progress
 │   ├── bulk.php               Apply bulk mark, undo last
+│   ├── detection.php          Auto-Detect history and monitor sessions (Decisions Log 83)
 │   ├── tutorials.php          Public read of published tutorials
 │   ├── editor.php             Open, save, submit, withdraw, heartbeat, release
 │   ├── reviews.php            Approve, reject (Administrator)
@@ -369,7 +372,7 @@ genshin-achievements/
 │   │                          ProgressService, BulkService, TutorialService,
 │   │                          LockService, ReviewService, PointsService,
 │   │                          UploadService, UserService, AuditService,
-│   │                          RateLimitService, FeatureService
+│   │                          RateLimitService, FeatureService, DetectionService
 │   ├── content/               AchievementCatalog (reads data/*.json for server checks),
 │   │                          HtmlSanitizer, VideoEmbed, PublicPage (URLs, copy and
 │   │                          search text of the public tutorial and category pages, footer About text)
@@ -384,7 +387,7 @@ genshin-achievements/
 │   ├── js/
 │   │   ├── core/              api.js, i18n.js, storage.js, toast.js, modal.js, dom.js,
 │   │   │                      motion.js, theme.js, theme-init.js, lang-init.js, badge.js,
-│   │   │                      tutorial-view.js, sky.js, tooltip.js, stack-cards.js, page-shell.js (header
+│   │   │                      tutorial-view.js, sky.js, tooltip.js, stack-cards.js, segmented.js, page-shell.js (header
 │   │                      controls and the footer's ID | EN text swap, shared by every page)
 │   │   ├── i18n/              labels.id.js, labels.en.js (content labels only)
 │   │   ├── tracker/           catalog.js, search.js, progress.js, cards.js,
@@ -395,8 +398,8 @@ genshin-achievements/
 │   │   │                      banner-init.js (classic script in head, before first paint:
 │   │   │                      guest banner guess from localStorage, so it causes no layout shift),
 │   │   │                      detect-ui.js, detect-capture.js, detect-banner.js, detect-ocr.js,
-│   │   │                      detect-match.js, detect-queue.js, detect-history.js
-│   │   │                      (detection, Decisions Log 78, 79),
+│   │   │                      detect-match.js, detect-queue.js, detect-history.js,
+│   │   │                      detect-history-view.js (detection, Decisions Log 78, 79, 83),
 │   │   │                      bulk-prompt.md (Bulk Mark AI prompt, owner-edited)
 │   │   ├── studio/            shell.js, ui.js, dashboard.js, tutorials.js, editor.js,
 │   │   │                      tinymce-config.js, lock.js, approvals.js, users.js,
@@ -416,7 +419,7 @@ genshin-achievements/
 │   ├── create_database.sql    Local XAMPP only
 │   ├── schema.sql             v1 baseline
 │   ├── seed_points.sql
-│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78) and later
+│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78), 0005_detection_history.sql (Decisions Log 83) and later
 └── storage/
     ├── logs/                  app.log; denied from the web, git-ignored
     └── sessions/              PHP session files (Decisions Log 71); denied from the web, git-ignored
@@ -532,6 +535,7 @@ No open questions remain. Decisions taken:
 80. The Auto-Detect guide shows one game screenshot, `assets/img/detect-example.webp` (M2), under its description, so players know which banner is read. The owner supplied it; it is an approved exception to the no-game-art rule, like those of 54 and 73. The player's UID is blurred in the file itself, never with CSS.
 81. Step 1 of the Bulk Mark JSON guide shows a screen recording, `assets/img/select-achievements.mp4` (M2), so players see how to record the achievement list. The owner recorded and supplied it; it is an approved exception to the no-game-art rule, like 80. It is a self-hosted file, not a YouTube embed, so no player controls, title or logo cover it: 960 px wide, 30 fps, H.264, no audio, `faststart`, about 2 MB. It plays as a native `<video>`, muted, looping, with no controls and hidden from screen readers, and downloads only when the drawer opens. With `prefers-reduced-motion: reduce` it does not autoplay and shows its controls (checked with `window.matchMedia`, since GSAP plays no part). Tutorial videos stay YouTube embeds (25).
 82. Search titles (M5, supersedes the title and `h1` of 72). The tracker title is "Genshin Achievement Tracker | Gachieve", in the word order people search for, and its screen-reader `h1` is "Gachieve: Genshin Achievement Tracker"; both still share `$tagline` in `index.php`. Tutorial pages name the game: "Cara Mendapatkan Achievement {nama} di Genshin Impact" / "How to Get {name} Achievement in Genshin Impact", for the title and the `h1` alike. The English one has no "the" before the name, because many names already start with "The", "A" or "An". Most of these titles pass 60 characters, so search results may cut the end; that is accepted, because the achievement name comes first.
+83. Detection history per account, and monitor sessions (M2, supersedes "in localStorage, so it does not follow the account" of 79). For a signed-in user the last 50 detections are kept in MySQL, so they show on every device where the Auto-Detect button works; only the entry is sent (time, the achievements the banner can stand for, the confirmed stage), never a picture (78). The last 50 **monitor sessions** are kept beside them: start, end and why the monitor stopped. Reasons: `manual` (**Stop**), `share_ended` (sharing was stopped in the browser or the game window was closed: the browser sends the same signal for both, so the text names both), `capture_error` (the frames stopped coming with an error, or 10 in a row could not be read; fewer are skipped and the monitor goes on), `load_failed` (text recognition could not load), `page_closed` (closed, reloaded or left), `signed_out`. A running monitor saves a sign of life every 60 seconds; a session without an end whose last sign is older than 3 minutes shows as disconnected suddenly, ending at that sign. The stop toast names the reason too. Closing the browser's picker starts no session. Signing out now stops the monitor. **Storage:** migration `0005_detection_history.sql` adds `detection_history` and `detection_sessions`, both deleted with the account; run it before deploying the code. Entries carry a UUID made in the browser, so one action, `detection.save`, adds, updates, imports and retries them safely (API 3.4). Every change is written to localStorage first (`ga.detectPending.{user id}`) and leaves it only once the server has it, so a failed or offline save is sent again on the next change, when the connection returns, or when the page or the history opens; the history dialog shows how many entries still wait. The save on a closing page uses `fetch` with `keepalive`, so it needs no CSRF exception. **Guests** keep both lists in localStorage (`ga.detectHistory`); on sign-in they move to the account by themselves, like progress (39). The privacy page is updated (67).
 
 ## 12. Milestones
 

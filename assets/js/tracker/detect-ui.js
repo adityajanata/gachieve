@@ -1,4 +1,4 @@
-// Achievement detection on the tracker (PRD Decisions Log 78, 79): the Auto-Detect button, its guide, a card per detection and the history.
+// Achievement detection on the tracker (PRD Decisions Log 78, 79, 83): the Auto-Detect button, its guide, a card per detection and the history.
 // Nothing is marked until the user presses Confirm.
 import { byId, el, icon, primogem, setButtonLoading } from '../core/dom.js';
 import { formatDateTime, t } from '../core/i18n.js';
@@ -7,29 +7,37 @@ import { createCardStack } from '../core/stack-cards.js';
 import { toastError, toastInfo, toastSuccess } from '../core/toast.js';
 import { canCapture, startCapture } from './detect-capture.js';
 import { createDetectionHistory } from './detect-history.js';
+import { createHistoryView, reasonText } from './detect-history-view.js';
 import { bannerName, matchName } from './detect-match.js';
 import { createReader } from './detect-ocr.js';
 import { createDetectionQueue, openChoices } from './detect-queue.js';
+
+const HEARTBEAT_MS = 60000;
 
 const stageName = ({ item, stageIndex }) => (item.stages.length > 1 ? `${item.stages[stageIndex].title}, Stage ${stageIndex + 1}` : item.name);
 
 /**
  * getCatalog() is the catalog on screen; loadCatalogs() resolves to every language, since the game's may differ.
- * onConfirm(item, stageIndex) marks the stage the way a click on its checkbox does.
+ * onConfirm(item, stageIndex) marks the stage the way a click on its checkbox does. onSessionError(error) is told when a
+ * save finds the sign-in gone.
  */
-export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm }) {
+export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm, onSessionError }) {
     const button = byId('trk-detect-open');
     const historyButton = byId('trk-detect-history');
     const queue = createDetectionQueue();
-    const history = createDetectionHistory();
-    const historyList = el('ul', { className: 'trk-detect-history' });
+    const history = createDetectionHistory({ onChange: () => historyView.refresh(), onSessionError });
+    const historyView = createHistoryView({
+        history,
+        renderDetection: historyRow,
+        isRunningHere: (id) => monitor?.sessionId === id,
+    });
     const stack = createCardStack({
         render: renderCard,
         labelOf: (id) => t(doneChoice(history.get(id)) ? 'detectDone' : 'detectMaybe'),
         countLabel: (count) => t('detectWaiting', { count }),
         onEscape: dismiss,
     });
-    let capture = null;
+    let monitor = null; // { capture, sessionId, heartbeat } while this tab watches the game.
 
     const choicesOf = ({ targets }) => openChoices(targets, getCatalog(), progress);
 
@@ -159,21 +167,6 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
         ]);
     }
 
-    function renderHistory() {
-        const focusedId = historyList.contains(document.activeElement) ? document.activeElement.id : null;
-        const rows = history.list().map(historyRow).filter(Boolean);
-        historyList.replaceChildren(...(rows.length > 0 ? rows : [el('li', { className: 'ui-empty' }, [
-            icon('ph ph-clock-counter-clockwise'),
-            el('p', { text: t('detectHistoryEmpty') }),
-        ])]));
-        if (focusedId) byId(focusedId)?.focus();
-    }
-
-    function openHistory() {
-        renderHistory();
-        openDialog({ title: t('detectHistory'), subtitle: t('detectHistoryHint'), body: historyList });
-    }
-
     function handleText(text, catalogs) {
         const name = bannerName(text);
         const targets = name ? matchName(name, catalogs) : [];
@@ -182,12 +175,24 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
         if (detection === null) return;
         history.add(detection);
         stack.add(detection.id);
-        if (historyList.isConnected) renderHistory();
     }
 
     function paintButton() {
-        button.replaceChildren(icon(capture ? 'ph-fill ph-stop-circle' : 'ph ph-scan'), el('span', { text: capture ? 'Stop' : 'Auto-Detect' }));
-        button.setAttribute('aria-label', capture ? 'Stop detecting' : 'Auto-Detect');
+        button.replaceChildren(icon(monitor ? 'ph-fill ph-stop-circle' : 'ph ph-scan'), el('span', { text: monitor ? 'Stop' : 'Auto-Detect' }));
+        button.setAttribute('aria-label', monitor ? 'Stop detecting' : 'Auto-Detect');
+    }
+
+    /** Ends this tab's monitor and records why. Resolves once the reason is saved, or is kept for later. */
+    function finish(reason, { silent = false } = {}) {
+        if (!monitor) return Promise.resolve();
+        const { capture, sessionId, heartbeat } = monitor;
+        monitor = null;
+        clearInterval(heartbeat);
+        capture.stop();
+        paintButton();
+        if (reason === 'load_failed') toastError('Could not load text recognition. Please try again.');
+        else if (!silent) toastInfo(t('detectStopped', { reason: reasonText(reason) }));
+        return history.endSession(sessionId, reason);
     }
 
     async function start() {
@@ -195,44 +200,49 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
         const preparing = Promise.all([createReader(), loadCatalogs()]);
         const closeReader = () => preparing.then(([reader]) => reader.close()).catch(() => {});
         let current = null;
-        let ended = false;
+        let endReason = null;
 
         try {
-            current = await startCapture({
+            const capture = await startCapture({
                 onBanner: async (canvas) => {
                     const [reader, catalogs] = await preparing;
-                    handleText(await reader.read(canvas), catalogs);
+                    const text = await reader.read(canvas);
+                    // A banner still being read when the monitor stops is left out, so it cannot land in another account.
+                    if (monitor === current) handleText(text, catalogs);
                 },
-                onEnd: () => {
-                    ended = true;
+                onEnd: (reason) => {
+                    endReason = reason;
                     closeReader();
-                    if (current === null || capture !== current) return;
-                    capture = null;
-                    paintButton();
-                    toastInfo(t('detectStopped'));
+                    if (current !== null && monitor === current) finish(reason);
                 },
             });
+            const sessionId = history.startSession();
+            current = { capture, sessionId, heartbeat: setInterval(() => history.touchSession(sessionId), HEARTBEAT_MS) };
         } catch (error) {
             closeReader();
             // Closing the browser's picker is a choice, not an error.
             if (error.name !== 'NotAllowedError') toastError('Could not capture the screen.');
             return;
         }
-        if (ended) return;
+        monitor = current;
+        if (endReason) {
+            finish(endReason);
+            return;
+        }
 
-        capture = current;
         setButtonLoading(button, true);
+        let ready = true;
         try {
             await preparing;
         } catch (error) {
             console.error(error);
-            capture = null;
-            current.stop();
-            toastError('Could not load text recognition. Please try again.');
+            ready = false;
         }
         setButtonLoading(button, false);
         paintButton();
-        if (capture === current) toastSuccess(t('detectStarted'));
+        if (monitor !== current) return;
+        if (ready) toastSuccess(t('detectStarted'));
+        else finish('load_failed');
     }
 
     function openGuide() {
@@ -265,12 +275,14 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
     if (canCapture()) {
         byId('trk-detect-tools').hidden = false;
         button.addEventListener('click', () => {
-            if (capture) capture.stop();
+            if (monitor) finish('manual');
             else if (getCatalog()) openGuide();
         });
         historyButton.addEventListener('click', () => {
-            if (getCatalog()) openHistory();
+            if (getCatalog()) historyView.open();
         });
+        // The tab closes, reloads or goes to another page. A crash never gets here; its session counts as lost instead.
+        window.addEventListener('pagehide', () => finish('page_closed', { silent: true }));
     }
 
     return {
@@ -278,7 +290,19 @@ export function createDetection({ getCatalog, loadCatalogs, progress, onConfirm 
         refresh() {
             queue.ids().filter((id) => doneChoice(history.get(id))).forEach(close);
             stack.refresh();
-            if (historyList.isConnected) renderHistory();
+            historyView.refresh();
+        },
+
+        useCloud: history.useCloud,
+
+        /** Before the server ends the session, so the reason still reaches the account. */
+        beforeSignOut: () => finish('signed_out'),
+
+        /** The account is gone from this page: its monitor, cards and history leave with it. */
+        useGuest(options) {
+            finish('signed_out', { silent: true });
+            stack.ids().forEach(close);
+            history.useGuest(options);
         },
     };
 }

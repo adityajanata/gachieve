@@ -1,5 +1,5 @@
 // Which detections are new, and what they can stand for. Pure logic: no DOM.
-// A detection is { id, at, targets: [{ key, stageIndex }], stageId }; stageId is the stage the user confirmed, or null.
+// A detection is { id, at, targets: [{ key, stageIndex }], stageId }; id is a UUID, stageId the stage the user confirmed, or null.
 const SAME_BANNER_MS = 15000;
 
 export function createDetectionQueue({ now = Date.now } = {}) {
@@ -14,8 +14,7 @@ export function createDetectionQueue({ now = Date.now } = {}) {
             const recent = at - (lastSeen.get(banner) ?? -Infinity) < SAME_BANNER_MS;
             lastSeen.set(banner, at);
             if (recent || [...waiting.values()].includes(banner)) return null;
-            // The same achievement can come back for its next stage, so the time is part of the id.
-            const id = `${banner}-${at}`;
+            const id = crypto.randomUUID();
             waiting.set(id, banner);
             return { id, at, targets, stageId: null };
         },

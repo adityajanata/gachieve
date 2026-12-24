@@ -10,7 +10,8 @@ import { toastError, toastSuccess } from '../core/toast.js';
 
 const MOBILE = '(max-width: 767px)';
 
-export function createAccount({ onSignedIn, onSignedOut }) {
+/** onSigningOut() is awaited while the session still works; onSignedOut({ deleted }) runs once it is gone. */
+export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
     const headerSlot = byId('ui-account-slot');
     const clientId = document.body.dataset.googleClientId;
     let user = null;
@@ -72,6 +73,7 @@ export function createAccount({ onSignedIn, onSignedOut }) {
     }
 
     async function signOut() {
+        await onSigningOut();
         try {
             await apiPost('auth', 'logout');
         } catch (error) {
@@ -82,7 +84,7 @@ export function createAccount({ onSignedIn, onSignedOut }) {
         }
         window.google?.accounts?.id?.disableAutoSelect();
         endSession();
-        onSignedOut();
+        onSignedOut({ deleted: false });
     }
 
     function endSession() {
@@ -284,7 +286,7 @@ export function createAccount({ onSignedIn, onSignedOut }) {
                 await apiPost('users', 'delete_me', { confirm: 'DELETE' });
                 close();
                 endSession();
-                onSignedOut();
+                onSignedOut({ deleted: true });
                 toastSuccess(t('deleteDone'));
             } catch (error) {
                 toastError(error.message);
@@ -356,7 +358,7 @@ export function createAccount({ onSignedIn, onSignedOut }) {
                 return false;
             }
             endSession();
-            onSignedOut();
+            onSignedOut({ deleted: false });
             return true;
         },
     };

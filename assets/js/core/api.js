@@ -53,8 +53,9 @@ export function apiGetPage(resource, action, params) {
     return request(apiUrl(resource, action, params), readOptions, (body) => ({ items: body.data, meta: body.meta }));
 }
 
-function postOptions(body) {
+function postOptions(body, options) {
     return {
+        ...options,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrfToken ?? '' },
         body: JSON.stringify(body),
@@ -73,8 +74,9 @@ async function withCsrfRetry(send) {
     }
 }
 
-export function apiPost(resource, action, body = {}) {
-    return withCsrfRetry(() => request(apiUrl(resource, action), postOptions(body)));
+/** options go to fetch as they are, for example { keepalive: true } for a save while the page closes. */
+export function apiPost(resource, action, body = {}, options = {}) {
+    return withCsrfRetry(() => request(apiUrl(resource, action), postOptions(body, options)));
 }
 
 /** uploads.image answers in TinyMCE's own shape, without the envelope (API 4.4). */

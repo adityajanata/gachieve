@@ -823,6 +823,13 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .trk-detect-history { display: grid; margin: 0; padding: 0; list-style: none; }
 .trk-detect-history > li + li { border-top: 1px solid var(--border); }
 .trk-detect-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-radius: var(--radius-input); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.trk-detect-log { display: grid; gap: 12px; }
+.trk-detect-log > .ui-segmented { justify-self: start; }
+.trk-detect-notes { display: grid; gap: 8px; }
+.trk-detect-notes[hidden] { display: none; }
+.trk-detect-session { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 8px 12px; }
+.trk-detect-session .trk-detect-status { flex: 0 1 auto; max-width: 50%; }
+.trk-detect-skeleton { height: 64px; }
 .trk-detect-row:hover { background: var(--surface-muted); }
 .trk-detect-row-text { display: grid; min-width: 0; }
 .trk-detect-row-name { font-size: 14px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }

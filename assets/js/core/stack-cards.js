@@ -95,6 +95,8 @@ export function createCardStack({ render, labelOf, countLabel, onEscape }) {
 
         has: (id) => cards.has(id),
 
+        ids: () => [...cards.keys()],
+
         /** Builds every card again, for example after a language change. */
         refresh() {
             if (cards.size === 0) return;

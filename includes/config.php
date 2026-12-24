@@ -32,6 +32,7 @@ return [
     'rate_limit.editor' => [60, 60],
     'rate_limit.upload' => [30, 600],
     'rate_limit.review' => [30, 5],
+    'rate_limit.detection' => [60, 60],
     'rate_limit.default' => [300, 60],
 
     'lock.timeout_seconds' => 600,

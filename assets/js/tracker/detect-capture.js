@@ -3,6 +3,7 @@
 import { findBannerText } from './detect-banner.js';
 
 const FRAMES_PER_SECOND = 2;
+const MAX_BAD_FRAMES = 10; // In a row, about 5 seconds: more than a passing hiccup.
 const PROBE_WIDTH = 480;
 const TEXT_WIDTH = 720; // Output width of the text area: OCR reads small text better enlarged.
 const SIGNATURE = { width: 48, height: 14 };
@@ -33,7 +34,9 @@ function isSameText(a, b) {
 /**
  * Must be called from a click. Rejects when the user cancels the browser's picker.
  * onBanner(canvas) is awaited, and frames that arrive meanwhile are dropped; an error it throws skips that banner only.
- * onEnd runs when sharing stops, whoever stopped it.
+ * onEnd(reason) runs when sharing stops, also after stop(). 'share_ended' is all the browser tells: it sends the same signal
+ * for its own Stop sharing control and for a shared window that was closed. 'capture_error' means the frames stopped
+ * coming with an error, or MAX_BAD_FRAMES in a row could not be read.
  */
 export async function startCapture({ onBanner, onEnd }) {
     const stream = await navigator.mediaDevices.getDisplayMedia({
@@ -73,6 +76,8 @@ export async function startCapture({ onBanner, onEnd }) {
     }
 
     async function run() {
+        let reason = 'share_ended';
+        let badFrames = 0;
         try {
             for (;;) {
                 const { value: frame, done } = await reader.read();
@@ -80,11 +85,16 @@ export async function startCapture({ onBanner, onEnd }) {
                 let text;
                 try {
                     text = newBannerText(frame);
+                    badFrames = 0;
+                } catch (error) {
+                    badFrames++;
+                    if (badFrames >= MAX_BAD_FRAMES) throw error;
+                    console.error(error);
                 } finally {
                     frame.close();
                 }
                 if (!text) continue;
-                // One banner that cannot be read is skipped; only the track ending stops the capture.
+                // A banner whose text cannot be read is skipped, however often that happens.
                 try {
                     await onBanner(text);
                 } catch (error) {
@@ -93,9 +103,10 @@ export async function startCapture({ onBanner, onEnd }) {
             }
         } catch (error) {
             console.error(error);
+            reason = 'capture_error';
         }
         track.stop();
-        onEnd();
+        onEnd(reason);
     }
     run();
 

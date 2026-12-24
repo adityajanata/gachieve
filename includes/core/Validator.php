@@ -92,6 +92,63 @@ final class Validator
         return array_values(array_unique($value));
     }
 
+    /**
+     * A list of JSON objects, capped at $maxItems. The fields of each one are checked by the caller.
+     *
+     * @param array<string, mixed> $body
+     * @return list<array<string, mixed>>
+     */
+    public static function objectList(array $body, string $field, int $maxItems): array
+    {
+        $value = self::required($body, $field);
+        if (!is_array($value) || !array_is_list($value) || array_filter($value, 'is_array') !== $value) {
+            throw ApiError::validation([$field => 'Must be a list of objects.']);
+        }
+        if (count($value) > $maxItems) {
+            throw new ApiError('TOO_MANY_ITEMS', ['max_items' => $maxItems]);
+        }
+        return $value;
+    }
+
+    /**
+     * The field must be there, but may be null; otherwise $check validates it.
+     *
+     * @template T
+     * @param array<string, mixed> $body
+     * @param callable(): T $check
+     * @return T|null
+     */
+    public static function nullable(array $body, string $field, callable $check): mixed
+    {
+        return self::required($body, $field) === null ? null : $check();
+    }
+
+    /** @param array<string, mixed> $body */
+    public static function uuid(array $body, string $field): string
+    {
+        $value = self::required($body, $field);
+        if (!is_string($value) || preg_match('/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/D', $value) !== 1) {
+            throw ApiError::validation([$field => 'Must be a UUID.']);
+        }
+        return $value;
+    }
+
+    /**
+     * An ISO 8601 UTC time (API section 1) as a database DATETIME. A later time than now, from a fast clock, becomes now.
+     *
+     * @param array<string, mixed> $body
+     */
+    public static function pastTime(array $body, string $field): string
+    {
+        $value = self::required($body, $field);
+        $time = is_string($value) ? DateTimeImmutable::createFromFormat('!Y-m-d\TH:i:s\Z', $value, new DateTimeZone('UTC')) : false;
+        // The round trip refuses dates such as 31 February, which PHP would move to March.
+        if ($time === false || $time->format('Y-m-d\TH:i:s\Z') !== $value || $time->getTimestamp() < 0) {
+            throw ApiError::validation([$field => 'Must be a UTC time such as 2026-11-05T15:22:00Z.']);
+        }
+        return gmdate('Y-m-d H:i:s', min(time(), $time->getTimestamp()));
+    }
+
     /** @param array<string, mixed> $body */
     public static function displayName(array $body, string $field): string
     {

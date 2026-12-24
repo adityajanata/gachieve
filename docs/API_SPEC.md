@@ -54,7 +54,7 @@ Every error uses one of these codes. Messages are English and generic; details f
 | `PAYLOAD_TOO_LARGE` | 413 | Body over 1 MB, or upload over the size limit | `limit_bytes` |
 | `UNSUPPORTED_MEDIA` | 415 | Upload is not JPEG, PNG, WebP or GIF by real MIME type | `allowed` |
 | `VALIDATION_FAILED` | 422 | A field has the wrong type, length or value | `fields`: `{ name: "reason" }` |
-| `TOO_MANY_ITEMS` | 422 | Bulk Apply has more stage ids than `bulk.max_items` | `max_items` |
+| `TOO_MANY_ITEMS` | 422 | Bulk Apply has more stage ids than `bulk.max_items`, or `detection.save` a list over 50 | `max_items` |
 | `RATE_LIMITED` | 429 | Too many requests in the window (section 6); also sends `Retry-After` header | `retry_after_seconds` |
 | `SERVER_ERROR` | 500 | Anything unexpected; logged with a request id | `request_id` |
 
@@ -101,6 +101,20 @@ Inquiry (matching names, building the Found / Not found / Ambiguous / Invalid fo
 - Cascade applies (marking a stage also marks earlier stages). `bulk_history.stage_ids` stores only the ids **newly added** by this action, so `undo` never removes progress that existed before.
 - `undo` works only on the caller's latest, not-yet-undone action; otherwise `INVALID_STATE`. Saving a new action deletes the older history row.
 - Guests run bulk mark entirely in the browser and keep their single undo snapshot in localStorage.
+
+### 3.4 `detection.php`
+
+Auto-Detect history of an account (PRD Decisions Log 83). Guests keep theirs in localStorage. Pictures are never sent.
+
+| Action | Method | Who | Request | Response `data` |
+| --- | --- | --- | --- | --- |
+| `list` | GET | T |  | `{ detections: [detection], sessions: [session] }`, newest first |
+| `save` | POST | T | `{ detections: [detection], sessions: [session] }` | `{}` |
+
+- A **detection** is `{ id, detected_at, targets: [{ achievement_id, stage_index | null }], stage_id | null }`. `id` is a lowercase UUID made by the client; `targets` (at most 20) are the achievements the banner can stand for; `stage_id` is the stage the user confirmed.
+- A **session** is `{ id, started_at, last_seen_at, ended_at | null, stop_reason | null }`. `stop_reason` is `manual`, `share_ended`, `capture_error`, `load_failed`, `page_closed` or `signed_out`, and is set exactly when `ended_at` is.
+- `save` takes at most 50 of each (`TOO_MANY_ITEMS`) and adds or updates by `id`, so new entries, confirmations, start, sign of life, stop, the import after sign-in and retries all use it, in any order: a confirmed stage is never cleared, `last_seen_at` only moves forward and the first end stays. Unknown achievement ids are skipped, times in the future become now, and only the newest 50 of each stay.
+- The client sends a sign of life every 60 seconds while the monitor runs. A session without `ended_at` whose `last_seen_at` is over 3 minutes old is shown as disconnected. The client drops an entry from localStorage only after `ok: true`.
 
 ## 4. Tutorials, Editor, Reviews and Uploads
 
@@ -228,6 +242,7 @@ Keyed by user id when signed in, otherwise by IP (both hashed in `rate_limits`).
 | `progress` | `progress.set` | 120 per minute |
 | `bulk` | `bulk.apply`, `bulk.undo`, `progress.import` | 10 per 10 minutes |
 | `editor` | `editor.save`, `editor.heartbeat` | 60 per minute |
+| `detection` | `detection.save` | 60 per minute |
 | `upload` | `uploads.image` | 30 per 10 minutes |
 | `review` | `reviews.approve`, `reviews.reject`, `editor.submit`, `editor.publish` | 30 per 10 minutes |
 | `default` | every other action | 300 per minute |

@@ -34,7 +34,11 @@ const listSkeleton = listNode.firstElementChild.cloneNode(true);
 
 const progress = createProgress();
 const tutorialKeys = new Set();
-const account = createAccount({ onSignedIn: handleSignedIn, onSignedOut: handleSignedOut });
+const account = createAccount({
+    onSignedIn: handleSignedIn,
+    onSigningOut: () => detection?.beforeSignOut(),
+    onSignedOut: handleSignedOut,
+});
 
 let catalog = null;
 let signedIn = false;
@@ -79,6 +83,7 @@ const detection = byId('trk-detect-open') && createDetection({
     loadCatalogs: () => Promise.all([loadCatalog('id'), loadCatalog('en')]),
     progress,
     onConfirm: (item, stageIndex) => toggleStage(item, stageIndex, true),
+    onSessionError: account.handleSessionError,
 });
 
 function selectCategory(groupId) {
@@ -161,6 +166,7 @@ async function importLocalProgress() {
 async function handleSignedIn({ user, email, isNew }) {
     signedIn = true;
     bottomNav.setRole(user.role);
+    detection?.useCloud(user.id);
     const addedCount = await importLocalProgress();
     await loadData();
     syncBanners();
@@ -171,9 +177,10 @@ async function handleSignedIn({ user, email, isNew }) {
     }
 }
 
-function handleSignedOut() {
+function handleSignedOut({ deleted }) {
     signedIn = false;
     bottomNav.setRole(null);
+    detection?.useGuest({ forget: deleted });
     progress.useGuest();
     syncBanners();
     if (catalog) {
@@ -294,6 +301,7 @@ async function loadSession() {
         sessionBoot = account.boot().then((user) => {
             signedIn = user !== null;
             bottomNav.setRole(account.role());
+            if (user) detection?.useCloud(user.id);
             syncBanners();
         });
     }

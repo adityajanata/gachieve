@@ -16,7 +16,7 @@ require __DIR__ . '/includes/views/public-open.php';
         <?php // Both languages are in the page; app.css shows the one that matches <html lang>, which the ID | EN toggle sets. ?>
         <article class="ui-doc ui-prose ui-lang-block" lang="id">
             <h1>Kebijakan Privasi</h1>
-            <p class="ui-doc-meta">Terakhir diperbarui: 20 Desember 2026</p>
+            <p class="ui-doc-meta">Terakhir diperbarui: 24 Desember 2026</p>
             <p>Gachieve adalah tracker achievement Genshin Impact buatan penggemar. Situs ini tidak berafiliasi dengan HoYoverse. Halaman ini menjelaskan data apa yang kami simpan, untuk apa, dan bagaimana Anda dapat mengatur atau menghapusnya.</p>
 
             <h2>Pengelola dan kontak</h2>
@@ -28,7 +28,7 @@ require __DIR__ . '/includes/views/public-open.php';
                 <li>stage yang sudah Anda tandai selesai,</li>
                 <li>aksi Bulk Mark terakhir, agar bisa dibatalkan,</li>
                 <li>pilihan bahasa dan tema,</li>
-                <li>50 achievement terakhir yang dikenali Auto-Detect, jika Anda memakainya,</li>
+                <li>riwayat Auto-Detect, jika Anda memakainya: 50 achievement terakhir yang dikenali serta 50 sesi monitor terakhir (waktu mulai, waktu aktif terakhir, waktu berhenti, dan alasan berhenti),</li>
                 <li>apakah Anda sudah menutup banner informasi.</li>
             </ul>
             <p>Data ini hanya ada di perangkat dan browser tersebut. Data akan hilang jika Anda menghapus data situs di browser. Gunakan Export di Bulk Mark untuk menyimpan cadangannya.</p>
@@ -46,14 +46,15 @@ require __DIR__ . '/includes/views/public-open.php';
                 <li>nama tampilan yang dapat Anda ubah,</li>
                 <li>stage yang sudah selesai dan waktu penandaannya,</li>
                 <li>aksi Bulk Mark terakhir, agar bisa dibatalkan,</li>
+                <li>riwayat Auto-Detect, jika Anda memakainya: 50 achievement terakhir yang dikenali serta 50 sesi monitor terakhir (waktu mulai, waktu aktif terakhir, waktu berhenti, dan alasan berhenti), agar terlihat di perangkat lain,</li>
                 <li>peran akun serta waktu daftar dan waktu masuk terakhir.</li>
             </ul>
-            <p>Saat Anda masuk, progres yang tersimpan di browser otomatis digabung ke akun Anda, lalu dihapus dari browser.</p>
+            <p>Saat Anda masuk, progres dan riwayat Auto-Detect yang tersimpan di browser otomatis digabung ke akun Anda, lalu dihapus dari browser. Riwayat Auto-Detect yang belum berhasil terkirim tetap disimpan di browser sampai server menerimanya.</p>
             <p>Untuk Contributor, kami juga menyimpan tutorial yang ditulis, gambar yang diunggah ke tutorial, riwayat review, poin, dan badge.</p>
 
             <h2>Untuk apa data dipakai</h2>
             <ul>
-                <li>Menyimpan progres Anda dan menampilkannya di perangkat mana pun.</li>
+                <li>Menyimpan progres dan riwayat Auto-Detect Anda dan menampilkannya di perangkat mana pun.</li>
                 <li>Menampilkan nama tampilan, foto, dan badge sebagai kredit pada tutorial yang Anda tulis.</li>
                 <li>Menjaga keamanan situs, misalnya membatasi jumlah permintaan agar tidak disalahgunakan.</li>
                 <li>Mengelola akun dan peran oleh Administrator.</li>
@@ -85,7 +86,7 @@ require __DIR__ . '/includes/views/public-open.php';
             <h2>Berapa lama data disimpan</h2>
             <ul>
                 <li>Data akun dan progres disimpan selama akun Anda ada.</li>
-                <li>Saat akun dihapus, progres, poin, badge, dan riwayat Bulk Mark ikut terhapus. Tutorial yang Anda tulis tetap tampil dengan nama "Deleted Account", termasuk gambar di dalamnya.</li>
+                <li>Saat akun dihapus, progres, poin, badge, riwayat Bulk Mark, dan riwayat Auto-Detect ikut terhapus. Tutorial yang Anda tulis tetap tampil dengan nama "Deleted Account", termasuk gambar di dalamnya.</li>
                 <li>Catatan tindakan Administrator menyimpan nama Administrator yang bertindak dan tetap ada untuk keperluan audit.</li>
             </ul>
 
@@ -104,7 +105,7 @@ require __DIR__ . '/includes/views/public-open.php';
 
         <article class="ui-doc ui-prose ui-lang-block" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="ui-doc-meta">Last updated: 20 December 2026</p>
+            <p class="ui-doc-meta">Last updated: 24 December 2026</p>
             <p>Gachieve is a fan-made Genshin Impact achievement tracker. It is not affiliated with HoYoverse. This page explains what data we keep, why, and how you can manage or delete it.</p>
 
             <h2>Who runs this site</h2>
@@ -116,7 +117,7 @@ require __DIR__ . '/includes/views/public-open.php';
                 <li>the stages you marked as done,</li>
                 <li>your last Bulk Mark action, so it can be undone,</li>
                 <li>your language and theme choice,</li>
-                <li>the last 50 achievements Auto-Detect recognized, if you use it,</li>
+                <li>your Auto-Detect history, if you use it: the last 50 achievements it recognized and the last 50 monitor sessions (start time, last active time, stop time and why it stopped),</li>
                 <li>whether you closed the information banner.</li>
             </ul>
             <p>This data stays on that device and browser only. It is lost when you clear the site data in your browser. Use Export in Bulk Mark to keep a backup.</p>
@@ -134,14 +135,15 @@ require __DIR__ . '/includes/views/public-open.php';
                 <li>a display name that you can change,</li>
                 <li>the stages you completed and when you marked them,</li>
                 <li>your last Bulk Mark action, so it can be undone,</li>
+                <li>your Auto-Detect history, if you use it: the last 50 achievements it recognized and the last 50 monitor sessions (start time, last active time, stop time and why it stopped), so you can see it on other devices,</li>
                 <li>your account role, sign-up time and last sign-in time.</li>
             </ul>
-            <p>When you sign in, progress saved in your browser is merged into your account automatically and then removed from the browser.</p>
+            <p>When you sign in, progress and Auto-Detect history saved in your browser are merged into your account automatically and then removed from the browser. Auto-Detect history that could not be sent yet stays in the browser until our server has it.</p>
             <p>For Contributors we also keep the tutorials they write, images uploaded to tutorials, review history, points and badges.</p>
 
             <h2>How we use data</h2>
             <ul>
-                <li>To save your progress and show it on any device.</li>
+                <li>To save your progress and Auto-Detect history and show them on any device.</li>
                 <li>To show your display name, picture and badge as credit on tutorials you write.</li>
                 <li>To keep the site secure, for example by limiting how many requests can be made so it is not abused.</li>
                 <li>So Administrators can manage accounts and roles.</li>
@@ -173,7 +175,7 @@ require __DIR__ . '/includes/views/public-open.php';
             <h2>How long we keep data</h2>
             <ul>
                 <li>Account data and progress are kept for as long as your account exists.</li>
-                <li>When an account is deleted, its progress, points, badges and Bulk Mark history are deleted too. Tutorials it wrote stay up under the name "Deleted Account", including their images.</li>
+                <li>When an account is deleted, its progress, points, badges, Bulk Mark history and Auto-Detect history are deleted too. Tutorials it wrote stay up under the name "Deleted Account", including their images.</li>
                 <li>The record of Administrator actions keeps the name of the Administrator who acted and stays for audit purposes.</li>
             </ul>
 

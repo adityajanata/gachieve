@@ -362,7 +362,11 @@ Badge art can replace the icons later without changing layout (same 24 / 48 px s
 - The oldest card is in front and is the only one that can be used; up to two more peek out 8 px each above it at 96% and 92% size. From two cards on, a pill above the stack gives the count.
 - The card itself takes the focus, not a button, so a key pressed by accident answers nothing. Focus stays inside and returns when the last card is gone. `Esc` dismisses the front card.
 - Used by detection (PRD Decisions Log 78): `seal-question` Fill icon with "Kemungkinan achievement baru", the name (20/28, 600), description, category and Primogem, or radio options when several fit, then **Dismiss** (ghost) and **Confirm** (primary). Dismissing a new card shows a toast that it is kept in the history.
-- **Detection history:** a modal with one row per detection, newest first: name, date and time, and a status, `seal-check` Fill "Sudah ditandai selesai" in `--accent-strong` or `seal-question` "Belum dikonfirmasi" in `--text-muted`. A row opens its card over the modal, with a close button; when it is done, Dismiss and Confirm are disabled.
+- **Detection history:** a modal with a segmented toggle (3.5), **Deteksi** | **Sesi monitor** ("Detections" | "Monitor sessions"), and one line saying whether the list belongs to the account or this browser (PRD Decisions Log 79, 83).
+  - Deteksi: one row per detection, newest first: name, date and time, and a status, `seal-check` Fill "Sudah ditandai selesai" in `--accent-strong` or `seal-question` "Belum dikonfirmasi" in `--text-muted`. A row opens its card over the modal, with a close button; when it is done, Dismiss and Confirm are disabled.
+  - Sesi monitor: one row per session, newest first: start and end ("24 Des 2026 19.30 - 21.05"), the duration under it, and at the right (at most half the width) why it stopped, `stop-circle` for a manual stop and `warning-circle` for anything else, in `--text-muted`; a running one shows `scan` Fill "Sedang berjalan" in `--accent-strong`.
+  - The account's list loads each time the modal opens (a skeleton row while there is nothing to show yet). Warning banners (3.9) say when it could not load and how many entries are not saved to the account yet.
+- **Stop toast:** info toast "Deteksi berhenti. {alasan}.", for example "Deteksi berhenti. Dihentikan manual."
 
 ---
 
