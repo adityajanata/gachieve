@@ -5,8 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 
 // The title and the h1 share the tagline, so the page text matches its title (PRD Decisions Log 72).
-$tagline = 'Achievement Tracker Genshin Impact';
-$pageTitle = Config::get('app.name') . ' | ' . $tagline;
+$tagline = 'Genshin Achievement Tracker';
+$pageTitle = $tagline . ' | ' . Config::get('app.name');
 $pageDescription = 'Lacak semua achievement Genshin Impact kamu, tandai beberapa sekaligus, dan baca tutorial cara dapetinnya. Gratis, bisa dipakai tanpa akun.';
 
 // Read by header.php: the Auto-Detect button exists only while an Administrator has the feature on (Decisions Log 78).

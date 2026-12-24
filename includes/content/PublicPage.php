@@ -24,7 +24,7 @@ final class PublicPage
     /** Content text of these pages. Labels the tracker modal shares live in assets/js/i18n as well. */
     private const COPY = [
         'id' => [
-            'title' => 'Cara Mendapatkan Achievement {name}',
+            'title' => 'Cara Mendapatkan Achievement {name} di Genshin Impact',
             'hubTitle' => 'Tutorial Achievement Genshin Impact',
             'hubIntro' => 'Kumpulan tutorial cara mendapatkan achievement Genshin Impact, ditulis dan ditinjau oleh kontributor {site}.',
             'hubEmpty' => 'Belum ada tutorial yang dipublikasikan.',
@@ -48,7 +48,7 @@ final class PublicPage
             'about' => '{site} adalah achievement tracker Genshin Impact buatan penggemar untuk melacak semua achievement di setiap kategori, termasuk yang tersembunyi, beserta Primogem hadiahnya. Tandai achievement satu per satu atau sekaligus dengan Bulk Mark, baca tutorial dari kontributor, dan simpan progres di browser atau di akun Google Anda. Gratis, dalam bahasa Indonesia dan Inggris, tanpa perlu memasang aplikasi.',
         ],
         'en' => [
-            'title' => 'How to Get the {name} Achievement',
+            'title' => 'How to Get {name} Achievement in Genshin Impact',
             'hubTitle' => 'Genshin Impact Achievement Guides',
             'hubIntro' => 'Guides on how to get Genshin Impact achievements, written and reviewed by {site} contributors.',
             'hubEmpty' => 'No tutorials are published yet.',
