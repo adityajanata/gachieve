@@ -137,6 +137,10 @@
 .adm-chart-plot { position: relative; height: 160px; padding-top: 20px; border-bottom: 1px solid var(--border); }
 .adm-chart-max { position: absolute; top: 0; left: 0; right: 0; height: 20px; border-bottom: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .adm-chart-days { display: flex; height: 100%; }
+/* The custom period beside the 7, 30 and 90 day toggle. */
+.adm-date-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.adm-date-range .ui-field { flex: 1 1 144px; }
+.adm-date-range .ui-field-error { flex: 1 0 100%; }
 /* The whole column answers the pointer; the bar inside is narrower, which leaves the gap. */
 .adm-chart-day { flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
 .adm-chart-day:hover { background: var(--surface-muted); }

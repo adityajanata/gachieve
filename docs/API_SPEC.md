@@ -220,7 +220,7 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | Action | Method | Who | Request | Response `data` |
 | --- | --- | --- | --- | --- |
 | `dashboard` | GET | A |  | `{ users_by_role, pending_reviews, published_tutorials, active_locks }` |
-| `analytics` | GET | A | `?days=&q=&sort=&page=&per_page=` | `{ totals, daily: [{ date, views }], tutorials: [{ achievement_id, name_id, name_en, views, seo }] }` + `meta` |
+| `analytics` | GET | A | `?days=&from=&to=&q=&sort=&page=&per_page=` | `{ totals, daily: [{ date, views }], tutorials: [{ achievement_id, name_id, name_en, views, seo }] }` + `meta` |
 | `force_unlock` | POST | A | `{ tutorial_id }` | `{}` \[`force_unlock`\] |
 | `delete_tutorial` | POST | A | `{ tutorial_id }` | `{}` \[`tutorial_delete`\] |
 | `audit` | GET | A | `?filter_action=&actor_id=&page=&per_page=` | `[{ actor_name, action, target_type, target_id, detail, created_at }]` + `meta` |
@@ -228,7 +228,7 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | `features` | GET | A |  | `[{ feature_key, is_enabled }]` |
 | `set_feature` | POST | A | `{ feature_key, is_enabled: bool }` | `{ feature_key, is_enabled }` \[`feature_toggle`\] |
 
-- **`analytics`** (PRD Decisions Log 88): `days` is 7, 30 (default) or 90, today included, in UTC days. `totals` and each `views` are `{ total, id, en, modal, page }`. `seo` is `{ id: check, en: check }`, a check being `{ level: "good" | "fair" | "poor", words, issues }` with `issues` from `missing`, `words_very_few`, `words_few`, `description_short`, `no_heading`, `image_alt`. `sort` is `views` (default), `views_id`, `views_en` or `seo` (weakest first). `q` matches like `editor.list` and narrows `tutorials` only; `meta` pages that list of live tutorials.
+- **`analytics`** (PRD Decisions Log 88): `days` is 7, 30 (default) or 90, today included, in UTC days. A custom period sends `from` and `to` instead (`YYYY-MM-DD`, both included, at most 366 days, not in the future; `VALIDATION_FAILED` otherwise), which win over `days`. `totals` and each `views` are `{ total, id, en, modal, page }`. `seo` is `{ id: check, en: check }`, a check being `{ level: "good" | "fair" | "poor", words, issues }` with `issues` from `missing`, `words_very_few`, `words_few`, `description_short`, `no_heading`, `image_alt`. `sort` is `views` (default), `views_id`, `views_en` or `seo` (weakest first). `q` matches like `editor.list` and narrows `tutorials` only; `meta` pages that list of live tutorials.
 - After `force_unlock`, the previous holder's next heartbeat or save gets `LOCK_LOST` with `reason: "force_unlocked"`; their client keeps the unsaved text locally so it is not lost.
 - `delete_tutorial` removes the tutorial with all its versions and writes a reversal ledger entry for every award those versions earned; badges stay. It returns `LOCK_HELD` while someone else holds a fresh lock, so force unlock comes first. Images are left for the image cleanup.
 - `cleanup_images` deletes only files not referenced in any `body_html` and older than 24 hours. The client always shows the dry-run list first.

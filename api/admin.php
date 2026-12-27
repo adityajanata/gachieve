@@ -41,8 +41,12 @@ Policy::dispatch([
         'handler' => static function (): never {
             ['page' => $page, 'per_page' => $perPage] = Request::pagination();
             $days = Request::query('days') ?? '30';
+            $from = Request::query('from');
+            $to = Request::query('to');
             $report = AnalyticsService::report(
-                ctype_digit($days) ? (int) $days : 0,
+                $from !== null || $to !== null
+                    ? AnalyticsService::customRange($from ?? '', $to ?? '')
+                    : AnalyticsService::lastDays(ctype_digit($days) ? (int) $days : 0),
                 Request::query('q') ?? '',
                 Request::query('sort') ?? 'views',
                 $page,

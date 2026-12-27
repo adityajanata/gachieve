@@ -5,7 +5,10 @@ declare(strict_types=1);
 /** Tutorial views and the search quality of every live tutorial (PRD Decisions Log 88, API 4.1, 5.3). */
 final class AnalyticsService
 {
-    public const PERIODS = [7, 30, 90];
+    private const PERIODS = [7, 30, 90];
+
+    /** The longest custom period, so one request never reads the whole table. */
+    private const MAX_DAYS = 366;
 
     private const SOURCES = ['modal', 'page'];
 
@@ -62,23 +65,74 @@ final class AnalyticsService
     }
 
     /**
-     * The Analytics page: totals and days of the period, and one page of live tutorials with their views and
-     * search quality. The totals also hold views of tutorials deleted since; the search narrows the list only.
+     * The last $days UTC days, today included.
      *
-     * @return array{data: array{totals: array<string, int>, daily: list<array{date: string, views: int}>, tutorials: list<array<string, mixed>>}, total: int}
+     * @return array{from: DateTimeImmutable, to: DateTimeImmutable}
      */
-    public static function report(int $days, string $query, string $sort, int $page, int $perPage): array
+    public static function lastDays(int $days): array
     {
         if (!in_array($days, self::PERIODS, true)) {
             throw ApiError::validation(['days' => 'Must be 7, 30 or 90.']);
         }
+        $today = self::today();
+        return ['from' => $today->modify('-' . ($days - 1) . ' days'), 'to' => $today];
+    }
+
+    /**
+     * A custom period of whole UTC days, both ends included.
+     *
+     * @return array{from: DateTimeImmutable, to: DateTimeImmutable}
+     */
+    public static function customRange(string $from, string $to): array
+    {
+        $range = ['from' => self::day($from, 'from'), 'to' => self::day($to, 'to')];
+        if ($range['to'] > self::today()) {
+            throw ApiError::validation(['to' => 'Must not be in the future.']);
+        }
+        if ($range['from'] > $range['to']) {
+            throw ApiError::validation(['from' => 'Must not be after the end date.']);
+        }
+        if (self::dayCount($range) > self::MAX_DAYS) {
+            throw ApiError::validation(['from' => 'Must be at most ' . self::MAX_DAYS . ' days before the end date.']);
+        }
+        return $range;
+    }
+
+    private static function day(string $value, string $field): DateTimeImmutable
+    {
+        $day = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('UTC'));
+        // The round trip refuses dates such as 31 February, which PHP would move to March.
+        if ($day === false || $day->format('Y-m-d') !== $value) {
+            throw ApiError::validation([$field => 'Must be a date such as 2026-12-27.']);
+        }
+        return $day;
+    }
+
+    private static function today(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('today', new DateTimeZone('UTC'));
+    }
+
+    /** @param array{from: DateTimeImmutable, to: DateTimeImmutable} $range */
+    private static function dayCount(array $range): int
+    {
+        return (int) $range['from']->diff($range['to'])->days + 1;
+    }
+
+    /**
+     * The Analytics page: totals and days of the period, and one page of live tutorials with their views and
+     * search quality. The totals also hold views of tutorials deleted since; the search narrows the list only.
+     *
+     * @param array{from: DateTimeImmutable, to: DateTimeImmutable} $range lastDays() or customRange()
+     * @return array{data: array{totals: array<string, int>, daily: list<array{date: string, views: int}>, tutorials: list<array<string, mixed>>}, total: int}
+     */
+    public static function report(array $range, string $query, string $sort, int $page, int $perPage): array
+    {
         if (!in_array($sort, self::SORTS, true)) {
             throw ApiError::validation(['sort' => 'Unknown order.']);
         }
-        $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
-        $from = $today->modify('-' . ($days - 1) . ' days');
-
-        $views = self::viewsByTutorial($from->format('Y-m-d'));
+        $dates = ['from' => $range['from']->format('Y-m-d'), 'to' => $range['to']->format('Y-m-d')];
+        $views = self::viewsByTutorial($dates);
         $totals = self::emptyViews();
         foreach ($views as $counts) {
             foreach ($counts as $key => $count) {
@@ -98,7 +152,7 @@ final class AnalyticsService
         return [
             'data' => [
                 'totals' => $totals,
-                'daily' => self::daily($from, $days),
+                'daily' => self::daily($range['from'], self::dayCount($range), $dates),
                 'tutorials' => array_slice($rows, ($page - 1) * $perPage, $perPage),
             ],
             'total' => count($rows),
@@ -111,14 +165,17 @@ final class AnalyticsService
         return ['total' => 0, 'id' => 0, 'en' => 0, 'modal' => 0, 'page' => 0];
     }
 
-    /** @return array<int, array{total: int, id: int, en: int, modal: int, page: int}> Keyed by achievement id */
-    private static function viewsByTutorial(string $fromDate): array
+    /**
+     * @param array{from: string, to: string} $dates
+     * @return array<int, array{total: int, id: int, en: int, modal: int, page: int}> Keyed by achievement id
+     */
+    private static function viewsByTutorial(array $dates): array
     {
         $statement = Database::pdo()->prepare(
             'SELECT achievement_id, lang, source, SUM(views) AS views FROM tutorial_views
-             WHERE view_date >= :from GROUP BY achievement_id, lang, source'
+             WHERE view_date BETWEEN :from AND :to GROUP BY achievement_id, lang, source'
         );
-        $statement->execute(['from' => $fromDate]);
+        $statement->execute($dates);
         $result = [];
         foreach ($statement->fetchAll() as $row) {
             $id = (int) $row['achievement_id'];
@@ -130,13 +187,16 @@ final class AnalyticsService
         return $result;
     }
 
-    /** @return list<array{date: string, views: int}> Every UTC day of the period, today last, days without views as 0 */
-    private static function daily(DateTimeImmutable $from, int $days): array
+    /**
+     * @param array{from: string, to: string} $dates
+     * @return list<array{date: string, views: int}> Every UTC day of the period in order, days without views as 0
+     */
+    private static function daily(DateTimeImmutable $from, int $days, array $dates): array
     {
         $statement = Database::pdo()->prepare(
-            'SELECT view_date, SUM(views) AS views FROM tutorial_views WHERE view_date >= :from GROUP BY view_date'
+            'SELECT view_date, SUM(views) AS views FROM tutorial_views WHERE view_date BETWEEN :from AND :to GROUP BY view_date'
         );
-        $statement->execute(['from' => $from->format('Y-m-d')]);
+        $statement->execute($dates);
         $byDate = array_column($statement->fetchAll(), 'views', 'view_date');
         $daily = [];
         for ($n = 0; $n < $days; $n++) {
