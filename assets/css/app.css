@@ -467,11 +467,16 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 /* Progress summary */
 /* One panel for everything; a second one for the chosen category and filters sits beside it (below it on phones). */
 .trk-summary { display: grid; gap: 16px; }
-.trk-summary-panel { display: grid; align-content: start; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.trk-summary-panel { position: relative; isolation: isolate; display: grid; align-content: start; gap: 12px; padding: 16px; }
+/* The panel's background is its own element, so it can change size without stretching the text (core/motion.js morph). */
+.trk-summary-shell {
+    position: absolute; inset: 0; z-index: -1; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface);
+    transition: background-color var(--dur-enter) var(--ease-out), border-radius var(--dur-enter) var(--ease-out);
+}
 .trk-summary-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-muted); }
 .trk-summary-pct { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
 .trk-summary-count { margin: 0; font-size: 14px; line-height: 20px; color: var(--text-muted); }
-.trk-summary-primo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; line-height: 20px; }
+.trk-summary-primo { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 24px; }
 .trk-progress-track { height: 8px; border-radius: var(--radius-pill); background: var(--surface-muted); overflow: hidden; }
 .trk-progress-fill { height: 100%; width: 100%; border-radius: var(--radius-pill); background: var(--sky); transform-origin: left; transform: scaleX(0); }
 @media (min-width: 768px) {
@@ -482,6 +487,39 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
     .trk-summary:not(.is-split) .trk-summary-panel { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding: 16px 24px; }
     .trk-summary:not(.is-split) .trk-summary-pct { display: grid; gap: 0; }
 }
+
+/* Small form, stuck under the header once the page scrolls past the summary: one line, --trk-summary-h tall.
+   A grid item can only stick inside its own row, so the tracker's column is a flex box. */
+.trk-page { --trk-summary-h: 48px; }
+.trk-page .ui-content { display: flex; flex-direction: column; }
+.trk-page .ui-content > * { flex: none; }
+.trk-summary-mark { height: 0; margin-bottom: -16px; }
+.trk-summary.is-compact { position: sticky; z-index: var(--z-sticky); gap: 0; }
+.trk-summary.is-compact + .trk-layout { margin-top: var(--trk-summary-reserve, 0); }
+.trk-summary.is-compact .trk-summary-panel { display: flex; align-items: center; gap: 12px; min-width: 0; height: var(--trk-summary-h); padding: 0 16px; white-space: nowrap; }
+.trk-summary.is-compact .trk-summary-shell { background: var(--bar); box-shadow: var(--shadow-sm); }
+.trk-summary.is-compact .trk-summary-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.trk-summary.is-compact .trk-summary-pct { display: flex; flex: none; flex-wrap: nowrap; align-items: baseline; gap: 8px; }
+.trk-summary.is-compact .trk-summary-percent { font-size: 18px; line-height: 24px; }
+.trk-summary.is-compact .trk-summary-primo { flex: none; gap: 4px; margin-left: auto; font-size: 14px; line-height: 20px; }
+.trk-summary.is-compact .trk-summary-reward { font-size: inherit; line-height: inherit; }
+.trk-summary.is-compact .ui-primogem { width: 16px; height: 16px; }
+.trk-summary.is-compact .trk-progress-track { position: absolute; right: 16px; bottom: 4px; left: 16px; height: 4px; }
+@media (max-width: 767px) {
+    .trk-summary.is-compact .trk-summary-unit { display: none; }
+    /* One line only on a phone: the narrowed set, which is what the list shows. */
+    .trk-summary.is-compact.is-split #trk-summary-all { display: none; }
+}
+@media (min-width: 768px) {
+    .trk-summary.is-compact:not(.is-split) .trk-progress-track { position: static; flex: 1; height: 8px; }
+    .trk-summary.is-compact:not(.is-split) .trk-summary-panel { gap: 24px; padding: 0 24px; }
+    /* Two panels join into one bar with a line between them. */
+    .trk-summary.is-compact.is-split .trk-summary-unit { display: none; }
+    .trk-summary.is-compact.is-split #trk-summary-all .trk-summary-shell { border-radius: var(--radius-card) 0 0 var(--radius-card); }
+    .trk-summary.is-compact.is-split #trk-summary-scope .trk-summary-shell { border-left-width: 0; border-radius: 0 var(--radius-card) var(--radius-card) 0; }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .trk-summary.is-compact.is-split .trk-summary-primo { display: none; } }
+@media (prefers-reduced-motion: reduce) { .trk-summary-shell { transition: none; } }
 
 /* Tracker layout */
 /* Space is settled before first paint so nothing pushes the list down later (layout shift):
@@ -497,7 +535,7 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
 @media (min-width: 1024px) {
     .trk-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; }
     .trk-sidebar {
-        display: block; position: sticky; top: calc(var(--header-h) + 16px); max-height: calc(100dvh - var(--header-h) - 32px);
+        display: block; position: sticky; top: calc(var(--header-h) + var(--trk-summary-h) + 16px); max-height: calc(100dvh - var(--header-h) - var(--trk-summary-h) - 32px);
         overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface);
     }
 }
@@ -544,11 +582,11 @@ span.ui-page-btn, .ui-page-btn:disabled { color: var(--text-subtle); }
     .trk-filter-bar { display: block; padding: 8px 0; }
     .trk-filter-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 }
-.trk-list { scroll-margin-top: 124px; }
-@media (min-width: 1024px) { .trk-list { scroll-margin-top: 176px; } }
+.trk-list { scroll-margin-top: calc(124px + var(--trk-summary-h)); }
+@media (min-width: 1024px) { .trk-list { scroll-margin-top: calc(176px + var(--trk-summary-h)); } }
 /* Rows scroll under the sticky bar, so it is nearly opaque instead of a second glass layer. */
 @media (min-width: 1024px) {
-    .trk-filter-bar { position: sticky; top: var(--header-h); z-index: var(--z-sticky); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bar); }
+    .trk-filter-bar { position: sticky; top: calc(var(--header-h) + var(--trk-summary-h)); z-index: var(--z-sticky); padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--bar); }
     .trk-filter-bar .trk-filter-controls { gap: 8px 12px; }
 }
 .ui-dialog-body .trk-filter-controls { display: flex; flex-wrap: wrap; gap: 16px 8px; }

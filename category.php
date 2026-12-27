@@ -36,7 +36,7 @@ $crumbs = PublicPage::crumbs($lang, 'categoriesCrumb', PublicPage::categoryPath(
 $pathFor = static fn (string $l): string => PublicPage::categoryPath($l, $groupId) . PublicPage::pageQuery($pager['page']);
 $intro = PublicPage::copy($lang, 'categoryIntro', [
     'name' => $group['name'],
-    'count' => PublicPage::formatNumber(count($group['items']), $lang),
+    'count' => PublicPage::formatNumber(PublicPage::achievementCount($group['items']), $lang),
     'primo' => PublicPage::formatNumber(PublicPage::rewardSum($group['items']), $lang),
 ]);
 

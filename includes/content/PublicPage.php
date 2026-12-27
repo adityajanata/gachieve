@@ -277,6 +277,16 @@ final class PublicPage
         return array_sum(array_map(self::rewardTotal(...), $items));
     }
 
+    /**
+     * How many achievements these are, every stage counted as one, as the tracker counts them (Decisions Log 86).
+     *
+     * @param list<array<string, mixed>> $items
+     */
+    public static function achievementCount(array $items): int
+    {
+        return array_sum(array_map(static fn (array $item): int => count($item['id']), $items));
+    }
+
     /** 1.558 in Indonesian, 1,558 in English (DESIGN 8). */
     public static function formatNumber(int $value, string $lang): string
     {

@@ -22,8 +22,8 @@ export function createCategoryNav(sidebar, onSelect) {
             return { groupId, total, count, button };
         };
         return [
-            addEntry(null, t('allCategories'), catalog.items.length),
-            ...catalog.groups.map((group) => addEntry(group.id, group.name, group.items.length)),
+            addEntry(null, t('allCategories'), catalog.stageCount),
+            ...catalog.groups.map((group) => addEntry(group.id, group.name, group.stageCount)),
         ];
     }
 

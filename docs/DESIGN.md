@@ -159,7 +159,7 @@ In dark mode shadows switch to `rgb(0 0 0 / 0.35)` and containers rely more on `
 | Layer | Value |
 | --- | --- |
 | The fixed sky layers (painted gradient and the living sky), behind all content | -1 |
-| Sticky filter bar, sticky table headers, sticky admin action bar, bottom navigation | 30 |
+| Sticky progress summary, sticky filter bar, sticky table headers, sticky admin action bar, bottom navigation | 30 |
 | Sticky header (with its account menu), drawer, bottom sheet, dropdown | 40 |
 | Modal and its backdrop, card stack | 50 |
 | SweetAlert2 container | 60 |
@@ -177,6 +177,7 @@ No other z-index values.
 | `enter` | 260 ms | `power3.out` | Modal, drawer, sheet in |
 | `exit` | 180 ms | `power2.in` | Modal, drawer, sheet out |
 | `count` | 600 ms | `power1.out` | Progress and Primogem numbers counting |
+| `morph` | 360 ms | `power3.out` | Progress summary between its full and small form |
 
 ### 2.9 Living sky
 
@@ -254,17 +255,25 @@ One wide panel under the header, not three equal cards:
 - Left: the overall percentage in `display`, under it "1.204 / 1.558 achievement selesai" (`small`, muted).
 - Middle: a thin 8 px progress bar (`--sky` fill on `--surface-muted`, pill).
 - Right: Primogem icon plus "9.870 / 14.085 Primogem" (number in `h3`, tabular).
-- Totals are computed from the loaded JSON (currently 1,558 achievements, 14,085 Primogems) and always follow the data.
+- Totals are computed from the loaded JSON (currently 1,923 achievements, 14,535 Primogems) and always follow the data. Every stage counts as one achievement, here, in the sidebar and in the category headings (PRD Decisions Log 86).
 - Mobile: the three parts stack; the percentage and Primogems sit on one line above the bar.
 
 **Narrowed view.** While a category is chosen or any filter control is active (status other than All, a version, Has tutorial, Hidden), the summary splits into two panels of the same shape:
 
 - Left, titled "Semua achievement": the totals above, unchanged.
 - Right: the same parts counted only over the achievements that match the chosen category and filters. Its title is "Hasil filter", the category name when only a category is chosen, or "Hasil filter di {kategori}" when both are.
-- The percentage is achievements done out of the matching set, so the status filter Done always shows 100%, and On progress and Not done show 0% (an achievement in progress is not done yet).
+- The percentage is stages done out of all stages in the matching set, so the status filter Done always shows 100%, while On progress and Not done include the stages already done of an achievement in progress.
 - Search and sort never open or change the right panel.
 - From 768 px the panels sit side by side, each stacked inside; below 768 px the right panel sits under the left one.
 - With nothing narrowing the list, the summary is the single wide panel again and the left title is hidden.
+
+**Small form** (PRD Decisions Log 87). Scrolled past, the summary sticks under the header as one line, 48 px tall, on `--bar` with `--shadow-sm`, layer 30, and morphs between the two forms (6).
+
+- It changes once half of the height difference has scrolled away, found with an IntersectionObserver. The difference stays reserved under the bar, so the list never jumps.
+- The percentage is 18 / 24; the count and Primogems are 14 / 20.
+- One panel: percentage, count, bar and Primogems in a row from 768 px. On phones the bar is a 4 px line at the bottom edge and the words after the numbers are left out.
+- Two panels: they join into one bar with a 1 px line between them, each with its title (cut with an ellipsis), percentage, count without its words and a 4 px line at the bottom edge. Primogems show from 1024 px and on phones. On phones only the narrowed panel shows, so the bar stays one line.
+- On a screen at most 500 px high the header does not stick, so neither does the summary.
 
 ### 3.7 Modal, drawer and bottom sheet
 
@@ -385,7 +394,7 @@ Numbers in the sketches below are examples only.
 │ [Guest banner, if Guest]                                                            │
 │ [ 77%  1.204 / 1.558 selesai   ▬▬▬▬▬▬▬▬▬▬▬▬▬▬▭▭▭   ◆ 9.870 / 14.085 Primogem ]      │
 ├──────────────────────┬─────────────────────────────────────────────────────────────┤
-│ Sidebar 280 px       │ Filter bar (sticky under header)                             │
+│ Sidebar 280 px       │ Filter bar (sticky under the small summary)                  │
 │ (sticky, own scroll) │ All|Done|On progress|Not done Version▾ Tutorial|Hidden Sort▾ │
 │ Semua kategori       ├─────────────────────────────────────────────────────────────┤
 │ Keajaiban Dunia 412/980 │ Category title (h2) + its own progress                   │
@@ -399,7 +408,7 @@ Numbers in the sketches below are examples only.
 └────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Sidebar:** "Semua kategori" first, then the 73 categories in data order, each with name (wraps to at most 2 lines; names reach about 60 characters) and `done/total`. Active item uses `--accent-soft` and a Fill icon.
+- **Sidebar:** "Semua kategori" first, then the 73 categories in data order, each with name (wraps to at most 2 lines; names reach about 60 characters) and `done/total`, counted per stage (3.6). Active item uses `--accent-soft` and a Fill icon.
 - **Header actions:** wordmark (Poppins 700, `--text`, after the 36 by 28 px logo, `--logo`), search, Auto-Detect (secondary, `scan` icon, desktop Chromium only and only while switched on; reads **Stop** with a `stop-circle` Fill icon while running) and its history (icon only, `clock-counter-clockwise`) as the two halves of one pill with a line between them, Bulk Mark (secondary), language toggle, theme toggle, then avatar or the Google sign-in button (Google's own rendered button, pill shape, "outline" theme in light and "filled_black" in dark).
 - **Filters** (all combine with search): status (All, Done, On progress, Not done; On progress shows achievements with some stages done but not all, which in the data means a 3-stage achievement with 1 or 2 done, and Not done still includes them; the label is "On progress" in both languages; in the phone sheet below 480 px the four options form a 2 by 2 grid), version (1.0 to 7.1, multi-select), has tutorial and hidden (on/off segments; hidden shows only achievements marked hidden in the data), sort (Default order, Name A to Z, Version newest, Version oldest). Version and sort are both dropdown buttons that open a panel under them; sort reads "Urutkan" and, for any order but the default, "Urutkan: Versi terbaru"; picking an order applies it and closes the panel, and the active one has a check. In the bar the sort panel opens toward the left.
 - **Rendering large lists:** rows render in chunks of 50 per category or result set. An IntersectionObserver near the end loads the next chunk, with a **Load more** button as fallback. This keeps "Keajaiban Dunia" (980 rows) light on phones.
@@ -431,7 +440,7 @@ Numbers in the sketches below are examples only.
 ```
 
 - Below 480 px the wordmark drops its logo and takes two lines, so the header actions fit.
-- The search field stays sticky; the progress summary scrolls away.
+- The search field stays sticky, with the small form of the progress summary under it (3.6).
 - **Category drawer:** slides in from the left, titled "Kategori" / "Categories", with the same list as the desktop sidebar (name and `done/total`, active item in `--accent-soft`), opened at the active item. Choosing one closes the drawer, then shows that category.
 - The filter button shows the number of active filters.
 
@@ -495,8 +504,8 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 ### 4.8 Public category pages (`category.php`, `categories.php`)
 
 - **Header and panel:** as 4.7, with the breadcrumb "Gachieve > Kategori" / "Gachieve > Categories".
-- **Category page:** `h1` "Daftar Achievement {Kategori} Genshin Impact" / "{Category} Achievements in Genshin Impact", one intro line with the count and Primogem total (`small`, `--text-muted`), then every achievement as a row: name (`h3` size in an `h2`), description (`small`, `--text-muted`), and a row of the version chip, the Hidden chip, the Primogem total and, when a tutorial is live, **Baca tutorial** / **Read the tutorial** (accent text link, Fill `book-open`, 44 px tall). Rows split with a 1 px `--border` bottom divider and use `content-visibility: auto`. Fifty rows per page, with pagination (3.13) under the list and above **Open Tracker**. Last, **Open Tracker** to the tracker on this category.
-- **Index:** `h1` "Kategori Achievement Genshin Impact" / "Genshin Impact Achievement Categories", one intro line, then the categories as a plain list of links in data order: the name on the left and, on the right in `caption` `--text-muted`, "{n} achievement" and the Primogem total. Rows as the hub list in 4.7.
+- **Category page:** `h1` "Daftar Achievement {Kategori} Genshin Impact" / "{Category} Achievements in Genshin Impact", one intro line with the count (per stage, PRD Decisions Log 86) and Primogem total (`small`, `--text-muted`), then every achievement as a row: name (`h3` size in an `h2`), description (`small`, `--text-muted`), and a row of the version chip, the Hidden chip, the Primogem total and, when a tutorial is live, **Baca tutorial** / **Read the tutorial** (accent text link, Fill `book-open`, 44 px tall). Rows split with a 1 px `--border` bottom divider and use `content-visibility: auto`. Fifty rows per page, with pagination (3.13) under the list and above **Open Tracker**. Last, **Open Tracker** to the tracker on this category.
+- **Index:** `h1` "Kategori Achievement Genshin Impact" / "Genshin Impact Achievement Categories", one intro line, then the categories as a plain list of links in data order: the name on the left and, on the right in `caption` `--text-muted`, "{n} achievement" (per stage, PRD Decisions Log 86) and the Primogem total. Rows as the hub list in 4.7.
 - **Not found:** the empty state with "Kategori ini tidak ditemukan..." and **All Categories** (secondary) to the index.
 
 ### 4.9 Footer (every page, `includes/views/footer.php`)
@@ -545,13 +554,14 @@ GSAP is the only animation library. Every animation answers "what does this tell
 | Modal / drawer / sheet | Fade plus 12 px slide (sheet from bottom, drawer from its own side) (`enter` / `exit`) | State change |
 | SweetAlert2 popup and toast | Fade plus scale 0.96 to 1 | State change |
 | Stacked card | Fade plus 12 px slide in, fade out; the cards behind move forward (CSS transition, `enter`) | State change |
+| Progress summary sticks or returns | Every part travels and scales from its old place to its new one, and the panel background resizes (`morph`) | State change |
 | Rows appearing (load more) | Fade in, 20 ms stagger, max 12 animated rows per batch | Continuity |
 
 | Living sky | Stars twinkle, clouds drift (CSS keyframes, see 2.9) | Atmosphere: the owner-approved exception to "every animation is feedback" |
 
 - **Not animated:** page load hero effects, hover floats, parallax, infinite loops (except the skeleton shimmer and the living sky in 2.9), marquee, confetti.
 - GSAP drives every animation in the table except the living sky, whose endless loops run as CSS keyframes so they cost no script time.
-- Only `transform` and `opacity` animate.
+- Only `transform` and `opacity` animate. One exception: the summary's panel background, an empty element, animates `width` and `height` in the morph, with its color and corners as CSS transitions, so its round corners are not stretched.
 - **Reduced motion:** `gsap.matchMedia()` with `(prefers-reduced-motion: reduce)` turns every animation above into an instant change; the skeleton shimmer becomes static, and the stars and clouds stand still (CSS `prefers-reduced-motion`).
 - No `scroll` event listeners; lazy loading uses IntersectionObserver.
 

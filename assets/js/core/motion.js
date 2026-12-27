@@ -88,6 +88,50 @@ export function scaleBar(node, ratio) {
     gsap.to(node, { scaleX: ratio, duration: 0.6, ease: 'power1.out', overwrite: true });
 }
 
+/**
+ * change() switches a block to another layout; everything in it then travels from its old place to its new one.
+ * shells are empty backgrounds, so they resize for real and keep round corners. texts scale by font size,
+ * tracks stretch. Reversing mid-way starts from where things are.
+ */
+export function morph({ shells, texts, tracks }, change) {
+    if (!animated()) {
+        change();
+        return;
+    }
+    const nodes = [...shells, ...texts, ...tracks];
+    const read = (node) => ({ rect: node.getBoundingClientRect(), font: parseFloat(getComputedStyle(node).fontSize) });
+    const before = new Map(nodes.map((node) => [node, read(node)]));
+    gsap.killTweensOf(nodes);
+    gsap.set(nodes, { clearProps: 'transform,transformOrigin,width,height,opacity' });
+    change();
+    const after = new Map(nodes.map((node) => [node, read(node)]));
+
+    const timing = { duration: 0.36, ease: 'power3.out' };
+    for (const node of nodes) {
+        const { rect: from, font: fromFont } = before.get(node);
+        const { rect: to, font: toFont } = after.get(node);
+        if (to.width === 0) continue;
+        if (from.width === 0) {
+            gsap.from(node, { opacity: 0, ...timing, clearProps: 'opacity' });
+            continue;
+        }
+        const start = { x: from.left - to.left, y: from.top - to.top, transformOrigin: '0 0' };
+        const end = { x: 0, y: 0, ...timing, clearProps: 'transform,transformOrigin,width,height' };
+        if (shells.includes(node)) {
+            Object.assign(start, { width: from.width, height: from.height });
+            Object.assign(end, { width: to.width, height: to.height });
+        } else {
+            const stretch = tracks.includes(node);
+            Object.assign(start, {
+                scaleX: stretch ? from.width / to.width : fromFont / toFont,
+                scaleY: stretch ? from.height / to.height : fromFont / toFont,
+            });
+            Object.assign(end, { scaleX: 1, scaleY: 1 });
+        }
+        gsap.fromTo(node, start, end);
+    }
+}
+
 /** New rows fade in, 20 ms stagger, at most 12 rows per batch. */
 export function rowsIn(rows) {
     if (!animated() || rows.length === 0) return;

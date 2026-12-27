@@ -263,8 +263,8 @@ function buildSections() {
     return groups
         .map((group) => ({
             group,
-            total: group.items.length,
-            doneCount: group.items.filter((item) => progress.isItemDone(item)).length,
+            total: group.stageCount,
+            doneCount: computeTotals(group.items, progress).doneCount,
             items: group.items
                 .filter((item) => (!scores || scores.has(item.key)) && filters.matches(item, progress))
                 .sort(sorter),

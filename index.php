@@ -41,17 +41,20 @@ require __DIR__ . '/includes/views/head.php';
             <p data-i18n="offlineBanner"></p>
         </div>
 
+        <?php // Once this mark scrolls under the header, the summary turns into its small sticky form (summary.js). ?>
+        <div id="trk-summary-mark" class="trk-summary-mark" aria-hidden="true"></div>
         <section id="trk-summary" class="trk-summary" data-i18n-aria="progressSummary">
             <div id="trk-summary-all" class="trk-summary-panel">
+                <span class="trk-summary-shell" aria-hidden="true"></span>
                 <h2 class="trk-summary-title" hidden>Semua achievement</h2>
                 <div class="trk-summary-pct">
                     <span class="trk-summary-percent ui-text-display ui-skeleton-text">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                    <p class="trk-summary-count ui-skeleton-text">&nbsp;</p>
+                    <p class="trk-summary-count ui-skeleton-text"><span class="trk-summary-value">&nbsp;</span> <span class="trk-summary-unit"></span></p>
                 </div>
                 <div class="trk-progress-track"><div class="trk-summary-bar trk-progress-fill"></div></div>
                 <p class="trk-summary-primo">
                     <img class="ui-primogem" src="assets/img/primogem.webp" alt="" width="58" height="58" aria-hidden="true">
-                    <span class="trk-summary-reward ui-text-h3 ui-skeleton-text">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                    <span class="trk-summary-reward ui-text-h3 ui-skeleton-text"><span class="trk-summary-value">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <span class="trk-summary-unit"></span></span>
                 </p>
             </div>
         </section>

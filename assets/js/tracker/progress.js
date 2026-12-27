@@ -198,30 +198,28 @@ export function computeStats(catalog, progress) {
     let doneCount = 0;
     let reward = 0;
     for (const group of catalog.groups) {
-        let groupDone = 0;
-        for (const item of group.items) {
-            if (progress.isItemDone(item)) groupDone++;
-            for (const stage of item.stages) {
-                if (progress.isDone(stage.id)) reward += stage.reward;
-            }
-        }
-        byGroup.set(group.id, groupDone);
-        doneCount += groupDone;
+        const totals = computeTotals(group.items, progress);
+        byGroup.set(group.id, totals.doneCount);
+        doneCount += totals.doneCount;
+        reward += totals.reward;
     }
     return { doneCount, reward, byGroup };
 }
 
-/** Done count and Primogems of any set of achievements, for the narrowed summary panel. */
+/** Done count and Primogems of any set of achievements. Every stage counts as one, the way the game counts them. */
 export function computeTotals(items, progress) {
     let doneCount = 0;
+    let total = 0;
     let reward = 0;
     let totalReward = 0;
     for (const item of items) {
-        if (progress.isItemDone(item)) doneCount++;
+        total += item.stages.length;
         totalReward += item.totalReward;
         for (const stage of item.stages) {
-            if (progress.isDone(stage.id)) reward += stage.reward;
+            if (!progress.isDone(stage.id)) continue;
+            doneCount++;
+            reward += stage.reward;
         }
     }
-    return { doneCount, total: items.length, reward, totalReward };
+    return { doneCount, total, reward, totalReward };
 }

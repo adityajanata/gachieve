@@ -58,6 +58,7 @@ function shapeCatalog(rawItems) {
     }
     for (const group of groups.values()) {
         group.items.sort((a, b) => a.sortOrder - b.sortOrder);
+        group.stageCount = group.items.reduce((sum, item) => sum + item.stages.length, 0);
     }
     const stageIndex = new Map();
     items.forEach((item) => item.stages.forEach((stage) => stageIndex.set(stage.id, { item, index: stage.index })));
@@ -65,6 +66,7 @@ function shapeCatalog(rawItems) {
         items,
         itemByKey: new Map(items.map((item) => [item.key, item])),
         stageIndex,
+        stageCount: stageIndex.size,
         groups: [...groups.values()],
         totalReward: items.reduce((sum, item) => sum + item.totalReward, 0),
         versions: [...new Set(items.map((item) => item.version))].sort(compareVersions).reverse(),
