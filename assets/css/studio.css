@@ -132,6 +132,22 @@
     .adm-stat:first-child { padding-left: 0; border-left: 0; }
 }
 
+/* Analytics: one bar per day in the accent, and the SEO chips. */
+.adm-chart { display: grid; gap: 8px; min-width: 0; }
+.adm-chart-plot { position: relative; height: 160px; padding-top: 20px; border-bottom: 1px solid var(--border); }
+.adm-chart-max { position: absolute; top: 0; left: 0; right: 0; height: 20px; border-bottom: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.adm-chart-days { display: flex; height: 100%; }
+/* The whole column answers the pointer; the bar inside is narrower, which leaves the gap. */
+.adm-chart-day { flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+.adm-chart-day:hover { background: var(--surface-muted); }
+.adm-chart-bar { width: calc(100% - 2px); max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.adm-chart-ends { display: flex; justify-content: space-between; }
+.adm-chart-table summary { min-height: 44px; padding: 12px 0; font-size: 14px; line-height: 20px; color: var(--accent); cursor: pointer; }
+.adm-status i { margin-right: 4px; font-size: 14px; }
+.adm-seo-good { background: var(--accent-soft); color: var(--accent-strong); }
+.adm-seo-fair { color: var(--warning); }
+.adm-seo-poor { color: var(--danger); }
+
 /* Lists */
 .adm-ledger, .adm-history { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .adm-ledger li, .adm-history li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 20px; }

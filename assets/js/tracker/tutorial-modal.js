@@ -5,6 +5,7 @@ import { el, icon } from '../core/dom.js';
 import { formatDateTime, getLang, t } from '../core/i18n.js';
 import { openDialog } from '../core/modal.js';
 import { renderTutorial } from '../core/tutorial-view.js';
+import { countTutorialView } from '../core/tutorial-views.js';
 
 const WRITER_ROLES = ['contributor', 'administrator'];
 
@@ -74,6 +75,7 @@ export function createTutorialModal({ getRole }) {
             slot.replaceChildren(...(tutorial
                 ? [credit(tutorial), renderTutorial(tutorial.content, getLang()), pageLink(item)]
                 : [emptyState(item)]));
+            if (tutorial) countTutorialView(item.key, getLang(), 'modal');
         } catch {
             slot.replaceChildren(el('div', { className: 'ui-empty' }, [
                 icon('ph ph-warning-circle'),

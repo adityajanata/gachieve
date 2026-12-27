@@ -4,6 +4,14 @@ declare(strict_types=1);
 
 final class Session
 {
+    private const NAME = 'ga_session';
+
+    /** Whether the browser already has a session, without starting one. */
+    public static function hasCookie(): bool
+    {
+        return isset($_COOKIE[self::NAME]);
+    }
+
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
@@ -23,7 +31,7 @@ final class Session
         ini_set('session.gc_maxlifetime', (string) $lifetime);
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
-        session_name('ga_session');
+        session_name(self::NAME);
         session_set_cookie_params([
             'lifetime' => $lifetime,
             'path' => (string) Config::get('app.base_path'),

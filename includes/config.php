@@ -33,6 +33,7 @@ return [
     'rate_limit.upload' => [30, 600],
     'rate_limit.review' => [30, 5],
     'rate_limit.detection' => [60, 60],
+    'rate_limit.view' => [60, 60],
     'rate_limit.default' => [300, 60],
 
     'lock.timeout_seconds' => 600,
@@ -41,6 +42,8 @@ return [
     'editor.autosave_seconds' => 30,
     'bulk.max_items' => 2000,
     'uploads.max_bytes' => 2097152,
+    // A visitor's repeat opens of one tutorial in one language count once per this long (Decisions Log 88).
+    'analytics.view_window_seconds' => 300,
     // Items per page on the tutorial hub and the category pages (Decisions Log 70).
     'public.per_page' => 50,
 

@@ -8,7 +8,7 @@ Draft v0.1 · Nov 5, 2026 · @Nata · Companion to the PRD and schema v1
 - **Methods**: only `GET` (reads, no side effects) and `POST` (every write). Shared hosting such as InfinityFree often blocks `PUT`, `PATCH` and `DELETE`, so they are not used. A wrong method returns `METHOD_NOT_ALLOWED`.
 - **Body**: `POST` bodies are JSON (`Content-Type: application/json`), maximum 1 MB. The one exception is `uploads.php?action=image`, which takes `multipart/form-data`.
 - **Auth**: PHP session cookie (`HttpOnly`, `SameSite=Lax`, `Secure` in production). No tokens are kept in JavaScript.
-- **CSRF**: every `POST` sends header `X-CSRF-Token`. The token comes from `auth.php?action=csrf`, `me` or `login`. For `navigator.sendBeacon` (no custom headers) the token goes in the JSON body as `csrf` instead; only `editor.php?action=release` accepts that.
+- **CSRF**: every `POST` sends header `X-CSRF-Token`. The token comes from `auth.php?action=csrf`, `me` or `login`. For `navigator.sendBeacon` (no custom headers) the token goes in the JSON body as `csrf` instead; only `editor.php?action=release` accepts that. `tutorials.php?action=view` needs no token; the server checks that the request comes from this site (PRD Decisions Log 88).
 - **Language**: the API returns English technical text (error messages). Content (achievement text, tutorials) is returned per language and the client picks based on the ID/EN toggle.
 - **Time**: every timestamp is ISO 8601 UTC, for example `2026-11-05T15:22:00Z`. The client converts to local time for display.
 - **Ids**: `achievement_id` and `stage_id` are integers from the achievement JSON; database ids are integers.
@@ -126,9 +126,11 @@ A **translation** object is `{ body_html, video: { provider: "youtube", video_id
 | --- | --- | --- | --- | --- |
 | `index` | GET | G |  | `[{ achievement_id, langs: ["id","en"], has_video }]` |
 | `get` | GET | G | `?achievement_id=` | `{ achievement_id, version_no, published_at, author, first_published, content } \| null` |
+| `view` | POST | G | `{ achievement_id, lang: "id" \| "en", source: "modal" \| "page" }` | `{ counted: bool }` |
 
 - `index` lets cards show a tutorial icon without loading every tutorial; it sends `ETag` and `Cache-Control: max-age=300`.
 - `get` returns only the live (published) version. `null` means no tutorial yet; the client shows the default notice. Here each `author` also has `avatar_url` (`null` for a deleted account or no picture). `author` and `published_at` belong to the live version; `first_published` is `{ published_at, author }` of the first version ever published, or `null` while the live version is that first one. The modal shows them as Published by and Last edit by (DESIGN 4.3). The single-video rule (show it in both languages with a note) is applied by the client from `content`.
+- `view` counts one opened tutorial for Analytics (PRD Decisions Log 88), at most once per visitor, tutorial and language in `analytics.view_window_seconds`. `counted` is `false` for a repeat inside that window, a known bot, a Contributor or an Administrator. It returns `NOT_FOUND` when the achievement has no live tutorial and `FORBIDDEN` when the request comes from another site. It starts no session for a visitor without one.
 
 ### 4.2 `editor.php` (Contributor, Administrator)
 
@@ -218,6 +220,7 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | Action | Method | Who | Request | Response `data` |
 | --- | --- | --- | --- | --- |
 | `dashboard` | GET | A |  | `{ users_by_role, pending_reviews, published_tutorials, active_locks }` |
+| `analytics` | GET | A | `?days=&q=&sort=&page=&per_page=` | `{ totals, daily: [{ date, views }], tutorials: [{ achievement_id, name_id, name_en, views, seo }] }` + `meta` |
 | `force_unlock` | POST | A | `{ tutorial_id }` | `{}` \[`force_unlock`\] |
 | `delete_tutorial` | POST | A | `{ tutorial_id }` | `{}` \[`tutorial_delete`\] |
 | `audit` | GET | A | `?filter_action=&actor_id=&page=&per_page=` | `[{ actor_name, action, target_type, target_id, detail, created_at }]` + `meta` |
@@ -225,6 +228,7 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | `features` | GET | A |  | `[{ feature_key, is_enabled }]` |
 | `set_feature` | POST | A | `{ feature_key, is_enabled: bool }` | `{ feature_key, is_enabled }` \[`feature_toggle`\] |
 
+- **`analytics`** (PRD Decisions Log 88): `days` is 7, 30 (default) or 90, today included, in UTC days. `totals` and each `views` are `{ total, id, en, modal, page }`. `seo` is `{ id: check, en: check }`, a check being `{ level: "good" | "fair" | "poor", words, issues }` with `issues` from `missing`, `words_very_few`, `words_few`, `description_short`, `no_heading`, `image_alt`. `sort` is `views` (default), `views_id`, `views_en` or `seo` (weakest first). `q` matches like `editor.list` and narrows `tutorials` only; `meta` pages that list of live tutorials.
 - After `force_unlock`, the previous holder's next heartbeat or save gets `LOCK_LOST` with `reason: "force_unlocked"`; their client keeps the unsaved text locally so it is not lost.
 - `delete_tutorial` removes the tutorial with all its versions and writes a reversal ledger entry for every award those versions earned; badges stay. It returns `LOCK_HELD` while someone else holds a fresh lock, so force unlock comes first. Images are left for the image cleanup.
 - `cleanup_images` deletes only files not referenced in any `body_html` and older than 24 hours. The client always shows the dry-run list first.
@@ -245,6 +249,7 @@ Keyed by user id when signed in, otherwise by IP (both hashed in `rate_limits`).
 | `detection` | `detection.save` | 60 per minute |
 | `upload` | `uploads.image` | 30 per 10 minutes |
 | `review` | `reviews.approve`, `reviews.reject`, `editor.submit`, `editor.publish` | 30 per 10 minutes |
+| `view` | `tutorials.view` | 60 per minute |
 | `default` | every other action | 300 per minute |
 
 ### 6.2 Lock and editor timing (config defaults)
@@ -257,6 +262,7 @@ Keyed by user id when signed in, otherwise by IP (both hashed in `rate_limits`).
 | `editor.autosave_seconds` | 30 | Background autosave interval while there are unsaved changes |
 | `bulk.max_items` | 2000 | Stage ids per bulk Apply or import |
 | `uploads.max_bytes` | 2097152 | 2 MB per image |
+| `analytics.view_window_seconds` | 300 | One view per visitor, tutorial and language in this time |
 
 ### 6.3 Client rules
 

@@ -53,7 +53,7 @@ $langUrlsJson = PublicPage::langUrlsJson($pathFor);
 
 require __DIR__ . '/includes/views/public-open.php';
 ?>
-        <article class="ui-doc trk-pub">
+        <article class="ui-doc trk-pub" data-tutorial-id="<?= $achievementId ?>">
             <?php require __DIR__ . '/includes/views/public-crumbs.php'; ?>
             <h1><?= $escape($title) ?></h1>
             <p class="trk-pub-meta">

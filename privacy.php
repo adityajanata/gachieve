@@ -81,7 +81,7 @@ require __DIR__ . '/includes/views/public-open.php';
             </ul>
 
             <h2>Data teknis dan keamanan</h2>
-            <p>Kami tidak menyimpan alamat IP Anda secara langsung. Untuk membatasi jumlah permintaan, kami hanya menyimpan hash (sidik acak) dari alamat IP atau ID akun, dan penghitungnya dihapus secara berkala. Penyedia hosting dapat mencatat log akses standar sesuai kebijakannya. Koneksi memakai HTTPS dan akses ke data dibatasi menurut peran akun.</p>
+            <p>Kami tidak menyimpan alamat IP Anda secara langsung. Untuk membatasi jumlah permintaan, kami hanya menyimpan hash (sidik acak) dari alamat IP atau ID akun, dan penghitungnya dihapus secara berkala. Kami juga menghitung berapa kali setiap tutorial dibuka per hari dan per bahasa. Agar pembukaan berulang tidak dihitung ganda, kami menyimpan sementara hash dari alamat IP, jenis browser, dan tutorial yang dibuka; hitungannya sendiri tidak memuat data tentang Anda. Penyedia hosting dapat mencatat log akses standar sesuai kebijakannya. Koneksi memakai HTTPS dan akses ke data dibatasi menurut peran akun.</p>
 
             <h2>Berapa lama data disimpan</h2>
             <ul>
@@ -170,7 +170,7 @@ require __DIR__ . '/includes/views/public-open.php';
             </ul>
 
             <h2>Technical data and security</h2>
-            <p>We do not store your IP address directly. To limit requests we keep only a hash (a one-way fingerprint) of the IP address or account ID, and those counters are deleted regularly. Our hosting provider may keep standard access logs under its own policy. Connections use HTTPS, and access to data is limited by account role.</p>
+            <p>We do not store your IP address directly. To limit requests we keep only a hash (a one-way fingerprint) of the IP address or account ID, and those counters are deleted regularly. We also count how often each tutorial is opened per day and per language. So that repeat opens are not counted twice, we temporarily keep a hash of the IP address, browser type and tutorial opened; the counts themselves hold nothing about you. Our hosting provider may keep standard access logs under its own policy. Connections use HTTPS, and access to data is limited by account role.</p>
 
             <h2>How long we keep data</h2>
             <ul>

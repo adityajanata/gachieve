@@ -10,6 +10,29 @@ final class RateLimitService
     public static function hit(string $group, string $actor): void
     {
         [$maxHits, $windowSeconds] = Config::get('rate_limit.' . $group);
+        $count = self::count($group, $actor, $windowSeconds);
+
+        if (random_int(1, 100) <= self::PURGE_CHANCE_PERCENT) {
+            Database::pdo()->exec('DELETE FROM rate_limits WHERE window_start < UTC_TIMESTAMP() - INTERVAL 1 DAY');
+        }
+
+        if ($count['hits'] > $maxHits) {
+            throw new ApiError('RATE_LIMITED', ['retry_after_seconds' => max(1, $count['remaining'])]);
+        }
+    }
+
+    /**
+     * True for the first call of a window, false until that window ends. Later calls do not extend it.
+     * Call it inside a transaction: the row lock then makes two calls at the same moment count one after the other.
+     */
+    public static function isFirstInWindow(string $group, string $actor, int $windowSeconds): bool
+    {
+        return self::count($group, $actor, $windowSeconds)['hits'] === 1;
+    }
+
+    /** @return array{hits: int, remaining: int} Hits in the current window, this one included, and the seconds left */
+    private static function count(string $group, string $actor, int $windowSeconds): array
+    {
         $key = hash('sha256', $group . '|' . $actor);
         $pdo = Database::pdo();
 
@@ -27,13 +50,7 @@ final class RateLimitService
         );
         $select->execute(['window' => $windowSeconds, 'key' => $key]);
         $row = $select->fetch();
-
-        if (random_int(1, 100) <= self::PURGE_CHANCE_PERCENT) {
-            $pdo->exec('DELETE FROM rate_limits WHERE window_start < UTC_TIMESTAMP() - INTERVAL 1 DAY');
-        }
-
-        if ($row !== false && (int) $row['hits'] > $maxHits) {
-            throw new ApiError('RATE_LIMITED', ['retry_after_seconds' => max(1, (int) $row['remaining'])]);
-        }
+        // The purge of another request can take the row in between; it was then a day old, so this hit is its first.
+        return $row === false ? ['hits' => 1, 'remaining' => $windowSeconds] : ['hits' => (int) $row['hits'], 'remaining' => (int) $row['remaining']];
     }
 }

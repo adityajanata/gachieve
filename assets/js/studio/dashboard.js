@@ -3,20 +3,12 @@ import { apiGet, apiGetPage } from '../core/api.js';
 import { byId, el } from '../core/dom.js';
 import { formatNumber, t } from '../core/i18n.js';
 import { bootAdmin, renderOnLang } from './shell.js';
-import { createLoader, dateText, emptyState } from './ui.js';
+import { createLoader, dateText, emptyState, stat } from './ui.js';
 
 const PENDING_PREVIEW = 5;
 
 await bootAdmin();
 const load = createLoader(byId('adm-root'));
-
-function stat(value, label, detail) {
-    return el('div', { className: 'adm-stat' }, [
-        el('span', { className: 'ui-text-display', text: formatNumber(value) }),
-        el('span', { className: 'adm-stat-label', text: label }),
-        detail ? el('span', { className: 'adm-muted', text: detail }) : null,
-    ]);
-}
 
 function renderDashboard([dashboard, queue]) {
     const roles = dashboard.users_by_role;

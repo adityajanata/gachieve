@@ -62,6 +62,21 @@ final class Request
         return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true);
     }
 
+    /**
+     * The request comes from a page of this site. Browsers set these headers themselves, so a script on another
+     * site cannot fake them. A request with neither header is refused.
+     */
+    public static function isSameOrigin(): bool
+    {
+        $site = self::header('Sec-Fetch-Site');
+        if ($site !== null) {
+            return $site === 'same-origin';
+        }
+        $origin = self::header('Origin');
+        $scheme = self::isHttps() ? 'https' : 'http';
+        return $origin !== null && $origin === $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? '');
+    }
+
     public static function isHttps(): bool
     {
         return ($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off';

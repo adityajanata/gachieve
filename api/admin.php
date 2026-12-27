@@ -35,6 +35,22 @@ Policy::dispatch([
             return [];
         },
     ],
+    'analytics' => [
+        'method' => 'GET',
+        'role' => Policy::ADMINISTRATOR,
+        'handler' => static function (): never {
+            ['page' => $page, 'per_page' => $perPage] = Request::pagination();
+            $days = Request::query('days') ?? '30';
+            $report = AnalyticsService::report(
+                ctype_digit($days) ? (int) $days : 0,
+                Request::query('q') ?? '',
+                Request::query('sort') ?? 'views',
+                $page,
+                $perPage,
+            );
+            Response::page($report['data'], $page, $perPage, $report['total']);
+        },
+    ],
     'audit' => [
         'method' => 'GET',
         'role' => Policy::ADMINISTRATOR,

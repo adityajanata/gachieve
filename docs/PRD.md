@@ -173,6 +173,7 @@ The Studio (`/studio`) is available to Contributor and Administrator, with diffe
 - **Edit Tutorial** (Contributor, Administrator): ID and EN tabs, TinyMCE editor, video embed field, live modal preview, **Save Draft** and **Submit for Review**.
 - **Approvals** (Administrator only): queue of tutorials waiting for review, side-by-side preview, **Approve** and **Reject** (with required reason). Several queued tutorials can be approved or rejected at once, up to 30 (Decisions Log 61, 75).
 - **Users** (Administrator): list of signed-in users with avatar, top badge, role, join date, completed count; change roles. The writer agent Charlotte is listed too; its role is fixed and it cannot be deleted, only disabled (Decisions Log 62).
+- **Analytics** (Administrator): tutorial views per language, from the tracker modal and the public page, and the on-page SEO rating of every live tutorial (Decisions Log 88).
 
 **Status workflow**
 
@@ -283,6 +284,7 @@ No Node on the server. `node_modules` is only used locally for data preparation 
 | detection\_history | Last 50 Auto-Detect detections per user (migration 0005, Decisions Log 83) | id, user\_id, client\_id (UUID, unique per user), detected\_at, targets (JSON), stage\_id (null until confirmed) |
 | detection\_sessions | Last 50 Auto-Detect monitor sessions per user (migration 0005, Decisions Log 83) | id, user\_id, client\_id (UUID, unique per user), started\_at, last\_seen\_at, ended\_at, stop\_reason |
 | feature\_flags | Features an Administrator switches on or off in Settings (migration 0004, Decisions Log 78) | feature\_key (primary key), is\_enabled, updated\_at |
+| tutorial\_views | Tutorial views per day, with nothing about who opened them (migration 0006, Decisions Log 88) | achievement\_id, lang, source (modal, page), view\_date (UTC) (primary key on all four), views |
 
 ## 8. Security Requirements
 
@@ -290,7 +292,7 @@ No Node on the server. `node_modules` is only used locally for data preparation 
 - **XSS**: all output is escaped by context (HTML, attribute, JS, URL). User-supplied text is never inserted with `innerHTML`; the client uses `textContent`. Tutorial rich text is sanitized against an allowlist on save and again on render.
 - **Video embeds**: only the provider and video id are stored; the embed URL is built server-side from an allowlist of providers.
 - **Sessions**: HttpOnly, Secure (in production), SameSite cookies; session id regenerated on login.
-- **CSRF**: token on every state-changing request.
+- **CSRF**: token on every state-changing request, except the view counter, which checks the origin of the request instead (Decisions Log 88).
 - **Authorization**: role checked server-side on every endpoint; Guest actions never touch the database.
 - **Input validation**: type, length and range checks on every API input, including bulk mark payloads (maximum size per request).
 - **Other**: Content-Security-Policy header, rate limiting on login and bulk endpoints, generic error messages to the client with details only in server logs.
@@ -343,6 +345,7 @@ genshin-achievements/
 │   ├── points.php             Points Settings: rules and badges (Administrator)
 │   ├── my-points.php          My Points (Contributor)
 │   ├── audit.php              Audit log viewer (Administrator)
+│   ├── analytics.php          Tutorial views and SEO rating (Administrator, Decisions Log 88)
 │   ├── maintenance.php        Clean unused images (Administrator)
 │   └── settings.php           Feature switches (Administrator, Decisions Log 78)
 │
@@ -351,13 +354,13 @@ genshin-achievements/
 │   ├── progress.php           Load, set and unset stages; import guest progress
 │   ├── bulk.php               Apply bulk mark, undo last
 │   ├── detection.php          Auto-Detect history and monitor sessions (Decisions Log 83)
-│   ├── tutorials.php          Public read of published tutorials
+│   ├── tutorials.php          Public read of published tutorials, view counter
 │   ├── editor.php             Open, save, submit, withdraw, heartbeat, release
 │   ├── reviews.php            Approve, reject (Administrator)
 │   ├── uploads.php            Image upload for TinyMCE
 │   ├── users.php              Profile (display name, delete own account), admin user actions
 │   ├── points.php             My points and badges, mark badges seen, settings (Administrator)
-│   └── admin.php              Dashboard, force unlock, delete tutorial, audit log list, image cleanup,
+│   └── admin.php              Dashboard, analytics, force unlock, delete tutorial, audit log list, image cleanup,
 │                              feature switches
 │
 ├── includes/                  PHP only, denied from the web
@@ -372,11 +375,13 @@ genshin-achievements/
 │   │                          ProgressService, BulkService, TutorialService,
 │   │                          LockService, ReviewService, PointsService,
 │   │                          UploadService, UserService, AuditService,
-│   │                          RateLimitService, FeatureService, DetectionService
+│   │                          RateLimitService, FeatureService, DetectionService,
+│   │                          AnalyticsService
 │   ├── content/               AchievementCatalog (reads data/*.json for server checks),
 │   │                          HtmlSanitizer, VideoEmbed, PublicPage (URLs, copy and
 │   │                          search text of the public tutorial and category pages, footer About text),
-│   │                          ModuleGraph (module list for modulepreload, Decisions Log 84)
+│   │                          ModuleGraph (module list for modulepreload, Decisions Log 84),
+│   │                          SeoCheck (on-page SEO rating, Decisions Log 88)
 │   ├── cli/                   Command line only: validate-data.php (data validator), create-agent.php and agent-submit.php (writer agent, Decisions Log 62), fill-video-channels.php (video credit, Decisions Log 74), build-icons.py (icon font, developer machine only, Decisions Log 85)
 │   └── views/                 Shared page parts: head, header, footer (logo, links, About text), studio-nav, studio-page,
 │                              public-open and public-close (shell of privacy, tutorial and
@@ -389,7 +394,7 @@ genshin-achievements/
 │   ├── js/
 │   │   ├── core/              api.js, i18n.js, storage.js, toast.js, modal.js, dom.js,
 │   │   │                      motion.js, theme.js, theme-init.js, lang-init.js, badge.js,
-│   │   │                      tutorial-view.js, sky.js, tooltip.js, stack-cards.js, segmented.js, page-shell.js (header
+│   │   │                      tutorial-view.js, tutorial-views.js (view counter), sky.js, tooltip.js, stack-cards.js, segmented.js, page-shell.js (header
 │   │                      controls and the footer's ID | EN text swap, shared by every page)
 │   │   ├── i18n/              labels.id.js, labels.en.js (content labels only)
 │   │   ├── tracker/           catalog.js, search.js, progress.js, cards.js,
@@ -406,7 +411,7 @@ genshin-achievements/
 │   │   ├── studio/            shell.js, ui.js, dashboard.js, tutorials.js, editor.js,
 │   │   │                      tinymce-config.js, lock.js, approvals.js, users.js,
 │   │   │                      points.js, my-points.js, audit.js, maintenance.js,
-│   │   │                      settings.js
+│   │   │                      settings.js, analytics.js
 │   │   └── vendor/            Self-hosted, never edited: tinymce/, tippy-6.3.7/,
 │   │                          popper-2.11.8/, tesseract-7.0.0/ (with source maps and licenses)
 │   └── img/                   logo-day.webp, logo-night.webp, footer-scene-day.webp,
@@ -421,7 +426,7 @@ genshin-achievements/
 │   ├── create_database.sql    Local XAMPP only
 │   ├── schema.sql             v1 baseline
 │   ├── seed_points.sql
-│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78), 0005_detection_history.sql (Decisions Log 83) and later
+│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78), 0005_detection_history.sql (Decisions Log 83), 0006_tutorial_views.sql (Decisions Log 88) and later
 └── storage/
     ├── logs/                  app.log; denied from the web, git-ignored
     └── sessions/              PHP session files (Decisions Log 71); denied from the web, git-ignored
@@ -542,6 +547,7 @@ No open questions remain. Decisions taken:
 85. Self-hosted fonts (M5, extends 84). PageSpeed on a phone measured an LCP of 5.2 s, with 422 KB of Phosphor icon fonts competing with the achievement data and four stylesheets from other servers blocking the first paint. **Icons:** `includes/cli/build-icons.py` scans the `.php` and `.js` files for `ph-` names and builds `assets/css/icons.css` and one font per weight (regular, bold, fill) with only those icons, 19 KB in all for 55 icons. The class names stay the same. It takes Phosphor 2.1.1 from jsDelivr, checks the stylesheets against their SRI hashes, and runs on a developer machine only (Python with fonttools and brotli). A new icon needs a rebuild; `--check` finds icons that are missing and needs no packages. **Text:** Poppins (400 to 700) and JetBrains Mono come from `assets/css/fonts.css`, the Latin and Latin Extended files of Google Fonts v24; the TinyMCE editor uses the same file. **Caching:** font file names carry a version or a content hash and cache for a year, `immutable`. The CSP allows fonts from the site only and no longer lists Google Fonts or the Phosphor package. Google Fonts leaves the privacy page's list of third parties (67). GSAP, SweetAlert2 and svg-clouds stay on jsDelivr.
 86. Achievement counts are per stage (M2, M5; supersedes the counting in 56 and 69). Every stage counts as one achievement, so checking one stage of a three-stage achievement moves the counter by one. This covers the progress summary (both panels and their percentages), the sidebar and category drawer, the category headings, and the counts on the public category pages and their index. The data holds 1,923 stages in 1,621 achievements. What stays per achievement: a row, its done tint and the Done filter, which need every stage; the tutorial counts of the hub; and pagination, which counts rows.
 87. The progress summary stays in view (M2). Scrolled past, it sticks under the header in a small one-line form and morphs between the two forms, so progress is visible while marking. On phones with a narrowed list only the narrowed panel shows. From 1024 px the filter bar and the sidebar stick 48 px lower to make room. The panel background animates its real size, an owner-approved exception to the transform and opacity rule; reduced motion switches forms at once (DESIGN 3.6, 6).
+88. Analytics page (M4, M5; extends 65). A Studio page for Administrators shows how often tutorials are opened and how good each page is for search. **Views:** both the How To Achieve modal on the tracker and the public tutorial page count, kept apart by place and by language. The browser sends `tutorials.view` once the tutorial is on screen; `tutorials.get` stays free of side effects. A visitor counts once per 5 minutes (`analytics.view_window_seconds`) for each tutorial and language, whatever the place, so **Open Page** right after the modal is one view and the other language is another. The window starts at the counted view and later opens do not extend it. The server recognizes a visitor by a SHA-256 hash of IP, browser (user agent), tutorial and language in `rate_limits`, purged like the other counters; two people with the same IP and browser version can count as one. Not counted: signed-in Contributors and Administrators, known bots, and achievements without a live tutorial. Migration `0006_tutorial_views.sql` adds `tutorial_views`, one counter per tutorial, language, place and UTC day, with nothing personal in it; run it before deploying the code. Views stay when a tutorial is deleted and still count in the totals. **CSRF exception:** `tutorials.view` is the one POST without a token. It acts for no account, and a token would give every reader of a public page a session cookie and a session file for 30 days. The server checks that the request comes from this site (`Sec-Fetch-Site`, or `Origin` when that is missing) and answers `FORBIDDEN` otherwise. **SEO rating:** `SeoCheck` rates each language of a live tutorial as good, fair or poor, with the reasons: no content in that language, words (under 50 poor, under 100 fair), a meta description under 70 characters, no heading, an image without alt text. It judges the page, not its position in Google; rankings, clicks and keywords would need Google Search Console. Title length is not rated, because long titles are accepted (82). The privacy page is updated (67).
 
 ## 12. Milestones
 

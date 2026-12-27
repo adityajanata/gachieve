@@ -22,9 +22,9 @@ final class Response
     }
 
     /**
-     * One page of a list action (API section 1).
+     * One page of a list action (API section 1). admin.analytics sends an object that holds its list.
      *
-     * @param list<mixed> $items
+     * @param array<array-key, mixed> $items
      */
     public static function page(array $items, int $page, int $perPage, int $total): never
     {

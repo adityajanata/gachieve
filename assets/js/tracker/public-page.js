@@ -4,6 +4,7 @@ import { wireAvatars } from '../core/avatar.js';
 import { formatDateTime, onLangChange, setLang } from '../core/i18n.js';
 import { initPageShell } from '../core/page-shell.js';
 import { wireVideoFacades } from '../core/tutorial-view.js';
+import { countTutorialView } from '../core/tutorial-views.js';
 
 const langUrls = JSON.parse(document.body.dataset.langUrls);
 
@@ -17,3 +18,7 @@ document.querySelectorAll('time[data-local-time]').forEach((node) => {
 });
 wireAvatars();
 wireVideoFacades();
+
+// Only the tutorial page names its achievement; hubs, categories and the not found page are not counted.
+const tutorial = document.querySelector('[data-tutorial-id]');
+if (tutorial) countTutorialView(Number(tutorial.dataset.tutorialId), document.documentElement.lang, 'page');

@@ -1,6 +1,6 @@
 // Shared admin pieces, built once (DESIGN 4.5): table, pagination, status chip, button, loading and error panels.
 import { el, icon, setButtonLoading } from '../core/dom.js';
-import { formatDate, t } from '../core/i18n.js';
+import { formatDate, formatNumber, t } from '../core/i18n.js';
 import { toastError } from '../core/toast.js';
 import { hideTooltips } from '../core/tooltip.js';
 
@@ -71,6 +71,15 @@ export function dataTable(columns, rows) {
             el('thead', {}, [el('tr', {}, columns.map((column) => el('th', { className: column.headClassName, text: column.label, attrs: { scope: 'col' } })))]),
             el('tbody', {}, rows.map((row) => el('tr', {}, columns.map((column) => cell(column, row))))),
         ]),
+    ]);
+}
+
+/** One number of an adm-stats panel (Dashboard, Analytics). */
+export function stat(value, label, detail) {
+    return el('div', { className: 'adm-stat' }, [
+        el('span', { className: 'ui-text-display', text: formatNumber(value) }),
+        el('span', { className: 'adm-stat-label', text: label }),
+        detail ? el('span', { className: 'adm-muted', text: detail }) : null,
     ]);
 }
 

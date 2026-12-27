@@ -20,7 +20,10 @@ final class Policy
      * session: false for public reads that need no session. writes_session: true for routes that change it
      * (sign in, sign out, a new CSRF token); every other route releases the session lock before its handler.
      *
-     * @param array<string, array{method: string, role: string, handler: callable, limit?: string, csrf_in_body?: bool, session?: bool, writes_session?: bool}> $routes
+     * csrf: false for tutorials.view alone (Decisions Log 88): it acts for no account and must not give every reader
+     * a session cookie, so the origin of the request is checked instead of a token.
+     *
+     * @param array<string, array{method: string, role: string, handler: callable, limit?: string, csrf?: bool, csrf_in_body?: bool, session?: bool, writes_session?: bool}> $routes
      */
     public static function dispatch(array $routes): never
     {
@@ -36,7 +39,11 @@ final class Policy
                 $user = Auth::current();
             }
             self::requireRole($route['role'], $user);
-            if ($route['method'] === 'POST') {
+            if (!($route['csrf'] ?? true)) {
+                if (!Request::isSameOrigin()) {
+                    throw new ApiError('FORBIDDEN');
+                }
+            } elseif ($route['method'] === 'POST') {
                 // navigator.sendBeacon cannot set headers; the routes that allow it take the token from the body.
                 $bodyToken = ($route['csrf_in_body'] ?? false) ? (Request::json()['csrf'] ?? null) : null;
                 Csrf::verify(Request::header('X-CSRF-Token') ?? (is_string($bodyToken) ? $bodyToken : null));

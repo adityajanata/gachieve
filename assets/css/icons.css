@@ -1,5 +1,5 @@
 /* Phosphor Icons 2.1.1 (MIT), only the icons in use. Built by includes/cli/build-icons.py; do not edit. */
-@font-face { font-family: "Phosphor"; src: url("fonts/icons-regular-a78466d936.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: "Phosphor"; src: url("fonts/icons-regular-dc0c4bb425.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: block; }
 .ph { font-family: "Phosphor" !important; speak: never; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; letter-spacing: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .ph.ph-arrow-left:before { content: "\e058"; }
 .ph.ph-arrow-square-out:before { content: "\e5de"; }
@@ -11,6 +11,7 @@
 .ph.ph-caret-down:before { content: "\e136"; }
 .ph.ph-caret-left:before { content: "\e138"; }
 .ph.ph-caret-right:before { content: "\e13a"; }
+.ph.ph-chart-bar:before { content: "\e150"; }
 .ph.ph-check:before { content: "\e182"; }
 .ph.ph-check-circle:before { content: "\e184"; }
 .ph.ph-circle-notch:before { content: "\eb44"; }
@@ -56,7 +57,7 @@
 .ph.ph-warning:before { content: "\e4e0"; }
 .ph.ph-warning-circle:before { content: "\e4e2"; }
 .ph.ph-wifi-slash:before { content: "\e4f2"; }
-@font-face { font-family: "Phosphor-Bold"; src: url("fonts/icons-bold-308e0a19a1.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: "Phosphor-Bold"; src: url("fonts/icons-bold-375cdde0d4.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: block; }
 .ph-bold { font-family: "Phosphor-Bold" !important; speak: never; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; letter-spacing: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .ph-bold.ph-arrow-left:before { content: "\e058"; }
 .ph-bold.ph-arrow-square-out:before { content: "\e5de"; }
@@ -68,6 +69,7 @@
 .ph-bold.ph-caret-down:before { content: "\e136"; }
 .ph-bold.ph-caret-left:before { content: "\e138"; }
 .ph-bold.ph-caret-right:before { content: "\e13a"; }
+.ph-bold.ph-chart-bar:before { content: "\e150"; }
 .ph-bold.ph-check:before { content: "\e182"; }
 .ph-bold.ph-check-circle:before { content: "\e184"; }
 .ph-bold.ph-circle-notch:before { content: "\eb44"; }
@@ -113,7 +115,7 @@
 .ph-bold.ph-warning:before { content: "\e4e0"; }
 .ph-bold.ph-warning-circle:before { content: "\e4e2"; }
 .ph-bold.ph-wifi-slash:before { content: "\e4f2"; }
-@font-face { font-family: "Phosphor-Fill"; src: url("fonts/icons-fill-7ce137c30c.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: "Phosphor-Fill"; src: url("fonts/icons-fill-504aac2844.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: block; }
 .ph-fill { font-family: "Phosphor-Fill" !important; speak: never; font-style: normal; font-weight: normal; font-variant: normal; text-transform: none; line-height: 1; letter-spacing: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 .ph-fill.ph-arrow-left:before { content: "\e058"; }
 .ph-fill.ph-arrow-square-out:before { content: "\e5de"; }
@@ -125,6 +127,7 @@
 .ph-fill.ph-caret-down:before { content: "\e136"; }
 .ph-fill.ph-caret-left:before { content: "\e138"; }
 .ph-fill.ph-caret-right:before { content: "\e13a"; }
+.ph-fill.ph-chart-bar:before { content: "\e150"; }
 .ph-fill.ph-check:before { content: "\e182"; }
 .ph-fill.ph-check-circle:before { content: "\e184"; }
 .ph-fill.ph-circle-notch:before { content: "\eb44"; }

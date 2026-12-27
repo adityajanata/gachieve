@@ -17,6 +17,7 @@ $navGroups = [
     ])],
     ['navAdminGroup', $visible([
         ['index', 'studio/index.php', 'ph-gauge', 'navDashboard', $isAdministrator],
+        ['analytics', 'studio/analytics.php', 'ph-chart-bar', 'navAnalytics', $isAdministrator],
         ['approvals', 'studio/approvals.php', 'ph-seal-check', 'navApprovals', $isAdministrator],
         ['users', 'studio/users.php', 'ph-users', 'navUsers', $isAdministrator],
         ['points', 'studio/points.php', 'ph-sliders-horizontal', 'navPoints', $isAdministrator],
