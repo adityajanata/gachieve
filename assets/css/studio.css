@@ -33,6 +33,11 @@
 .adm-btn-compact.ui-btn { min-height: 36px; padding: 4px 12px; }
 .adm-btn-compact.ui-btn::after { inset: -4px 0; }
 .adm-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+/* Icon buttons that always stay side by side, however narrow the column is. */
+.adm-icon-actions { display: flex; flex: none; }
+.adm-icon-actions:empty { display: none; }
+.adm-icon-actions .ui-icon-btn { font-size: 24px; }
+.adm-icon-danger, .adm-icon-danger:hover { color: var(--danger); }
 .adm-self-start { justify-self: start; }
 .adm-flush { margin: 0; }
 .adm-select { width: auto; }
@@ -62,12 +67,14 @@
 .adm-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: clip; }
 .adm-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
 .adm-table th { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--text-muted); text-align: left; }
+.adm-table .adm-head-center { text-align: center; }
 .adm-table td { color: var(--text); }
 .adm-detail { overflow-wrap: anywhere; font-size: 12px; line-height: 16px; color: var(--text-muted); }
 .adm-table td:empty::after { content: ""; }
 @media (min-width: 768px) {
     .adm-table th, .adm-table td { padding: 8px 12px; min-height: 48px; vertical-align: middle; }
     .adm-table th { position: sticky; top: var(--header-h); z-index: var(--z-sticky); background: var(--bar); }
+    .adm-table .adm-cell-center .adm-actions { justify-content: center; }
     .adm-table tbody tr { border-bottom: 1px solid var(--border); }
     .adm-table tbody tr:last-child { border-bottom: 0; }
 }

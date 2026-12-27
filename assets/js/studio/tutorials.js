@@ -4,6 +4,7 @@ import { byId, el, icon } from '../core/dom.js';
 import { formatPerson, getLang, t } from '../core/i18n.js';
 import { confirmDanger, openDialog } from '../core/modal.js';
 import { toastSuccess } from '../core/toast.js';
+import { tooltip } from '../core/tooltip.js';
 import { bootAdmin, renderOnLang } from './shell.js';
 import { actionGroup, button, createLoader, dataTable, dateText, emptyState, pagination, runAction, searchField, statusChip } from './ui.js';
 
@@ -89,15 +90,20 @@ function actionsCell(row) {
     const blocked = (open && !mine && !isAdmin) || pending;
 
     const edit = el('a', {
-        className: 'ui-btn ui-btn-ghost adm-btn-compact',
-        text: 'Edit',
-        attrs: { href: `studio/editor.php?achievement_id=${row.achievement_id}` },
-    });
+        className: 'ui-icon-btn',
+        attrs: { href: `studio/editor.php?achievement_id=${row.achievement_id}`, 'aria-label': 'Edit' },
+    }, [icon('ph ph-pencil-simple')]);
+    const remove = el('button', {
+        className: 'ui-icon-btn adm-icon-danger',
+        attrs: { type: 'button', 'aria-label': 'Delete' },
+        on: { click: () => deleteTutorial(row) },
+    }, [icon('ph ph-trash')]);
+    tooltip(edit, () => 'Edit');
+    tooltip(remove, () => 'Delete');
     return actionGroup(
-        blocked ? null : edit,
+        el('div', { className: 'adm-icon-actions' }, [blocked ? null : edit, isAdmin && (row.live || open) ? remove : null]),
         pending && mine ? button('Withdraw', 'ghost', (event) => withdraw(row, event.currentTarget)) : null,
         isAdmin && row.lock ? button('Force Unlock', 'danger', () => forceUnlock(row)) : null,
-        isAdmin && (row.live || open) ? button('Delete', 'danger', () => deleteTutorial(row)) : null,
     );
 }
 
@@ -115,7 +121,7 @@ function renderResults({ items, meta }) {
         { label: t('colLive'), render: liveCell },
         { label: t('colOpenVersion'), render: openCell },
         { label: t('colLock'), render: lockCell },
-        { label: t('colActions'), render: actionsCell },
+        { label: t('colActions'), render: actionsCell, className: 'adm-cell-center', headClassName: 'adm-head-center' },
     ], items);
     const wrap = el('div', { className: 'adm-results' }, [table, pagination(meta, (page) => {
         state.page = page;

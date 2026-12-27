@@ -2,6 +2,7 @@
 import { el, icon, setButtonLoading } from '../core/dom.js';
 import { formatDate, t } from '../core/i18n.js';
 import { toastError } from '../core/toast.js';
+import { hideTooltips } from '../core/tooltip.js';
 
 const STATUS_LABELS = {
     draft: 'statusDraft',
@@ -57,7 +58,7 @@ export async function runAction(trigger, action, onError = null) {
     }
 }
 
-/** columns: [{ label, render(row) => node or text, className }]. On mobile each row becomes label and value pairs. */
+/** columns: [{ label, render(row) => node or text, className (cells), headClassName }]. On mobile each row becomes label and value pairs. */
 export function dataTable(columns, rows) {
     const cell = (column, row) => {
         const value = column.render(row);
@@ -67,7 +68,7 @@ export function dataTable(columns, rows) {
     };
     return el('div', { className: 'adm-table-wrap' }, [
         el('table', { className: 'adm-table' }, [
-            el('thead', {}, [el('tr', {}, columns.map((column) => el('th', { text: column.label, attrs: { scope: 'col' } })))]),
+            el('thead', {}, [el('tr', {}, columns.map((column) => el('th', { className: column.headClassName, text: column.label, attrs: { scope: 'col' } })))]),
             el('tbody', {}, rows.map((row) => el('tr', {}, columns.map((column) => cell(column, row))))),
         ]),
     ]);
@@ -150,10 +151,13 @@ export function createLoader(container) {
     let token = 0;
     return async function load(fetchData, render, { keepContent = false } = {}) {
         const current = ++token;
+        hideTooltips();
         if (!keepContent) container.replaceChildren(skeleton());
         try {
             const data = await fetchData();
-            if (current === token) container.replaceChildren(render(data));
+            if (current !== token) return;
+            hideTooltips();
+            container.replaceChildren(render(data));
         } catch (error) {
             if (current !== token) return;
             container.replaceChildren(el('div', { className: 'ui-empty' }, [

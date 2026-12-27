@@ -20,7 +20,14 @@ export function tooltip(element, getText) {
         placement: 'bottom',
         trigger: 'mouseenter focus',
         touch: ['hold', 400],
+        // The delay can end after the element left the page; its tooltip would then stay open for good.
+        onShow: () => element.isConnected,
     });
     onLangChange(() => instance.setContent(getText()));
     return instance;
+}
+
+/** Closes every open tooltip. Call it before removing elements that may have one, because tippy keeps it on the page. */
+export function hideTooltips() {
+    window.tippy?.hideAll({ duration: 0 });
 }
