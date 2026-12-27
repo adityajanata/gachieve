@@ -85,7 +85,7 @@ export const labels = {
     detectStep2: 'Genshin Impact must run in Borderless mode, not Fullscreen.',
     detectStep3: 'Press the Start Monitor button below this guide, then choose the Genshin Impact window. If the window cannot be read, choose the Entire Screen tab.',
     detectStep4: 'Keep this tab open while you play.',
-    detectPrivacy: 'The screen is read only in your browser. The picture is not sent or stored.',
+    detectPrivacy: 'The screen is read only in your browser. The picture is not sent or stored to Server.',
     detectStarted: 'Detection is running. Have fun!',
     detectStopped: 'Detection stopped. {reason}.',
     detectReason_manual: 'Stopped manually',

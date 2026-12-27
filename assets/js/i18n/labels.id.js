@@ -85,7 +85,7 @@ export const labels = {
     detectStep2: 'Layar Genshin Impact wajib Borderless, jangan Fullscreen.',
     detectStep3: 'Tekan tombol Start Monitor di bawah panduan ini, lalu pilih jendela Genshin Impact. Jika jendelanya tidak terbaca, pilih tab Seluruh Layar / Entire Screen.',
     detectStep4: 'Biarkan tab ini terbuka selama bermain.',
-    detectPrivacy: 'Gambar layar hanya dibaca di browser kamu. Gambarnya tidak dikirim atau disimpan.',
+    detectPrivacy: 'Gambar layar hanya dibaca di browser kamu. Gambarnya tidak dikirim ke Server atau disimpan.',
     detectStarted: 'Deteksi berjalan. Selamat bermain!',
     detectStopped: 'Deteksi berhenti. {reason}.',
     detectReason_manual: 'Dihentikan manual',
