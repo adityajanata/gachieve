@@ -109,7 +109,7 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 
 ### 2.4 Typography
 
-**Poppins** for all interface text (weights 400, 500, 600, 700) and **JetBrains Mono** (400) only in the bulk mark JSON textarea. Both are loaded from Google Fonts with `display=swap`. All numbers use `font-variant-numeric: tabular-nums`.
+**Poppins** for all interface text (weights 400, 500, 600, 700) and **JetBrains Mono** (400) only in the bulk mark JSON textarea. Both are self-hosted (`assets/css/fonts.css`, Latin and Latin Extended) with `font-display: swap`. All numbers use `font-variant-numeric: tabular-nums`.
 
 | Token | Size / line height | Weight | Use |
 | --- | --- | --- | --- |
@@ -331,7 +331,7 @@ Badge art can replace the icons later without changing layout (same 24 / 48 px s
 
 ### 3.11 Icons
 
-- **Phosphor Icons** (web font build from CDN), one family only. Regular weight by default, Fill weight only for "on" states (checked tutorial icon, done seal, active nav item).
+- **Phosphor Icons** 2.1.1 (self-hosted web font with only the icons in use, PRD Decisions Log 85), one family only. Regular weight by default, Fill weight only for "on" states (checked tutorial icon, done seal, active nav item).
 - Sizes 16, 20, 24 and 48 px. Icon-only buttons always have `aria-label`.
 - No hand-drawn SVG icons and no emoji in the interface.
 
@@ -597,7 +597,7 @@ GSAP is the only animation library. Every animation answers "what does this tell
 
 ## 10. Implementation Notes (for later, not code)
 
-- Libraries from CDN with pinned versions and SRI: GSAP, SweetAlert2, Phosphor Icons (web), svg-clouds 1.0.1 (loaded by `core/sky.js` only in light mode), Google Fonts (Poppins, JetBrains Mono). Self-hosted in `assets/js/vendor/`: TinyMCE, and tippy.js 6.3.7 with Popper 2.11.8 (Studio pages only). No CSS framework: the small base reset lives at the top of `assets/css/app.css`.
+- Libraries from CDN with pinned versions and SRI: GSAP, SweetAlert2, svg-clouds 1.0.1 (loaded by `core/sky.js` only in light mode). Fonts and the icon font are self-hosted in `assets/css/fonts/` (PRD Decisions Log 85). Self-hosted in `assets/js/vendor/`: TinyMCE, and tippy.js 6.3.7 with Popper 2.11.8 (Studio pages only). No CSS framework: the small base reset lives at the top of `assets/css/app.css`.
 - Tokens live only in `assets/css/app.css`, and the dark theme switches via `data-theme` on `<html>`.
 - The sky is a `position: fixed` layer on `.ui-page::before`, not `background-attachment: fixed`, which iOS ignores. The living sky (2.9) is a second fixed layer, `.ui-sky`, at the same z-index and inserted before it in the DOM order of `.ui-page`.
 - svg-clouds builds its SVG filter with `crypto.randomUUID`, which exists only on secure origins (https, localhost); elsewhere the day sky shows the gradient alone.

@@ -19,6 +19,18 @@ php includes/cli/validate-data.php
 
 It checks that both files hold the same ids, that `stages` matches the `stageN` keys, and that no id is duplicated. It exits with a non-zero code on any problem.
 
+## Icon font
+
+The site serves only the Phosphor icons its code uses. After adding a new `ph-...` name, check and rebuild on your own machine (never on the server):
+
+```bash
+python includes/cli/build-icons.py --check
+pip install fonttools brotli
+python includes/cli/build-icons.py
+```
+
+Commit `assets/css/icons.css` and the new files in `assets/css/fonts/`.
+
 ## Config keys
 
 Defaults are in `includes/config.php`. `includes/config.local.php` overrides them and is git-ignored.

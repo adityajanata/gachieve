@@ -70,7 +70,7 @@ export async function createEditor({ target, onChange, uploadImage }) {
         toolbar_mode: 'wrap',
         block_formats: 'Paragraph=p; Heading 2=h2; Heading 3=h3; Heading 4=h4; Code block=pre',
         skin: dark ? 'oxide-dark' : 'oxide',
-        content_css: [dark ? 'dark' : 'default', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap'],
+        content_css: [dark ? 'dark' : 'default', new URL('assets/css/fonts.css', document.baseURI).href],
         content_style: contentStyle(),
         document_base_url: document.baseURI,
         relative_urls: false,

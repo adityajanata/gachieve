@@ -16,7 +16,7 @@ require __DIR__ . '/includes/views/public-open.php';
         <?php // Both languages are in the page; app.css shows the one that matches <html lang>, which the ID | EN toggle sets. ?>
         <article class="ui-doc ui-prose ui-lang-block" lang="id">
             <h1>Kebijakan Privasi</h1>
-            <p class="ui-doc-meta">Terakhir diperbarui: 24 Desember 2026</p>
+            <p class="ui-doc-meta">Terakhir diperbarui: 27 Desember 2026</p>
             <p>Gachieve adalah tracker achievement Genshin Impact buatan penggemar. Situs ini tidak berafiliasi dengan HoYoverse. Halaman ini menjelaskan data apa yang kami simpan, untuk apa, dan bagaimana Anda dapat mengatur atau menghapusnya.</p>
 
             <h2>Pengelola dan kontak</h2>
@@ -74,10 +74,10 @@ require __DIR__ . '/includes/views/public-open.php';
             <h2>Layanan pihak ketiga</h2>
             <p>Beberapa bagian situs dimuat dari layanan lain. Seperti permintaan web pada umumnya, layanan tersebut menerima alamat IP dan informasi browser Anda:</p>
             <ul>
-                <li><strong>Google</strong>: Sign in with Google dan Google Fonts (<a href="https://policies.google.com/privacy" rel="noopener">kebijakan privasi Google</a>).</li>
+                <li><strong>Google</strong>: Sign in with Google (<a href="https://policies.google.com/privacy" rel="noopener">kebijakan privasi Google</a>).</li>
                 <li><strong>Cloudflare Web Analytics</strong>: statistik kunjungan secara agregat, tanpa cookie (<a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">kebijakan privasi Cloudflare</a>).</li>
                 <li><strong>YouTube</strong>: video tutorial memakai youtube-nocookie.com dan baru dimuat setelah Anda menekan tombol putar.</li>
-                <li><strong>jsDelivr</strong>: CDN untuk ikon dan pustaka JavaScript (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">kebijakan privasi jsDelivr</a>).</li>
+                <li><strong>jsDelivr</strong>: CDN untuk pustaka JavaScript (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">kebijakan privasi jsDelivr</a>).</li>
             </ul>
 
             <h2>Data teknis dan keamanan</h2>
@@ -105,7 +105,7 @@ require __DIR__ . '/includes/views/public-open.php';
 
         <article class="ui-doc ui-prose ui-lang-block" lang="en">
             <h1>Privacy Policy</h1>
-            <p class="ui-doc-meta">Last updated: 24 December 2026</p>
+            <p class="ui-doc-meta">Last updated: 27 December 2026</p>
             <p>Gachieve is a fan-made Genshin Impact achievement tracker. It is not affiliated with HoYoverse. This page explains what data we keep, why, and how you can manage or delete it.</p>
 
             <h2>Who runs this site</h2>
@@ -163,10 +163,10 @@ require __DIR__ . '/includes/views/public-open.php';
             <h2>Third-party services</h2>
             <p>Some parts of the site load from other services. As with any web request, these services receive your IP address and browser information:</p>
             <ul>
-                <li><strong>Google</strong>: Sign in with Google and Google Fonts (<a href="https://policies.google.com/privacy" rel="noopener">Google privacy policy</a>).</li>
+                <li><strong>Google</strong>: Sign in with Google (<a href="https://policies.google.com/privacy" rel="noopener">Google privacy policy</a>).</li>
                 <li><strong>Cloudflare Web Analytics</strong>: aggregate visit statistics, with no cookies (<a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare privacy policy</a>).</li>
                 <li><strong>YouTube</strong>: tutorial videos use youtube-nocookie.com and load only after you press play.</li>
-                <li><strong>jsDelivr</strong>: CDN for icons and JavaScript libraries (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">jsDelivr privacy policy</a>).</li>
+                <li><strong>jsDelivr</strong>: CDN for JavaScript libraries (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener">jsDelivr privacy policy</a>).</li>
             </ul>
 
             <h2>Technical data and security</h2>
