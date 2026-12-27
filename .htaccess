@@ -44,6 +44,11 @@ AddType application/x-tesseract-model .traineddata
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
 
+    # Site images cache for a year. A changed image needs a new file name or a higher ?v= where it is used.
+    <If "%{REQUEST_URI} =~ m#/assets/img/[^/]+\.(webp|png|svg)$#">
+        Header set Cache-Control "public, max-age=31536000"
+    </If>
+
     # The tracker loads these to render, so crawlers may fetch them, but they never show in search results.
     <If "%{REQUEST_URI} =~ m#/(api|data)/#">
         Header set X-Robots-Tag "noindex"

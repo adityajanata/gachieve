@@ -28,7 +28,7 @@ This document fixes how Gachieve looks, moves and behaves. It holds rules and va
 
 - Footer always shows: "Fan-made project. Not affiliated with HoYoverse.", the About text and links to the privacy policy (4.6), the tutorial hub (4.7) and the category index (4.8). See 4.9.
 - No official game logos, character art, achievement icons or HoYoverse fonts. Visual flavor comes from color, shape and Phosphor icons only.
-- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.png`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73). One game screenshot (`assets/img/detect-example.webp`, UID blurred in the file) shows the achievement banner in the Auto-Detect guide, full width with `--radius-card`, a 1 px `--border` and a caption (PRD Decisions Log 80). One screen recording (`assets/img/select-achievements.mp4`) shows step 1 of the Bulk Mark JSON guide (4.2, PRD Decisions Log 81).
+- **Owner-approved exceptions:** the Primogem currency image (`assets/img/primogem.webp`) marks rewards next to their numbers and is never used as decoration, a logo or a background (see 2.3). The logo (`logo-day.webp`, `logo-night.webp`, also in the favicon and the Apple touch icon) and the footer scenery (`footer-scene-day.webp`, `footer-scene-night.webp`) are artwork the owner approved for the brand and the footer only (PRD Decisions Log 73). One game screenshot (`assets/img/detect-example.webp`, UID blurred in the file) shows the achievement banner in the Auto-Detect guide, full width with `--radius-card`, a 1 px `--border` and a caption (PRD Decisions Log 80). One screen recording (`assets/img/select-achievements.mp4`) shows step 1 of the Bulk Mark JSON guide (4.2, PRD Decisions Log 81).
 
 ---
 
@@ -101,7 +101,7 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 - **Sky blue is the only accent.** It is used the same way on every page, tracker and admin alike.
 - **Done state uses the accent**, not green. A completed row gets an `--accent-soft` tint and a filled accent checkbox.
 - **Semantic colors** (`--danger`, `--warning`) appear only for real states (error, destructive, lock, offline), never as decoration.
-- **The Primogem image is the single documented exception** to the one-accent palette: `assets/img/primogem.png`, 16 px in rows and 20 px in the progress summary, always decorative (`alt=""`) beside its number. The number uses `--text`. There is no gold color token, and gold is never used on buttons, borders or backgrounds.
+- **The Primogem image is the single documented exception** to the one-accent palette: `assets/img/primogem.webp`, 16 px in rows and 20 px in the progress summary, always decorative (`alt=""`) beside its number. The number uses `--text`. There is no gold color token, and gold is never used on buttons, borders or backgrounds.
 - **No pure `#000` or `#fff`**, no glow, no neon, no gradient text, no purple. The owner-approved logo art (1) is the one exception: its own colors and glow stay as drawn.
 - **Shadows are tinted with the sky hue**, never black (see 2.6).
 - **The night sky stays blue, never purple.** Its hue sits around navy so it does not drift into the purple-and-black default.
@@ -314,7 +314,7 @@ Every alert, toast, confirmation and prompt uses SweetAlert2, wrapped once in `a
 ### 3.10 Avatar, badges and account menu
 
 - **Avatar:** 32 px circle with the Google photo; fallback is the first letter of `display_name` on `--accent-soft`.
-- **Account on the tracker under 1024 px:** the header has no avatar or Google button; **Profile** in the bottom navigation (3.14) opens the account menu as a sheet, without its Studio item, or for a Guest a sheet with one sentence and Google's button.
+- **Account on the tracker under 1024 px:** the header has no avatar or Google button; **Profile** in the bottom navigation (3.14) opens the account menu as a sheet, without its Studio item, or for a Guest a sheet with one sentence and Google's button (a `circle-notch` spinner while it loads, or a message when it cannot load; PRD Decisions Log 84).
 - **Account menu** (dropdown on desktop, sheet on mobile): display name with the user's own email under it as a `caption` label in `--text-muted`, top badge, then Profile, My Points (Contributor), Studio (Contributor and Administrator, `pencil-ruler` icon), Settings (Administrator, `gear-six` icon), Sign out.
 - **Names in messages:** a toast or popup that names a person shows "Name (email)" when the viewer may see that email (their own, or any user for an Administrator), and the name alone otherwise (PRD Decisions Log 57).
 - **Contributor badges:** Phosphor icon inside a pill, tinted with a step of the sky scale so tiers stay on-palette:

@@ -37,7 +37,7 @@ require __DIR__ . '/includes/views/public-open.php';
                         <span><?= $escape($group['name']) ?></span>
                         <span class="trk-pub-link-meta">
                             <?= $escape(PublicPage::copy($lang, 'achievementCount', ['count' => PublicPage::formatNumber(count($group['items']), $lang)])) ?>
-                            <img class="ui-primogem" src="assets/img/primogem.png" alt="" width="58" height="58" aria-hidden="true">
+                            <img class="ui-primogem" src="assets/img/primogem.webp" alt="" width="58" height="58" aria-hidden="true">
                             <?= $escape(PublicPage::formatNumber(PublicPage::rewardSum($group['items']), $lang)) ?>
                         </span>
                     </a>

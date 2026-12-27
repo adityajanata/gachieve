@@ -24,7 +24,7 @@ export function icon(classes) {
 export function primogem() {
     return el('img', {
         className: 'ui-primogem',
-        attrs: { src: 'assets/img/primogem.png', alt: '', width: 58, height: 58, decoding: 'async', 'aria-hidden': 'true' },
+        attrs: { src: 'assets/img/primogem.webp', alt: '', width: 58, height: 58, decoding: 'async', 'aria-hidden': 'true' },
     });
 }
 

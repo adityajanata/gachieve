@@ -9,6 +9,9 @@ import { onThemeChange } from '../core/theme.js';
 import { toastError, toastSuccess } from '../core/toast.js';
 
 const MOBILE = '(max-width: 767px)';
+// Under this width the header has no Google button; Profile in the bottom navigation holds it (DESIGN 3.10).
+const HEADER_BUTTON = window.matchMedia('(min-width: 1024px)');
+const GOOGLE_SCRIPT = 'https://accounts.google.com/gsi/client';
 
 /** onSigningOut() is awaited while the session still works; onSignedOut({ deleted }) runs once it is gone. */
 export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
@@ -20,6 +23,7 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
     let topBadge = null;
     // Guest sign-in sheet: where Google's button goes while it is open, and how to close it.
     let guestSheet = null;
+    let googleScript = null;
 
     function avatar(size) {
         return userAvatar({ name: user.display_name, url: user.avatar_url, size });
@@ -65,11 +69,32 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
         }
     }
 
-    function initGoogle() {
-        const google = window.google?.accounts?.id;
-        if (!google || !clientId) return;
-        google.initialize({ client_id: clientId, callback: handleCredential, auto_select: false });
-        renderGoogleButtons();
+    /** Google's script is large, so it loads only when its button is about to show. A failed load can be tried again. */
+    function loadGoogle() {
+        googleScript ??= new Promise((resolve, reject) => {
+            const script = el('script', { attrs: { src: GOOGLE_SCRIPT } });
+            script.addEventListener('load', resolve);
+            script.addEventListener('error', () => {
+                script.remove();
+                googleScript = null;
+                reject(new Error('Google sign-in failed to load'));
+            });
+            document.head.append(script);
+        }).then(() => {
+            window.google.accounts.id.initialize({ client_id: clientId, callback: handleCredential, auto_select: false });
+        });
+        return googleScript;
+    }
+
+    /** The header's button, for a Guest on a screen wide enough to show it. */
+    async function showHeaderSignIn() {
+        if (user || !clientId || !HEADER_BUTTON.matches) return;
+        try {
+            await loadGoogle();
+            renderGoogleButtons();
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     async function signOut() {
@@ -92,7 +117,7 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
         email = null;
         closeMenu?.();
         headerSlot.replaceChildren();
-        renderGoogleButtons();
+        showHeaderSignIn();
         // The server ended the session along with its CSRF token, so the next sign-in needs the new one.
         apiGet('auth', 'csrf').then(({ csrf }) => setCsrf(csrf)).catch(() => {});
     }
@@ -165,10 +190,8 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
         });
     }
 
-    function openGuestSheet() {
-        const slot = el('div', { className: 'ui-account' }, [
-            el('p', { className: 'ui-field-help', text: 'Google sign-in could not load. Check your connection and reload the page.' }),
-        ]);
+    async function openGuestSheet() {
+        const slot = el('div', { className: 'ui-account', attrs: { 'aria-busy': 'true' } }, [icon('ph ph-circle-notch ui-spin')]);
         const close = openDialog({
             title: t('profileTitle'),
             body: el('div', { className: 'ui-profile' }, [el('p', { className: 'ui-field-help', text: t('guestSignIn') }), slot]),
@@ -177,7 +200,18 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
             },
         });
         guestSheet = { slot, close };
-        renderGoogleButtons();
+        try {
+            if (!clientId) throw new Error('No Google client id is configured');
+            await loadGoogle();
+            renderGoogleButtons();
+        } catch (error) {
+            console.error(error);
+            slot.replaceChildren(el('p', {
+                className: 'ui-field-help',
+                text: 'Google sign-in could not load. Check your connection and try again.',
+            }));
+        }
+        slot.removeAttribute('aria-busy');
     }
 
     function openMenu(button) {
@@ -308,14 +342,6 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
         });
     }
 
-    function whenGoogleLoads() {
-        if (window.google?.accounts?.id) {
-            initGoogle();
-            return;
-        }
-        byId('ui-gsi-script')?.addEventListener('load', initGoogle);
-    }
-
     return {
         isSignedIn: () => user !== null,
 
@@ -325,6 +351,12 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
         openPanel() {
             if (user) openMenuSheet(false);
             else openGuestSheet();
+        },
+
+        /** Called once the list is on screen, so Google's script never competes with it. */
+        startHeaderSignIn() {
+            showHeaderSignIn();
+            HEADER_BUTTON.addEventListener('change', showHeaderSignIn);
         },
 
         /** Reads the session. A failure here means Guest mode, so the tracker always works. */
@@ -342,7 +374,6 @@ export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
                 renderSignedIn();
                 loadBadges();
             }
-            whenGoogleLoads();
             onThemeChange(renderGoogleButtons);
             onLangChange(renderGoogleButtons);
             return user;

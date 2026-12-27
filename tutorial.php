@@ -60,7 +60,7 @@ require __DIR__ . '/includes/views/public-open.php';
                 <a class="ui-meta-chip trk-pub-chip-link" href="<?= $escape(PublicPage::categoryPath($lang, $groupId)) ?>"><?= $escape((string) $item['achievementGroupName']) ?></a>
                 <span class="ui-meta-chip">v<?= $escape((string) $item['version']) ?></span>
                 <span class="trk-pub-reward">
-                    <img class="ui-primogem" src="assets/img/primogem.png" alt="" width="58" height="58" aria-hidden="true">
+                    <img class="ui-primogem" src="assets/img/primogem.webp" alt="" width="58" height="58" aria-hidden="true">
                     <?= $escape(PublicPage::formatNumber(PublicPage::rewardTotal($item), $lang)) ?>
                 </span>
             </p>

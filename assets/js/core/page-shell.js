@@ -35,6 +35,8 @@ function initLangSwaps() {
 }
 
 export function initPageShell() {
+    // Loaded without blocking the first paint (head.php).
+    byId('ui-swal-styles').media = 'all';
     applyLabels();
     initTheme(byId('ui-theme-toggle'));
     initSky();

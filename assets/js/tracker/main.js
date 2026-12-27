@@ -391,4 +391,4 @@ onStoredChange('progress', () => {
     progress.reloadLocal();
     if (catalog) list.syncAll(refreshCounts());
 });
-loadData();
+loadData().finally(account.startHeaderSignIn);

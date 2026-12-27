@@ -8,6 +8,9 @@ require __DIR__ . '/includes/bootstrap.php';
 $tagline = 'Genshin Achievement Tracker';
 $pageTitle = $tagline . ' | ' . Config::get('app.name');
 $pageDescription = 'Lacak semua achievement Genshin Impact kamu, tandai beberapa sekaligus, dan baca tutorial cara dapetinnya. Gratis, bisa dipakai tanpa akun.';
+$appJsonLd = PublicPage::appJsonLd($tagline, $pageDescription);
+$pageJsonLd = $appJsonLd === null ? [] : [$appJsonLd];
+$pageModule = 'assets/js/tracker/main.js';
 
 // Read by header.php: the Auto-Detect button exists only while an Administrator has the feature on (Decisions Log 78).
 $detectionEnabled = FeatureService::isEnabled(FeatureService::ACHIEVEMENT_DETECTION);
@@ -40,14 +43,14 @@ require __DIR__ . '/includes/views/head.php';
 
         <section id="trk-summary" class="trk-summary" data-i18n-aria="progressSummary">
             <div id="trk-summary-all" class="trk-summary-panel">
-                <h2 class="trk-summary-title" hidden></h2>
+                <h2 class="trk-summary-title" hidden>Semua achievement</h2>
                 <div class="trk-summary-pct">
                     <span class="trk-summary-percent ui-text-display ui-skeleton-text">&nbsp;&nbsp;&nbsp;&nbsp;</span>
                     <p class="trk-summary-count ui-skeleton-text">&nbsp;</p>
                 </div>
                 <div class="trk-progress-track"><div class="trk-summary-bar trk-progress-fill"></div></div>
                 <p class="trk-summary-primo">
-                    <img class="ui-primogem" src="assets/img/primogem.png" alt="" width="58" height="58" aria-hidden="true">
+                    <img class="ui-primogem" src="assets/img/primogem.webp" alt="" width="58" height="58" aria-hidden="true">
                     <span class="trk-summary-reward ui-text-h3 ui-skeleton-text">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
                 </p>
             </div>
@@ -90,6 +93,6 @@ require __DIR__ . '/includes/views/head.php';
     <?php require __DIR__ . '/includes/views/bottom-nav.php'; ?>
 </div>
 <div id="ui-live" class="ui-sr-only" aria-live="polite"></div>
-<script type="module" src="assets/js/tracker/main.js"></script>
+<script type="module" src="<?= $pageModule ?>"></script>
 </body>
 </html>

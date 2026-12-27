@@ -66,7 +66,7 @@ require __DIR__ . '/includes/views/public-open.php';
                         <span class="ui-meta-chip"><?= $escape(PublicPage::copy($lang, 'hidden')) ?></span>
                         <?php endif; ?>
                         <span class="trk-pub-reward">
-                            <img class="ui-primogem" src="assets/img/primogem.png" alt="" width="58" height="58" aria-hidden="true">
+                            <img class="ui-primogem" src="assets/img/primogem.webp" alt="" width="58" height="58" aria-hidden="true">
                             <?= $escape(PublicPage::formatNumber(PublicPage::rewardTotal($item), $lang)) ?>
                         </span>
                         <?php if (isset($tutorials[$achievementId])): ?>

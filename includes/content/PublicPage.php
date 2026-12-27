@@ -329,6 +329,33 @@ final class PublicPage
     }
 
     /**
+     * WebApplication structured data for the tracker. Null while app.url is not set.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function appJsonLd(string $tagline, string $description): ?array
+    {
+        $url = self::absolute('');
+        if ($url === '') {
+            return null;
+        }
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebApplication',
+            'name' => (string) Config::get('app.name'),
+            'alternateName' => $tagline,
+            'url' => $url,
+            'description' => $description,
+            'applicationCategory' => 'GameApplication',
+            'operatingSystem' => 'Any',
+            'browserRequirements' => 'Requires JavaScript',
+            'inLanguage' => AchievementCatalog::LANGS,
+            'isAccessibleForFree' => true,
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'IDR'],
+        ];
+    }
+
+    /**
      * Article structured data for one tutorial. Null while app.url is not set.
      *
      * @param array<string, mixed> $tutorial TutorialService::getLive()
