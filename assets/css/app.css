@@ -63,6 +63,11 @@
     --shadow-lg: 0 24px 64px rgb(7 60 100 / 0.18);
     --backdrop: rgb(10 21 32 / 0.45);
 
+    /* The image viewer is dark in both themes, so a picture looks the same in each (DESIGN 3.16). */
+    --viewer-bg: rgb(10 21 32 / 0.97);
+    --viewer-control: rgb(10 21 32 / 0.6);
+    --viewer-text: #E8F0FF;
+
     --z-sky: -1;
     --z-sticky: 30;
     --z-overlay: 40;
@@ -776,11 +781,27 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .ui-prose strong, .ui-prose b { font-weight: 600; }
 .ui-prose a { color: var(--accent); text-decoration: underline; }
 .ui-prose img { display: block; max-width: 100%; height: auto; margin: 16px 0; border-radius: var(--radius-card); }
+.ui-prose img[role="button"] { cursor: zoom-in; }
 .ui-prose blockquote { margin: 16px 0; padding-left: 16px; border-left: 3px solid var(--accent); color: var(--text-muted); }
 .ui-prose code, .ui-prose pre { border-radius: var(--radius-check); background: var(--surface-muted); font-size: 14px; }
 .ui-prose code { padding: 0 4px; }
 .ui-prose pre { padding: 12px; overflow-x: auto; white-space: pre-wrap; }
 .ui-prose pre code { padding: 0; background: none; }
+/* Image viewer (core/image-viewer.js). photoswipe.css loads after this file, so these selectors are stronger than its own. */
+.ui-viewer.pswp { --pswp-bg: var(--viewer-bg); --pswp-placeholder-bg: transparent; --pswp-root-z-index: var(--z-modal); --pswp-icon-color: var(--viewer-text); --pswp-icon-color-secondary: var(--viewer-bg); color: var(--viewer-text); }
+.ui-viewer .pswp__top-bar { gap: 4px; height: 60px; padding: 8px; }
+.ui-viewer .pswp__button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; border-radius: var(--radius-pill); background: var(--viewer-control); color: var(--viewer-text); font-size: 24px; opacity: 1; }
+.ui-viewer .pswp__button:focus-visible { outline: 2px solid var(--viewer-text); outline-offset: 2px; }
+.ui-viewer .pswp__button--arrow { margin-top: -22px; }
+.ui-viewer .pswp__button--arrow--prev { left: 8px; }
+.ui-viewer .pswp__button--arrow--next { right: 8px; }
+.ui-viewer .pswp__button--arrow:disabled, .ui-viewer.pswp--one-slide .pswp__button--arrow { display: none; }
+.ui-viewer .ph-magnifying-glass-minus, .ui-viewer.pswp--zoomed-in .ph-magnifying-glass-plus { display: none; }
+.ui-viewer.pswp--zoomed-in .ph-magnifying-glass-minus { display: block; }
+.ui-viewer .pswp__counter { height: 44px; margin: 0; padding: 0 16px; border-radius: var(--radius-pill); background: var(--viewer-control); line-height: 44px; text-shadow: none; font-variant-numeric: tabular-nums; opacity: 1; }
+.ui-viewer .pswp__preloader { display: flex; align-items: center; width: 44px; height: 44px; visibility: hidden; }
+.ui-viewer .pswp__preloader--active { visibility: visible; }
+
 /* Tutorial credit (DESIGN 4.3): Published by, and Last edit by on the right once the tutorial was edited. Stacks on phones. */
 .ui-credit { display: grid; margin: 0 0 16px; border: 1px solid var(--border); border-radius: var(--radius-card); }
 .ui-credit-person { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 16px; }

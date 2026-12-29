@@ -1,6 +1,7 @@
 // Renders a tutorial's content for one language (DESIGN 4.3). The tracker modal, the Preview and Approvals all use it.
 import { el, icon } from './dom.js';
 import { t } from './i18n.js';
+import { wireImages } from './image-viewer.js';
 
 function note(text) {
     return el('p', { className: 'ui-note', text });
@@ -54,7 +55,9 @@ export function wireVideoFacades(root = document) {
 /** body_html is sanitized by the server on save and on read. DOMParser never runs scripts while parsing. */
 function prose(html) {
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    return el('div', { className: 'ui-prose' }, [...parsed.body.childNodes].map((node) => document.adoptNode(node)));
+    const body = el('div', { className: 'ui-prose' }, [...parsed.body.childNodes].map((node) => document.adoptNode(node)));
+    wireImages(body);
+    return body;
 }
 
 /** A single video shows in both languages, with a note saying which language it is in (PRD 5.5). */

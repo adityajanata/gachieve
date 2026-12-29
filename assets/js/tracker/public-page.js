@@ -2,6 +2,7 @@
 // The server renders the content in that language, so the ID | EN toggle moves to the same page in the other one.
 import { wireAvatars } from '../core/avatar.js';
 import { formatDateTime, onLangChange, setLang } from '../core/i18n.js';
+import { wireImages } from '../core/image-viewer.js';
 import { initPageShell } from '../core/page-shell.js';
 import { wireVideoFacades } from '../core/tutorial-view.js';
 import { countTutorialView } from '../core/tutorial-views.js';
@@ -18,6 +19,7 @@ document.querySelectorAll('time[data-local-time]').forEach((node) => {
 });
 wireAvatars();
 wireVideoFacades();
+document.querySelectorAll('.ui-tutorial .ui-prose').forEach(wireImages);
 
 // Only the tutorial page names its achievement; hubs, categories and the not found page are not counted.
 const tutorial = document.querySelector('[data-tutorial-id]');

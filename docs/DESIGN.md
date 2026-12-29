@@ -377,6 +377,13 @@ Badge art can replace the icons later without changing layout (same 24 / 48 px s
   - The account's list loads each time the modal opens (a skeleton row while there is nothing to show yet). Warning banners (3.9) say when it could not load and how many entries are not saved to the account yet.
 - **Stop toast:** info toast "Deteksi berhenti. {alasan}.", for example "Deteksi berhenti. Dihentikan manual."
 
+### 3.16 Image viewer
+
+- `core/image-viewer.js` with PhotoSwipe (PRD Decisions Log 89): the images of a tutorial body show the `zoom-in` cursor, take focus as buttons ("Enlarge image: {alt}") and open full screen on layer 50, above the tutorial modal.
+- Dark in both themes: `--viewer-bg` (`rgb(10 21 32 / 0.97)`), text and icons `--viewer-text` (`#E8F0FF`), controls on `--viewer-control` (`rgb(10 21 32 / 0.6)`) so they stay readable over a bright image.
+- Controls: 44 px round buttons, Zoom (`magnifying-glass-plus`, `magnifying-glass-minus` while zoomed) and Close (`x`) at the top right, Previous and Next (`caret-left`, `caret-right`) at the sides, and "1 / 3" at the top left. With one image the count and the arrows are left out; on touch screens the arrows are hidden and a swipe changes the image.
+- The wheel zooms toward the pointer; click or double tap zooms in and out; a click beside the image, a vertical drag, Close or `Esc` closes it. Focus stays inside and returns to the image that opened it. Arrow keys change the image.
+
 ---
 
 ## 4. Page Layouts
@@ -463,7 +470,7 @@ Numbers in the sketches below are examples only.
 - Language note when needed (viewer language has no text, or the only video is in the other language), as an inline banner in `--surface-muted`.
 - Video: 16:9 facade with the YouTube thumbnail and a large play button; the iframe (`youtube-nocookie.com`) loads only after a tap. Rounded `--radius-card`.
 - Video credit: under the player, at the left, 4 px below it, a `figcaption` "Video oleh" / "Video by" plus the channel name: `caption` (12 / 16, 500) in `--text-muted`, the name in 600 `--accent` (`--accent-strong` and underline on hover), linking to the channel in a new tab, 44 px tall hit area. Left out when the channel is unknown (PRD Decisions Log 74). The public tutorial page (4.7) shows the same.
-- Body: sanitized HTML with prose styles (headings, lists, quotes with an accent left border, images max width 100% with `--radius-card`, links in `--accent`).
+- Body: sanitized HTML with prose styles (headings, lists, quotes with an accent left border, images max width 100% with `--radius-card` that open in the image viewer (3.16), links in `--accent`).
 - No tutorial: empty state "Tutorial untuk achievement ini belum tersedia." plus, for Contributors, **Write Tutorial**.
 - Under the body, **Open Page** (ghost, `arrow-square-out` icon) opens the tutorial's public page (4.7).
 
@@ -560,10 +567,11 @@ GSAP is the only animation library. Every animation answers "what does this tell
 | Progress summary sticks or returns | Every part travels and scales from its old place to its new one, and the panel background resizes (`morph`) | State change |
 | Rows appearing (load more) | Fade in, 20 ms stagger, max 12 animated rows per batch | Continuity |
 
+| Image viewer | Fade in and out (`enter` / `exit`), zoom in 260 ms (PhotoSwipe's CSS transitions, 3.16) | State change |
 | Living sky | Stars twinkle, clouds drift (CSS keyframes, see 2.9) | Atmosphere: the owner-approved exception to "every animation is feedback" |
 
 - **Not animated:** page load hero effects, hover floats, parallax, infinite loops (except the skeleton shimmer and the living sky in 2.9), marquee, confetti.
-- GSAP drives every animation in the table except the living sky, whose endless loops run as CSS keyframes so they cost no script time.
+- GSAP drives every animation in the table except the image viewer, which PhotoSwipe animates, and the living sky, whose endless loops run as CSS keyframes so they cost no script time.
 - Only `transform` and `opacity` animate. One exception: the summary's panel background, an empty element, animates `width` and `height` in the morph, with its color and corners as CSS transitions, so its round corners are not stretched.
 - **Reduced motion:** `gsap.matchMedia()` with `(prefers-reduced-motion: reduce)` turns every animation above into an instant change; the skeleton shimmer becomes static, and the stars and clouds stand still (CSS `prefers-reduced-motion`).
 - No `scroll` event listeners; lazy loading uses IntersectionObserver.
@@ -610,7 +618,7 @@ GSAP is the only animation library. Every animation answers "what does this tell
 
 ## 10. Implementation Notes (for later, not code)
 
-- Libraries from CDN with pinned versions and SRI: GSAP, SweetAlert2, svg-clouds 1.0.1 (loaded by `core/sky.js` only in light mode). Fonts and the icon font are self-hosted in `assets/css/fonts/` (PRD Decisions Log 85). Self-hosted in `assets/js/vendor/`: TinyMCE, and tippy.js 6.3.7 with Popper 2.11.8 (Studio pages only). No CSS framework: the small base reset lives at the top of `assets/css/app.css`.
+- Libraries from CDN with pinned versions and SRI: GSAP, SweetAlert2, svg-clouds 1.0.1 (loaded by `core/sky.js` only in light mode). Fonts and the icon font are self-hosted in `assets/css/fonts/` (PRD Decisions Log 85). Self-hosted in `assets/js/vendor/`: TinyMCE, and tippy.js 6.3.7 with Popper 2.11.8 (Studio pages only), and PhotoSwipe 5.4.4 (loaded on the first click on a tutorial image). No CSS framework: the small base reset lives at the top of `assets/css/app.css`.
 - Tokens live only in `assets/css/app.css`, and the dark theme switches via `data-theme` on `<html>`.
 - The sky is a `position: fixed` layer on `.ui-page::before`, not `background-attachment: fixed`, which iOS ignores. The living sky (2.9) is a second fixed layer, `.ui-sky`, at the same z-index and inserted before it in the DOM order of `.ui-page`.
 - svg-clouds builds its SVG filter with `crypto.randomUUID`, which exists only on secure origins (https, localhost); elsewhere the day sky shows the gradient alone.

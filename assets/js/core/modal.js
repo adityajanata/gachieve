@@ -258,6 +258,8 @@ export function openDialog({ title, subtitle, body, footer, kind = 'modal', onCl
     function onKeydown(event) {
         // A confirmation popup above this dialog handles its own keys.
         if (event.target.closest?.('.swal2-container')) return;
+        // So does the image viewer (core/image-viewer.js): Esc closes the image, not the tutorial under it.
+        if (document.querySelector('.ui-viewer')) return;
         if (event.key === 'Escape') {
             close();
             return;

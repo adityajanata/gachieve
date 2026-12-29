@@ -38,7 +38,7 @@ def used_icons():
         relative = path.relative_to(ROOT).as_posix()
         if relative.startswith(SKIPPED):
             continue
-        for name in re.findall(r'(?<![\w-])ph-[a-z][a-z0-9-]*[a-z0-9]', path.read_text(encoding='utf-8')):
+        for name in re.findall(r'(?<![\w-])ph-[a-z](?:[a-z0-9-]*[a-z0-9])?', path.read_text(encoding='utf-8')):
             if name not in NOT_ICONS:
                 names.setdefault(name, relative)
     return names
