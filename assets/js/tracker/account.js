@@ -13,8 +13,8 @@ const MOBILE = '(max-width: 767px)';
 const HEADER_BUTTON = window.matchMedia('(min-width: 1024px)');
 const GOOGLE_SCRIPT = 'https://accounts.google.com/gsi/client';
 
-/** onSigningOut() is awaited while the session still works; onSignedOut({ deleted }) runs once it is gone. */
-export function createAccount({ onSignedIn, onSigningOut, onSignedOut }) {
+/** onSigningOut(), only for pages that need it, is awaited while the session still works; onSignedOut({ deleted }) runs once it is gone. */
+export function createAccount({ onSignedIn, onSigningOut = () => {}, onSignedOut }) {
     const headerSlot = byId('ui-account-slot');
     const clientId = document.body.dataset.googleClientId;
     let user = null;
