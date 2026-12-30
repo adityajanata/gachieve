@@ -132,7 +132,8 @@ Opened from a "Bulk Mark" button. Two input modes, both followed by a mandatory 
 
 - `stage` means "mark up to this stage", consistent with dependent stages.
 - The format itself is validated first: JSON syntax, required keys, `stage` is an integer within the achievement's stage count. Errors point to the exact item.
-- A sample format button fills the textarea with the example above.
+- An AI answer can be pasted whole: the JSON arrays are taken out of the text around them, several arrays are joined, and a comma after the last item is accepted. JSON that is cut off or broken refuses the whole input (Decisions Log 90).
+- A sample format button fills the textarea with the example above. It shows only while the textarea is empty.
 
 **Inquiry step (no data is changed here)**
 
@@ -141,14 +142,15 @@ After the user submits input, the system checks it and shows a report:
 | Result | Meaning |
 | --- | --- |
 | Found | Matches exactly one achievement (and a valid stage in Mode B) |
-| Not found | No achievement has that name; each missing name is listed |
+| Suggested | No achievement has that name, but up to 3 have a similar one; the user picks one or none |
+| Not found | No achievement has that name or a similar one; each missing name is listed |
 | Ambiguous | More than one achievement matches; the user picks one |
 | Invalid format | Mode B only: malformed JSON or bad `stage`; shows where |
 | Already done | Found, but already marked; skipped on apply |
 
-- Matching is case-insensitive, trims spaces, and normalizes quotes. It uses the active language first, then the other language as a fallback.
+- Matching is case-insensitive, trims spaces, and normalizes quotes. It uses the active language first, then the other language as a fallback. A name that differs only in punctuation still matches; one with a typo, or a stage title, becomes a suggestion.
 - The user can fix the input and re-run the inquiry as many times as needed.
-- **Apply** only processes Found items. Not found and invalid items are never silently dropped; they stay visible in the report and can be copied.
+- **Apply** only processes Found items and the choices the user made. Everything else is never silently dropped: it stays visible in the report, and after Apply it stays in the input. If saving fails, the input and the report stay as they were.
 - The last bulk action can be undone. Undo removes only what that action added, and a stage stays when a later stage of the same achievement is still done, because stages are dependent.
 
 **Limits and where it runs**
@@ -398,7 +400,8 @@ genshin-achievements/
 │   │                      controls and the footer's ID | EN text swap, shared by every page)
 │   │   ├── i18n/              labels.id.js, labels.en.js (content labels only)
 │   │   ├── tracker/           catalog.js, search.js, progress.js, cards.js,
-│   │   │                      bulk-mark.js, bulk-inquiry.js, backup.js, account.js,
+│   │   │                      bulk-mark.js, bulk-inquiry.js, bulk-json.js, name-match.js (similar names,
+│   │   │                      shared by bulk mark and detection), backup.js, account.js,
 │   │   │                      filters.js, category-nav.js, bottom-nav.js, summary.js,
 │   │   │                      tutorial-modal.js, main.js, privacy.js (privacy page wiring),
 │   │   │                      public-page.js (tutorial and category pages, hub and index),
@@ -550,6 +553,7 @@ No open questions remain. Decisions taken:
 87. The progress summary stays in view (M2). Scrolled past, it sticks under the header in a small one-line form and morphs between the two forms, so progress is visible while marking. On phones with a narrowed list only the narrowed panel shows. From 1024 px the filter bar and the sidebar stick 48 px lower to make room. The panel background animates its real size, an owner-approved exception to the transform and opacity rule; reduced motion switches forms at once (DESIGN 3.6, 6).
 88. Analytics page (M4, M5; extends 65). A Studio page for Administrators shows how often tutorials are opened and how good each page is for search. **Views:** both the How To Achieve modal on the tracker and the public tutorial page count, kept apart by place and by language. The browser sends `tutorials.view` once the tutorial is on screen; `tutorials.get` stays free of side effects. A visitor counts once per 5 minutes (`analytics.view_window_seconds`) for each tutorial and language, whatever the place, so **Open Page** right after the modal is one view and the other language is another. The window starts at the counted view and later opens do not extend it. The server recognizes a visitor by a SHA-256 hash of IP, browser (user agent), tutorial and language in `rate_limits`, purged like the other counters; two people with the same IP and browser version can count as one. Not counted: signed-in Contributors and Administrators, known bots, and achievements without a live tutorial. Migration `0006_tutorial_views.sql` adds `tutorial_views`, one counter per tutorial, language, place and UTC day, with nothing personal in it; run it before deploying the code. Views stay when a tutorial is deleted and still count in the totals. The page shows the last 7, 30 or 90 days, or a custom period of at most 366 days. **CSRF exception:** `tutorials.view` is the one POST without a token. It acts for no account, and a token would give every reader of a public page a session cookie and a session file for 30 days. The server checks that the request comes from this site (`Sec-Fetch-Site`, or `Origin` when that is missing) and answers `FORBIDDEN` otherwise. **SEO rating:** `SeoCheck` rates each language of a live tutorial as good, fair or poor, with the reasons: no content in that language, words (under 50 poor, under 100 fair), a meta description under 70 characters, no heading, an image without alt text. It judges the page, not its position in Google; rankings, clicks and keywords would need Google Search Console. Title length is not rated, because long titles are accepted (82). The privacy page is updated (67).
 89. Tutorial images open in a full-screen viewer (M4, M5). A click, or Enter on a focused image, opens it with PhotoSwipe 5.4.4 (MIT), self-hosted in `assets/js/vendor/photoswipe-5.4.4/` and called only through `core/image-viewer.js`. The mouse wheel zooms toward the pointer, a drag moves the zoomed image, and touch screens use pinch and double tap. The images of one tutorial body form one set with previous and next. It works in the tracker modal, the public tutorial page, the Studio Preview and Approvals; an image inside a link keeps its link. The library and its CSS load on the first click, so pages do not get heavier. Esc closes the image only, never the tutorial under it. PhotoSwipe's own CSS transitions run the viewer, an owner-approved exception to "GSAP only" (37); they are off under reduced motion. No change to the database, the API or the CSP. The same work fixed `build-icons.py`, which skipped icons with a one-letter name, so `ph-x` was missing from the icon font of 85 (DESIGN 3.16).
+90. Bulk Mark forgives its input (M2). An AI answer can be pasted whole, with its code fence, text around the JSON, several arrays or a comma after the last item; before, any of these gave "Invalid JSON.". Cut-off or broken JSON still refuses everything, so a partly copied answer never looks complete. A name that differs only in punctuation counts as found. A name with a typo, or a stage title, gets up to 3 suggestions in a group of its own, and nothing is marked until the user picks one. The matcher is the one detection uses (78), moved to `tracker/name-match.js` and shared. **Apply** closes the drawer only once the save worked. Items that were not found, invalid or left without a choice stay in the input, and the toast says how many. **Use sample** shows only while the input is empty, because it replaces it. The AI prompt asks for the JSON alone. No change to the API or the database (DESIGN 4.2).
 
 ## 12. Milestones
 

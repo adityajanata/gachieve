@@ -1,8 +1,14 @@
 // Bulk mark Inquiry (PRD 5.6): reads the input and reports what would change. It never writes progress and has no DOM.
+import { formatJsonItems, parseJsonItems } from './bulk-json.js';
+import { cleanName, keysNamed, matchName } from './name-match.js';
 import { normalize } from './search.js';
 
 export const MODE_NAME = 'name';
 export const MODE_JSON = 'json';
+
+const MAX_SUGGESTIONS = 3;
+/** Looking for similar names takes milliseconds per name, so a long list hands the page back to the browser this often. */
+const WORK_SLICE_MS = 40;
 
 const nameIndexes = new WeakMap();
 
@@ -24,86 +30,41 @@ function nameIndex(catalog) {
 function parseNameLines(text) {
     const entries = [];
     text.split(/\r?\n/).forEach((line, position) => {
-        if (line.trim()) entries.push({ line: position + 1, input: line.trim(), stage: null });
+        const input = line.trim();
+        if (input) entries.push({ line: position + 1, order: position, raw: input, input, stage: null });
     });
     return { entries, invalid: [] };
 }
 
-/** The line where each top-level array value starts, so a bad item can be pointed at exactly. */
-function arrayValueLines(text) {
-    const lines = [];
-    let line = 1;
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    let expectValue = false;
-    for (const char of text) {
-        if (char === '\n') line++;
-        if (inString) {
-            if (escaped) escaped = false;
-            else if (char === '\\') escaped = true;
-            else if (char === '"') inString = false;
-            continue;
-        }
-        if (/\s/.test(char)) continue;
-        if (depth === 1 && expectValue) {
-            if (char !== ']') lines.push(line);
-            expectValue = false;
-        }
-        if (char === '"') {
-            inString = true;
-        } else if (char === '[' || char === '{') {
-            depth++;
-            if (depth === 1) expectValue = true;
-        } else if (char === ']' || char === '}') {
-            depth--;
-        } else if (char === ',' && depth === 1) {
-            expectValue = true;
+/** Achievements with this name: written exactly first, then with other punctuation, each in the active language first. */
+function itemsNamed(input, catalogs) {
+    const lookups = [
+        (catalog) => (nameIndex(catalog).get(matchKey(input)) ?? []).map((item) => item.key),
+        (catalog) => keysNamed(cleanName(input), catalog),
+    ];
+    for (const lookup of lookups) {
+        for (const catalog of catalogs) {
+            const keys = lookup(catalog);
+            if (keys.length > 0) return keys.map((key) => catalogs[0].itemByKey.get(key));
         }
     }
-    return lines;
+    return [];
 }
 
-function syntaxErrorLine(error, text) {
-    const lineMatch = /line (\d+)/.exec(error.message);
-    if (lineMatch) return Number(lineMatch[1]);
-    const positionMatch = /position (\d+)/.exec(error.message);
-    return positionMatch ? text.slice(0, Number(positionMatch[1])).split('\n').length : null;
+/** Similar names, as choices the user has to confirm. A stage title stands for the achievement up to that stage. */
+function suggestionsFor(entry, catalogs) {
+    const cleaned = cleanName(entry.input);
+    if (!cleaned) return [];
+    return matchName(cleaned, catalogs)
+        .map(({ key, stageIndex }) => ({
+            item: catalogs[0].itemByKey.get(key),
+            stage: entry.stage ?? (stageIndex === null ? null : stageIndex + 1),
+        }))
+        .filter(({ item, stage }) => stage === null || stage <= item.stages.length)
+        .slice(0, MAX_SUGGESTIONS);
 }
 
-function parseJsonItems(text) {
-    let parsed;
-    try {
-        parsed = JSON.parse(text);
-    } catch (error) {
-        return { entries: [], invalid: [{ line: syntaxErrorLine(error, text), message: 'Invalid JSON.' }] };
-    }
-    if (!Array.isArray(parsed)) {
-        return { entries: [], invalid: [{ line: 1, message: 'The JSON must be an array of items.' }] };
-    }
-
-    const lines = arrayValueLines(text);
-    const entries = [];
-    const invalid = [];
-    parsed.forEach((item, position) => {
-        const line = lines[position] ?? null;
-        const label = `Item ${position + 1}`;
-        if (item === null || typeof item !== 'object' || Array.isArray(item)) {
-            invalid.push({ line, message: `${label}: must be an object with name and stage.` });
-        } else if (typeof item.name !== 'string' || !item.name.trim()) {
-            invalid.push({ line, message: `${label}: name must be a non-empty text.` });
-        } else if (!Number.isInteger(item.stage) || item.stage < 1) {
-            invalid.push({ line, message: `${label}: stage must be a whole number from 1.` });
-        } else {
-            entries.push({ line, input: item.name.trim(), stage: item.stage, label });
-        }
-    });
-    return { entries, invalid };
-}
-
-function matchesIn(catalog, key, activeCatalog) {
-    return (nameIndex(catalog).get(key) ?? []).map((item) => activeCatalog.itemByKey.get(item.key));
-}
+const nextTask = () => new Promise((resolve) => { setTimeout(resolve); });
 
 /**
  * Matching uses the active language first, then the other language.
@@ -111,7 +72,9 @@ function matchesIn(catalog, key, activeCatalog) {
  */
 export async function runInquiry({ mode, text, catalog, loadOther, progress, maxItems }) {
     const { entries, invalid } = mode === MODE_JSON ? parseJsonItems(text) : parseNameLines(text);
-    const report = { found: [], alreadyDone: [], ambiguous: [], notFound: [], invalid, fallbackFailed: false, tooMany: false };
+    const report = {
+        mode, found: [], alreadyDone: [], ambiguous: [], suggested: [], notFound: [], invalid, fallbackFailed: false, tooMany: false,
+    };
 
     if (entries.length + invalid.length > maxItems) {
         report.tooMany = true;
@@ -119,37 +82,40 @@ export async function runInquiry({ mode, text, catalog, loadOther, progress, max
         return report;
     }
 
-    let other = null;
-    const needsOther = entries.some((entry) => !nameIndex(catalog).has(matchKey(entry.input)));
-    if (needsOther) {
+    const catalogs = [catalog];
+    if (entries.some((entry) => itemsNamed(entry.input, catalogs).length === 0)) {
         try {
-            other = await loadOther();
+            catalogs.push(await loadOther());
         } catch {
             report.fallbackFailed = true;
         }
     }
 
+    let sliceStart = performance.now();
     for (const entry of entries) {
-        const key = matchKey(entry.input);
-        let candidates = matchesIn(catalog, key, catalog);
-        if (candidates.length === 0 && other) candidates = matchesIn(other, key, catalog);
+        const candidates = itemsNamed(entry.input, catalogs);
 
         if (candidates.length === 0) {
-            report.notFound.push({ line: entry.line, input: entry.input });
+            if (performance.now() - sliceStart > WORK_SLICE_MS) {
+                await nextTask();
+                sliceStart = performance.now();
+            }
+            const suggestions = suggestionsFor(entry, catalogs);
+            if (suggestions.length > 0) report.suggested.push({ ...entry, candidates: suggestions, choice: null });
+            else report.notFound.push(entry);
             continue;
         }
 
         const fitting = entry.stage === null ? candidates : candidates.filter((item) => entry.stage <= item.stages.length);
         if (fitting.length === 0) {
             const most = Math.max(...candidates.map((item) => item.stages.length));
-            report.invalid.push({ line: entry.line, message: `${entry.label}: stage must be from 1 to ${most} for "${entry.input}".` });
+            report.invalid.push({ ...entry, message: `${entry.label}: stage must be from 1 to ${most} for "${entry.input}".` });
         } else if (fitting.length > 1) {
-            report.ambiguous.push({ line: entry.line, input: entry.input, stage: entry.stage, candidates: fitting, choice: null });
+            report.ambiguous.push({ ...entry, candidates: fitting.map((item) => ({ item, stage: entry.stage })), choice: null });
         } else {
             const item = fitting[0];
-            const result = { line: entry.line, input: entry.input, stage: entry.stage, item };
             const pending = progress.missingStages(item, entry.stage ?? item.stages.length);
-            (pending.length > 0 ? report.found : report.alreadyDone).push(result);
+            (pending.length > 0 ? report.found : report.alreadyDone).push({ ...entry, item });
         }
     }
 
@@ -160,10 +126,18 @@ export async function runInquiry({ mode, text, catalog, loadOther, progress, max
 /** Stage ids that Apply would add. Not found and invalid entries are never part of it. */
 export function stageIdsToApply(report, progress) {
     const ids = new Set();
-    const add = (item, stage) => progress.missingStages(item, stage ?? item.stages.length).forEach((id) => ids.add(id));
-    report.found.forEach((entry) => add(entry.item, entry.stage));
-    report.ambiguous.forEach((entry) => {
-        if (entry.choice) add(entry.choice, entry.stage);
+    const add = ({ item, stage }) => progress.missingStages(item, stage ?? item.stages.length).forEach((id) => ids.add(id));
+    report.found.forEach(add);
+    [...report.ambiguous, ...report.suggested].forEach((entry) => {
+        if (entry.choice) add(entry.choice);
     });
     return [...ids];
+}
+
+/** What Apply leaves behind, in the order and format it was entered: { count, text }. */
+export function unresolvedInput(report) {
+    const open = [...report.ambiguous, ...report.suggested].filter((entry) => !entry.choice);
+    const raws = [...open, ...report.notFound, ...report.invalid].sort((a, b) => a.order - b.order).map((entry) => entry.raw);
+    if (raws.length === 0) return { count: 0, text: '' };
+    return { count: raws.length, text: report.mode === MODE_JSON ? formatJsonItems(raws) : raws.join('\n') };
 }

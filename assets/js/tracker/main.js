@@ -128,15 +128,21 @@ function reportSaveError(error, fallback) {
     toastError(error.code === 'RATE_LIMITED' || error.code === 'INVALID_STATE' ? error.message : fallback);
 }
 
-async function applyBulk(stageIds) {
+/** Returns whether it was saved. leftCount is how many Bulk Mark items could not be applied and stay in its input. */
+async function applyBulk(stageIds, leftCount = 0) {
     try {
         await progress.commitBulk(stageIds);
     } catch (error) {
         reportSaveError(error, 'Could not save. Nothing was changed.');
-        return;
+        return false;
     }
     list.syncAll(refreshCounts());
-    toastSuccess(t('bulkApplied', { count: formatNumber(stageIds.length) }), { actionLabel: 'Undo', onAction: undoBulk });
+    const message = t(leftCount > 0 ? 'bulkAppliedPartial' : 'bulkApplied', {
+        count: formatNumber(stageIds.length),
+        left: formatNumber(leftCount),
+    });
+    toastSuccess(message, { actionLabel: 'Undo', onAction: undoBulk });
+    return true;
 }
 
 async function undoBulk() {
@@ -197,7 +203,7 @@ function syncBanners() {
     byId('trk-offline-banner').hidden = !signedIn || navigator.onLine;
 }
 
-/** Returns true when the drawer can close. A bad file keeps it open, with an English error. */
+/** Returns true when the drawer can close. A bad file or a failed save keeps it open, with an English error. */
 async function importFile(file) {
     let stageIds;
     try {
@@ -210,8 +216,7 @@ async function importFile(file) {
         toastSuccess(t('bulkImportNothing'));
         return true;
     }
-    await applyBulk(stageIds);
-    return true;
+    return applyBulk(stageIds);
 }
 
 function openBulk() {

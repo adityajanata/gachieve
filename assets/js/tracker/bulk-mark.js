@@ -3,7 +3,7 @@ import { el, icon, setButtonLoading } from '../core/dom.js';
 import { formatDate, formatNumber, t } from '../core/i18n.js';
 import { openDialog } from '../core/modal.js';
 import { toastError, toastSuccess } from '../core/toast.js';
-import { MODE_JSON, MODE_NAME, runInquiry, stageIdsToApply } from './bulk-inquiry.js';
+import { MODE_JSON, MODE_NAME, runInquiry, stageIdsToApply, unresolvedInput } from './bulk-inquiry.js';
 
 // Plain Markdown the owner edits by hand, so it is a file of its own instead of a JS string (backticks need no escaping).
 const PROMPT_URL = 'assets/js/tracker/bulk-prompt.md';
@@ -135,6 +135,7 @@ function jsonGuide() {
     ]);
 }
 
+/** onApply(stageIds, leftCount) saves and resolves to whether it worked. leftCount is how many items stay in the input. */
 export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, onUndo, onImport, onExport }) {
     let report = null;
     let close = () => {};
@@ -156,13 +157,7 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
         text: 'Apply',
         attrs: { type: 'button', disabled: true },
         on: {
-            click: () => {
-                const ids = report ? stageIdsToApply(report, progress) : [];
-                if (ids.length === 0) return;
-                draft.text = '';
-                close();
-                onApply(ids);
-            },
+            click: apply,
         },
     });
 
@@ -170,6 +165,31 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
         const count = report ? stageIdsToApply(report, progress).length : 0;
         applyButton.disabled = count === 0;
         footSummary.textContent = report ? t('bulkWillMark', { count: formatNumber(count) }) : '';
+    }
+
+    /** The input must not change while it is saved, since what is left of it replaces the draft. */
+    function setSaving(saving) {
+        setButtonLoading(applyButton, saving);
+        textarea.readOnly = saving;
+        [checkButton, sampleButton, ...modeButtons].forEach((button) => {
+            button.disabled = saving;
+        });
+    }
+
+    async function apply() {
+        const ids = report ? stageIdsToApply(report, progress) : [];
+        if (ids.length === 0) return;
+        const left = unresolvedInput(report);
+        setSaving(true);
+        const saved = await onApply(ids, left.count);
+        setSaving(false);
+        if (!saved) {
+            refreshFooter();
+            applyButton.focus();
+            return;
+        }
+        draft.text = left.text;
+        close();
     }
 
     function clearReport() {
@@ -184,21 +204,30 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
         inputError.hidden = false;
     }
 
-    function ambiguousEntry(entry, position) {
-        const name = `trk-bulk-choice-${position}`;
-        const options = entry.candidates.map((item) => el('label', { className: 'trk-bulk-radio' }, [
+    /** One name with its candidates as radio options. noneLabel adds an option that leaves the name unresolved. */
+    function choiceEntry(entry, { group, noneLabel }) {
+        const name = `trk-bulk-${group}-${entry.order}`;
+        const option = (choice, label, meta) => el('label', { className: 'trk-bulk-radio' }, [
             el('input', {
                 attrs: { type: 'radio', name },
                 on: {
                     change: () => {
-                        entry.choice = item;
+                        entry.choice = choice;
                         refreshFooter();
                     },
                 },
             }),
-            el('span', { text: item.alias ?? item.name }),
-            el('span', { className: 'trk-bulk-meta', text: item.groupName }),
-        ]));
+            el('span', { text: label }),
+            meta ? el('span', { className: 'trk-bulk-meta', text: meta }) : null,
+        ]);
+        // The alias only tells equal names apart.
+        const isShared = ({ item }) => entry.candidates.some((other) => other.item !== item && other.item.name === item.name);
+        const options = entry.candidates.map((candidate) => option(
+            candidate,
+            (isShared(candidate) ? candidate.item.alias : null) ?? candidate.item.name,
+            [candidate.item.groupName, stageNote(candidate.stage)].filter(Boolean).join(', '),
+        ));
+        if (noneLabel) options.push(option(null, noneLabel));
         return el('li', {}, [
             el('fieldset', { className: 'trk-bulk-fieldset' }, [
                 el('legend', { className: 'trk-bulk-legend', text: entry.input }),
@@ -226,7 +255,17 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
                 title: t('bulkAmbiguous'),
                 count: report.ambiguous.length,
                 open: true,
-                children: report.ambiguous.map(ambiguousEntry),
+                children: report.ambiguous.map((entry) => choiceEntry(entry, { group: 'ambiguous' })),
+            }));
+        }
+        if (report.suggested.length > 0) {
+            groups.push(resultGroup({
+                iconClass: 'ph-fill ph-seal-question',
+                tone: 'warning',
+                title: t('bulkSuggested'),
+                count: report.suggested.length,
+                open: true,
+                children: report.suggested.map((entry) => choiceEntry(entry, { group: 'suggested', noneLabel: t('bulkNoneOfThese') })),
             }));
         }
         if (report.notFound.length > 0) {
@@ -273,8 +312,12 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
             return;
         }
         setButtonLoading(checkButton, true);
-        const result = await runInquiry({ mode: draft.mode, text: textarea.value, catalog, loadOther, progress, maxItems });
+        const mode = draft.mode;
+        const text = textarea.value;
+        const result = await runInquiry({ mode, text, catalog, loadOther, progress, maxItems });
         setButtonLoading(checkButton, false);
+        // Edited while it was checked: the report would describe the old input.
+        if (draft.mode !== mode || textarea.value !== text) return;
         if (result.tooMany) {
             showInputError(`Too many items. The maximum is ${formatNumber(maxItems)}. Nothing was processed.`);
             return;
@@ -299,14 +342,21 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
                 textarea.value = SAMPLE_JSON;
                 draft.text = SAMPLE_JSON;
                 clearReport();
+                refreshSample();
                 textarea.focus();
             },
         },
     });
 
+    /** The sample would replace what is in the box, so it is only offered while the box is empty. */
+    function refreshSample() {
+        sampleButton.hidden = draft.mode !== MODE_JSON || textarea.value.trim() !== '';
+    }
+
     textarea.addEventListener('input', () => {
         draft.text = textarea.value;
         clearReport();
+        refreshSample();
     });
 
     const modeButtons = [
@@ -332,7 +382,7 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
         textareaLabel.textContent = t(json ? 'bulkInputJson' : 'bulkInputName');
         example.textContent = json ? SAMPLE_JSON : t('bulkExampleName');
         textarea.classList.toggle('ui-textarea-mono', json);
-        sampleButton.hidden = !json;
+        refreshSample();
     }
 
     function lastActionSection() {

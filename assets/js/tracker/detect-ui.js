@@ -8,9 +8,10 @@ import { toastError, toastInfo, toastSuccess } from '../core/toast.js';
 import { canCapture, startCapture } from './detect-capture.js';
 import { createDetectionHistory } from './detect-history.js';
 import { createHistoryView, reasonText } from './detect-history-view.js';
-import { bannerName, matchName } from './detect-match.js';
+import { bannerName } from './detect-match.js';
 import { createReader } from './detect-ocr.js';
 import { createDetectionQueue, openChoices } from './detect-queue.js';
+import { matchName } from './name-match.js';
 
 const HEARTBEAT_MS = 60000;
 

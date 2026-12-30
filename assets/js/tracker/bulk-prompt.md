@@ -64,4 +64,4 @@ One JSON array, in the order the achievements appear in the video:
 4. Read every frame and record every row with its progress or stamp.
 5. **Watch for rows cut off at the top or skipped by fast scrolling**, especially when switching categories. If a category's percentage doesn't add up, or a row is cut off, extract dense frames (`fps=5`) around that moment.
 6. For badges that are hard to read, crop the badge (~110x110 px at x≈745) and scale it 3x to count slots and lit stars.
-7. Output the final JSON plus a short summary: total count and how many items are at each stage.
+7. Output only the final JSON array, with no text before or after it.
