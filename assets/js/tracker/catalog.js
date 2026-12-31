@@ -47,6 +47,29 @@ function shapeItem(raw) {
     };
 }
 
+/** Wonders of the World and Memories of the Heart come first, as in the game. */
+const LEADING_GROUP_IDS = [0, 17];
+
+/** The name without its part number: the text before a colon, or without a closing "(II)". */
+function seriesOf(name) {
+    const colon = name.indexOf(':');
+    return colon === -1 ? name.replace(/\s*\([IVX]+\)$/, '') : name.slice(0, colon);
+}
+
+/** Leading categories, then by id with every series kept together at its first part. AchievementCatalog::orderGroups does the same. */
+function orderGroups(groups) {
+    const seriesStart = new Map();
+    for (const { id, name } of groups) {
+        const series = seriesOf(name);
+        seriesStart.set(series, Math.min(id, seriesStart.get(series) ?? id));
+    }
+    const rank = ({ id, name }) => {
+        const leading = LEADING_GROUP_IDS.indexOf(id);
+        return leading === -1 ? seriesStart.get(seriesOf(name)) : leading - LEADING_GROUP_IDS.length;
+    };
+    return groups.sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+}
+
 function shapeCatalog(rawItems) {
     const items = rawItems.map(shapeItem);
     const groups = new Map();
@@ -67,7 +90,7 @@ function shapeCatalog(rawItems) {
         itemByKey: new Map(items.map((item) => [item.key, item])),
         stageIndex,
         stageCount: stageIndex.size,
-        groups: [...groups.values()],
+        groups: orderGroups([...groups.values()]),
         totalReward: items.reduce((sum, item) => sum + item.totalReward, 0),
         versions: [...new Set(items.map((item) => item.version))].sort(compareVersions).reverse(),
     };

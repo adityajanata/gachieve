@@ -25,6 +25,9 @@ final class AchievementCatalog
     /** @var array<string, array<int, array{name: string, items: list<array<string, mixed>>}>> */
     private static array $groups = [];
 
+    /** Wonders of the World and Memories of the Heart come first, as in the game. */
+    private const LEADING_GROUP_IDS = [0, 17];
+
     /** @return list<array<string, mixed>> */
     public static function items(string $lang): array
     {
@@ -104,7 +107,7 @@ final class AchievementCatalog
     }
 
     /**
-     * Categories in data order, keyed by achievementGroupId, each with its achievements in sortOrder,
+     * Categories in display order (orderGroups), keyed by achievementGroupId, each with its achievements in sortOrder,
      * as the tracker shows them.
      *
      * @return array<int, array{name: string, items: list<array<string, mixed>>}>
@@ -122,8 +125,41 @@ final class AchievementCatalog
                 usort($group['items'], static fn (array $a, array $b): int => $a['sortOrder'] <=> $b['sortOrder']);
             }
             unset($group);
+            self::$groups[$lang] = self::orderGroups(self::$groups[$lang]);
         }
         return self::$groups[$lang];
+    }
+
+    /**
+     * Leading categories, then by id with every series kept together at its first part.
+     * orderGroups in assets/js/tracker/catalog.js does the same.
+     *
+     * @param array<int, array{name: string, items: list<array<string, mixed>>}> $groups
+     * @return array<int, array{name: string, items: list<array<string, mixed>>}>
+     */
+    private static function orderGroups(array $groups): array
+    {
+        $seriesStart = [];
+        foreach ($groups as $id => $group) {
+            $series = self::seriesOf($group['name']);
+            $seriesStart[$series] = min($id, $seriesStart[$series] ?? $id);
+        }
+        $ranks = [];
+        foreach ($groups as $id => $group) {
+            $leading = array_search($id, self::LEADING_GROUP_IDS, true);
+            $ranks[$id] = $leading === false
+                ? $seriesStart[self::seriesOf($group['name'])]
+                : $leading - count(self::LEADING_GROUP_IDS);
+        }
+        uksort($groups, static fn (int $a, int $b): int => [$ranks[$a], $a] <=> [$ranks[$b], $b]);
+        return $groups;
+    }
+
+    /** The name without its part number: the text before a colon, or without a closing "(II)". */
+    private static function seriesOf(string $name): string
+    {
+        $colon = strpos($name, ':');
+        return $colon === false ? (string) preg_replace('/\s*\([IVX]+\)$/', '', $name) : substr($name, 0, $colon);
     }
 
     /**
