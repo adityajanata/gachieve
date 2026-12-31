@@ -1,8 +1,8 @@
 // v1 filters (DESIGN 4.1): status (with On progress), version, has tutorial, hidden, plus sort.
+import { checkbox } from '../core/checkbox.js';
 import { byId, el, icon } from '../core/dom.js';
 import { t } from '../core/i18n.js';
 import { openDialog } from '../core/modal.js';
-import { animateCheck } from '../core/motion.js';
 import { compareVersions } from './catalog.js';
 
 const STATUSES = [['all', 'statusAll'], ['done', 'statusDone'], ['in-progress', 'statusInProgress'], ['not-done', 'statusNotDone']];
@@ -37,22 +37,6 @@ export function createFilters({ tutorialKeys, onChange }) {
             },
         }));
         return el('div', { className: 'ui-segmented trk-status', attrs: { role: 'group', 'aria-label': t('statusFilter') } }, buttons);
-    }
-
-    function checkbox(labelText, checked, onToggle) {
-        return el('label', { className: 'ui-check' }, [
-            el('input', {
-                attrs: { type: 'checkbox', checked },
-                on: {
-                    change: (event) => {
-                        animateCheck([event.target.nextElementSibling], event.target.checked);
-                        onToggle(event.target.checked);
-                    },
-                },
-            }),
-            el('span', { className: 'ui-check-box' }, [icon('ph-bold ph-check')]),
-            el('span', { text: labelText }),
-        ]);
     }
 
     /** One segment of the on/off track: lit while active, off again on the next click, independent of its neighbor. */

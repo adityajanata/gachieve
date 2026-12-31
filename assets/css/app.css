@@ -744,8 +744,12 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
 .trk-bulk-legend { padding: 0; font-weight: 600; }
 .trk-bulk-radio { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .trk-bulk-radio input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.trk-bulk-radio span:first-of-type { flex: 1; }
-.trk-bulk-radio .trk-bulk-meta { flex: 0 1 auto; max-width: 50%; line-height: 16px; text-align: right; }
+.trk-bulk-option { display: grid; }
+.trk-bulk-option .trk-bulk-meta { line-height: 16px; }
+.trk-bulk-pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; overflow-wrap: anywhere; }
+.trk-bulk-pick > :first-child { flex: 1; }
+.trk-bulk-stage { flex: none; }
+.trk-bulk-stage:disabled { color: var(--text-subtle); cursor: not-allowed; }
 .trk-bulk-section { display: grid; justify-items: start; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); }
 .trk-bulk-heading { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
 .trk-bulk-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

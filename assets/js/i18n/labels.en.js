@@ -58,6 +58,8 @@ export const labels = {
     bulkInputJson: 'JSON list',
     bulkExampleName: 'Example:\nZoo Tycoon\nTundra Gunsmith (I)',
     bulkFound: 'Found',
+    bulkFoundHint: 'If something was read wrong, uncheck it or change its stage.',
+    bulkStageDone: 'Stage {stage} (done)',
     bulkAmbiguous: 'Ambiguous, pick one',
     bulkSuggested: 'Did you mean',
     bulkNoneOfThese: 'None of these',

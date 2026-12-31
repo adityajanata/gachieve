@@ -252,7 +252,7 @@ The list uses compact rows, not cards.
 
 One wide panel under the header, not three equal cards:
 
-- Left: the overall percentage in `display`, under it "1.204 / 1.558 achievement selesai" (`small`, muted).
+- Left: the overall percentage in `display`, a whole number with normal rounding (PRD Decisions Log 93), under it "1.204 / 1.558 achievement selesai" (`small`, muted).
 - Middle: a thin 8 px progress bar (`--sky` fill on `--surface-muted`, pill).
 - Right: Primogem icon plus "9.870 / 14.085 Primogem" (number in `h3`, tabular).
 - Totals are computed from the loaded JSON (currently 1,923 achievements, 14,535 Primogems) and always follow the data. Every stage counts as one achievement, here, in the sidebar and in the category headings (PRD Decisions Log 86).
@@ -457,7 +457,7 @@ Numbers in the sketches below are examples only.
 2. Segmented tabs: **By name + stage (JSON)** (default, left) | **By name**. Each tab shows a small format example under the textarea.
 3. Textarea (JSON tab in JetBrains Mono). **Use sample** (ghost, JSON tab) shows only while it is empty.
 4. **Check** (secondary) runs Inquiry in the browser.
-5. Result groups, each a collapsible section with an icon and a count: Found (accent), Already done (muted), Ambiguous (warning; each item offers its candidates as radio options, using `dupealias` only to tell equal names apart), Suggested ("Mungkin maksud Anda" / "Did you mean", warning, Fill `seal-question`; up to 3 similar names as radio options with their category and stage, then "Bukan salah satu ini" / "None of these"), Not found (danger), Invalid format (danger, with line numbers).
+5. Result groups, each a collapsible section with an icon and a count: Found (accent), Already done (muted), Ambiguous (warning; each item offers its candidates as radio options, using `dupealias` only to tell equal names apart), Suggested ("Mungkin maksud Anda" / "Did you mean", warning, Fill `seal-question`; up to 3 similar names as radio options with their category and stage, then "Bukan salah satu ini" / "None of these"), Not found (danger), Invalid format (danger, with line numbers). Found opens with the hint "Jika ada yang salah terbaca, hapus centangnya atau ubah stage-nya."; each of its rows is a checkbox (3.3 look) with the name, and at the right a stage select (3.2) when the achievement has several stages, disabled while unchecked. Candidates of Ambiguous and Suggested show the category under the name and the same select, and so do Already done rows with an open stage. Stages that are done read "Stage 1 (selesai)" (PRD Decisions Log 92).
 6. Sticky footer: summary "128 stage akan ditandai" and **Apply** (primary, disabled until Check has run and at least one item is Found or resolved).
 7. **Apply** shows its loading state while saving and the input is read-only. After a save the drawer closes, rows update and a success toast offers **Undo**. Items that were not applied stay in the input for the next opening, and the toast says how many: "120 stage ditandai selesai. 3 item belum beres dan masih ada di Bulk Mark." After a failed save the drawer stays open with its input and report (PRD Decisions Log 90).
 8. Below the report, a section "Aksi massal terakhir" shows the count and date of the last action with **Undo**, when one can still be undone.

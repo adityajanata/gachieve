@@ -82,7 +82,7 @@ function fillAmount(node, done, total, unit) {
 function fill(target, { doneCount, total, reward, totalReward }) {
     [target.percent, target.count, target.reward].forEach((node) => node.classList.remove('ui-skeleton-text'));
     const ratio = total === 0 ? 0 : doneCount / total;
-    countTo(target.percent, Math.floor(ratio * 100), (value) => `${value}%`);
+    countTo(target.percent, Math.round(ratio * 100), (value) => `${value}%`);
     fillAmount(target.count, doneCount, total, t('summaryCountUnit'));
     fillAmount(target.reward, reward, totalReward, t('summaryPrimoUnit'));
     scaleBar(target.bar, ratio);

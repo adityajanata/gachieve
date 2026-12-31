@@ -1,4 +1,5 @@
 // Bulk Mark drawer (DESIGN 4.2): input, the Inquiry report, Apply, and the backup actions.
+import { checkbox } from '../core/checkbox.js';
 import { el, icon, setButtonLoading } from '../core/dom.js';
 import { formatDate, formatNumber, t } from '../core/i18n.js';
 import { openDialog } from '../core/modal.js';
@@ -71,7 +72,7 @@ async function copyLines(lines) {
     }
 }
 
-function resultGroup({ iconClass, tone, title, count, open, copyText, children }) {
+function resultGroup({ iconClass, tone, title, count, open, hint, copyText, children }) {
     return el('details', { className: `trk-bulk-group trk-bulk-${tone}`, attrs: { open } }, [
         el('summary', { className: 'trk-bulk-summary' }, [
             icon(`${iconClass} trk-bulk-icon`),
@@ -79,6 +80,7 @@ function resultGroup({ iconClass, tone, title, count, open, copyText, children }
             el('span', { className: 'trk-bulk-count', text: formatNumber(count) }),
         ]),
         el('div', { className: 'trk-bulk-body' }, [
+            hint ? el('p', { className: 'trk-bulk-hint', text: hint }) : null,
             el('ul', { className: 'trk-bulk-list' }, children),
             copyText ? el('button', {
                 className: 'ui-btn ui-btn-ghost trk-bulk-copy',
@@ -90,7 +92,6 @@ function resultGroup({ iconClass, tone, title, count, open, copyText, children }
     ]);
 }
 
-const stageNote = (stage) => (stage ? `Stage ${stage}` : null);
 
 /** Numbered steps for the JSON tab: record, ask an AI with the prompt (step 2 holds it, with Copy), paste, Check, Apply. */
 function jsonGuide() {
@@ -204,11 +205,50 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
         inputError.hidden = false;
     }
 
+    /** Picks the stage to mark up to. target is a match or a candidate; onPick() runs once its stage has changed. */
+    function stageSelect(target, onPick = () => {}) {
+        const { item } = target;
+        if (item.stages.length === 1) return null;
+        return el('select', {
+            className: 'ui-select trk-bulk-stage',
+            attrs: { 'aria-label': `${item.name}, Stage` },
+            on: {
+                change: (event) => {
+                    target.stage = Number(event.target.value);
+                    onPick();
+                    refreshFooter();
+                },
+            },
+        }, item.stages.map((stage, index) => el('option', {
+            text: progress.isDone(stage.id) ? t('bulkStageDone', { stage: index + 1 }) : `Stage ${index + 1}`,
+            attrs: { value: index + 1, selected: index + 1 === target.stage },
+        })));
+    }
+
+    /** A found achievement: unchecking leaves it out, and the stage can be corrected. */
+    function matchEntry(match) {
+        const select = stageSelect(match);
+        return el('li', { className: 'trk-bulk-pick' }, [
+            checkbox(match.item.name, match.included, (checked) => {
+                match.included = checked;
+                if (select) select.disabled = !checked;
+                refreshFooter();
+            }),
+            select,
+        ]);
+    }
+
+    /** An achievement already done up to its stage. A higher stage can still be picked while one is open. */
+    function doneEntry(match) {
+        if (progress.isItemDone(match.item)) return resultLine(match.item.name);
+        return el('li', { className: 'trk-bulk-pick' }, [el('span', { text: match.item.name }), stageSelect(match)]);
+    }
+
     /** One name with its candidates as radio options. noneLabel adds an option that leaves the name unresolved. */
     function choiceEntry(entry, { group, noneLabel }) {
         const name = `trk-bulk-${group}-${entry.order}`;
-        const option = (choice, label, meta) => el('label', { className: 'trk-bulk-radio' }, [
-            el('input', {
+        const option = (choice, label, meta) => {
+            const radio = el('input', {
                 attrs: { type: 'radio', name },
                 on: {
                     change: () => {
@@ -216,16 +256,29 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
                         refreshFooter();
                     },
                 },
-            }),
-            el('span', { text: label }),
-            meta ? el('span', { className: 'trk-bulk-meta', text: meta }) : null,
-        ]);
+            });
+            // Correcting the stage of a candidate picks it too.
+            const select = choice && stageSelect(choice, () => {
+                radio.checked = true;
+                entry.choice = choice;
+            });
+            return el('div', { className: 'trk-bulk-pick' }, [
+                el('label', { className: 'trk-bulk-radio' }, [
+                    radio,
+                    el('span', { className: 'trk-bulk-option' }, [
+                        el('span', { text: label }),
+                        meta ? el('span', { className: 'trk-bulk-meta', text: meta }) : null,
+                    ]),
+                ]),
+                select,
+            ]);
+        };
         // The alias only tells equal names apart.
         const isShared = ({ item }) => entry.candidates.some((other) => other.item !== item && other.item.name === item.name);
         const options = entry.candidates.map((candidate) => option(
             candidate,
             (isShared(candidate) ? candidate.item.alias : null) ?? candidate.item.name,
-            [candidate.item.groupName, stageNote(candidate.stage)].filter(Boolean).join(', '),
+            candidate.item.groupName,
         ));
         if (noneLabel) options.push(option(null, noneLabel));
         return el('li', {}, [
@@ -245,7 +298,8 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
                 title: t('bulkFound'),
                 count: report.found.length,
                 open: report.found.length <= OPEN_FOUND_LIMIT,
-                children: report.found.map((entry) => resultLine(entry.item.name, stageNote(entry.stage))),
+                hint: t('bulkFoundHint'),
+                children: report.found.map(matchEntry),
             }));
         }
         if (report.ambiguous.length > 0) {
@@ -297,7 +351,7 @@ export function openBulkMark({ catalog, loadOther, progress, maxItems, onApply, 
                 title: t('bulkAlreadyDone'),
                 count: report.alreadyDone.length,
                 open: false,
-                children: report.alreadyDone.map((entry) => resultLine(entry.item.name, stageNote(entry.stage))),
+                children: report.alreadyDone.map(doneEntry),
             }));
         }
         reportNode.replaceChildren(...groups);

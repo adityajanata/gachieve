@@ -51,16 +51,19 @@ function itemsNamed(input, catalogs) {
     return [];
 }
 
+/** The stage an entry marks up to. A name without a stage stands for all of them. */
+const stageOr = (entry, item) => entry.stage ?? item.stages.length;
+
 /** Similar names, as choices the user has to confirm. A stage title stands for the achievement up to that stage. */
 function suggestionsFor(entry, catalogs) {
     const cleaned = cleanName(entry.input);
     if (!cleaned) return [];
     return matchName(cleaned, catalogs)
-        .map(({ key, stageIndex }) => ({
-            item: catalogs[0].itemByKey.get(key),
-            stage: entry.stage ?? (stageIndex === null ? null : stageIndex + 1),
-        }))
-        .filter(({ item, stage }) => stage === null || stage <= item.stages.length)
+        .map(({ key, stageIndex }) => {
+            const item = catalogs[0].itemByKey.get(key);
+            return { item, stage: entry.stage ?? (stageIndex === null ? item.stages.length : stageIndex + 1) };
+        })
+        .filter(({ item, stage }) => stage <= item.stages.length)
         .slice(0, MAX_SUGGESTIONS);
 }
 
@@ -91,6 +94,8 @@ export async function runInquiry({ mode, text, catalog, loadOther, progress, max
         }
     }
 
+    // One line per achievement: listed twice, it counts with its highest stage, so a correction has one place to go.
+    const matched = new Map();
     let sliceStart = performance.now();
     for (const entry of entries) {
         const candidates = itemsNamed(entry.input, catalogs);
@@ -111,30 +116,38 @@ export async function runInquiry({ mode, text, catalog, loadOther, progress, max
             const most = Math.max(...candidates.map((item) => item.stages.length));
             report.invalid.push({ ...entry, message: `${entry.label}: stage must be from 1 to ${most} for "${entry.input}".` });
         } else if (fitting.length > 1) {
-            report.ambiguous.push({ ...entry, candidates: fitting.map((item) => ({ item, stage: entry.stage })), choice: null });
+            report.ambiguous.push({ ...entry, candidates: fitting.map((item) => ({ item, stage: stageOr(entry, item) })), choice: null });
         } else {
             const item = fitting[0];
-            const pending = progress.missingStages(item, entry.stage ?? item.stages.length);
-            (pending.length > 0 ? report.found : report.alreadyDone).push({ ...entry, item });
+            const stage = Math.max(stageOr(entry, item), matched.get(item.key)?.stage ?? 0);
+            matched.set(item.key, { item, stage, included: true });
         }
+    }
+
+    for (const match of matched.values()) {
+        const pending = progress.missingStages(match.item, match.stage);
+        (pending.length > 0 ? report.found : report.alreadyDone).push(match);
     }
 
     report.invalid.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
     return report;
 }
 
-/** Stage ids that Apply would add. Not found and invalid entries are never part of it. */
+/**
+ * Stage ids that Apply would add, with the user's corrections: stage and included of a match, and the choice of an entry.
+ * Not found and invalid entries are never part of it.
+ */
 export function stageIdsToApply(report, progress) {
     const ids = new Set();
-    const add = ({ item, stage }) => progress.missingStages(item, stage ?? item.stages.length).forEach((id) => ids.add(id));
-    report.found.forEach(add);
+    const add = ({ item, stage }) => progress.missingStages(item, stage).forEach((id) => ids.add(id));
+    [...report.found, ...report.alreadyDone].filter((match) => match.included).forEach(add);
     [...report.ambiguous, ...report.suggested].forEach((entry) => {
         if (entry.choice) add(entry.choice);
     });
     return [...ids];
 }
 
-/** What Apply leaves behind, in the order and format it was entered: { count, text }. */
+/** What Apply leaves behind, without the items the user unchecked, in the order and format it was entered: { count, text }. */
 export function unresolvedInput(report) {
     const open = [...report.ambiguous, ...report.suggested].filter((entry) => !entry.choice);
     const raws = [...open, ...report.notFound, ...report.invalid].sort((a, b) => a.order - b.order).map((entry) => entry.raw);

@@ -58,6 +58,8 @@ export const labels = {
     bulkInputJson: 'Daftar JSON',
     bulkExampleName: 'Contoh:\nLilin Menyala di Tengah Angin\nPetualang Belantara Berkilauan',
     bulkFound: 'Ditemukan',
+    bulkFoundHint: 'Jika ada yang salah terbaca, hapus centangnya atau ubah stage-nya.',
+    bulkStageDone: 'Stage {stage} (selesai)',
     bulkAmbiguous: 'Ambigu, pilih salah satu',
     bulkSuggested: 'Mungkin maksud Anda',
     bulkNoneOfThese: 'Bukan salah satu ini',
