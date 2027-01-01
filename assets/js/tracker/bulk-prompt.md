@@ -11,7 +11,7 @@ Go through every achievement category opened in the video and list:
 1. Every achievement that is **already completed**, and
 2. Every achievement that is **not completed yet but already has progress** (at least 1 lit star).
 
-Achievements with **0 lit stars** are skipped (not started / not obtained yet).
+Unfinished achievements with **0 lit stars** are skipped (not started / not obtained yet).
 
 ## Reading the row
 
@@ -24,26 +24,31 @@ Inside each category, unfinished achievements are listed first and completed one
 
 ## Stars and stage (badge on the left of the name)
 
-First check how many star slots the badge has (1 or 3), then count how many are lit.
-Lit star = bright white. Unlit star = dark, blends into the badge background.
+Work in this order for every row:
 
-| Star slots | Lit | Stage |
+1. Count the star **slots** on the badge, lit and unlit together: always 1 or 3.
+2. Look at the right-hand column: completed stamp or progress number.
+3. Count the lit stars **only** if the badge has 3 slots and the row shows a progress number. Lit star = bright white. Unlit star = dark, blends into the badge background.
+
+| Star slots | Right-hand column | Stage |
 |---|---|---|
-| 1 | 0 | skip |
-| 1 | 1 | 1 |
-| 3 | 0 | skip |
-| 3 | 1 | 1 |
-| 3 | 2 | 2 |
-| 3 | 3 | 3 |
+| 1 | Completed stamp | 1 |
+| 1 | Progress number | skip |
+| 3 | Completed stamp | **always 3**, whatever the stars look like |
+| 3 | Progress number, 2 lit | 2 |
+| 3 | Progress number, 1 lit | 1 |
+| 3 | Progress number, 0 lit | skip |
 
-In short: **stage = number of lit stars**. Completed or not doesn't matter for the output: a completed 1-star achievement and a 3-star achievement with 1 lit star are both just `stage: 1`.
+The stamp only appears once all stars are earned, so a stamped badge with 3 slots is never stage 1 or 2.
+
+Before writing `stage: 1` for a stamped row, look at its badge enlarged and make sure it really has 1 slot, not 3 small stars that blur together.
 
 Sanity check, only for badges with 3 star slots that are still in progress: the primogem reward of the tier being worked on is usually 5 → 10 → 20. A reward of 10 usually means 1 star is lit; a reward of 20 usually means 2 stars are lit. Do not use this for 1-star badges, which can also give 10 or 20. If the reward and the stars disagree, look at the badge again and trust the stars.
 
 ## When something is unclear
 
 - **Never guess a name or complete it from memory.** If a name cannot be read in full in any frame, skip that row.
-- If the number of lit stars is still unclear after checking other frames, use the **lower** count. If it may be 0, skip the row.
+- If the number of lit stars on an **unfinished** row is still unclear after checking other frames, use the **lower** count. If it may be 0, skip the row. Never lower the stage of a stamped row this way.
 
 ## Output format
 
@@ -74,4 +79,4 @@ If you cannot run code, read the video or screenshots directly and follow the ru
 4. Read every frame and record every row with its progress or stamp.
 5. **Watch for rows cut off at the top or skipped by fast scrolling**, especially when switching categories. If a category's percentage doesn't add up, or a row is cut off, extract dense frames (`fps=5`) around that moment.
 6. For badges that are hard to read, crop the badge (for example, ~110x110 px at x≈745 for 1920x1080) and scale it 3x to count slots and lit stars.
-7. Compare the result with the frames once more, then answer as described in "Output format".
+7. Compare the result with the frames once more, and check that every stamped row with 3 star slots has `stage: 3`. Then answer as described in "Output format".
