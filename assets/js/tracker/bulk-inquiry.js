@@ -51,17 +51,21 @@ function itemsNamed(input, catalogs) {
     return [];
 }
 
-/** The stage an entry marks up to. A name without a stage stands for all of them. */
-const stageOr = (entry, item) => entry.stage ?? item.stages.length;
+/**
+ * The stage an entry marks up to for one achievement. No stage, or the highest stage in the data, means completed,
+ * because an AI cannot tell a badge with 1 star from one with 3 (bulk-prompt.md).
+ */
+const stageFor = (entry, item, highestStage) => (entry.stage === null || entry.stage === highestStage ? item.stages.length : entry.stage);
 
 /** Similar names, as choices the user has to confirm. A stage title stands for the achievement up to that stage. */
-function suggestionsFor(entry, catalogs) {
+function suggestionsFor(entry, catalogs, highestStage) {
     const cleaned = cleanName(entry.input);
     if (!cleaned) return [];
     return matchName(cleaned, catalogs)
         .map(({ key, stageIndex }) => {
             const item = catalogs[0].itemByKey.get(key);
-            return { item, stage: entry.stage ?? (stageIndex === null ? item.stages.length : stageIndex + 1) };
+            const fromTitle = entry.stage === null && stageIndex !== null;
+            return { item, stage: fromTitle ? stageIndex + 1 : stageFor(entry, item, highestStage) };
         })
         .filter(({ item, stage }) => stage <= item.stages.length)
         .slice(0, MAX_SUGGESTIONS);
@@ -96,6 +100,7 @@ export async function runInquiry({ mode, text, catalog, loadOther, progress, max
 
     // One line per achievement: listed twice, it counts with its highest stage, so a correction has one place to go.
     const matched = new Map();
+    const highestStage = Math.max(...catalog.items.map((item) => item.stages.length));
     let sliceStart = performance.now();
     for (const entry of entries) {
         const candidates = itemsNamed(entry.input, catalogs);
@@ -105,21 +110,21 @@ export async function runInquiry({ mode, text, catalog, loadOther, progress, max
                 await nextTask();
                 sliceStart = performance.now();
             }
-            const suggestions = suggestionsFor(entry, catalogs);
+            const suggestions = suggestionsFor(entry, catalogs, highestStage);
             if (suggestions.length > 0) report.suggested.push({ ...entry, candidates: suggestions, choice: null });
             else report.notFound.push(entry);
             continue;
         }
 
-        const fitting = entry.stage === null ? candidates : candidates.filter((item) => entry.stage <= item.stages.length);
+        const fitting = candidates.filter((item) => stageFor(entry, item, highestStage) <= item.stages.length);
         if (fitting.length === 0) {
             const most = Math.max(...candidates.map((item) => item.stages.length));
             report.invalid.push({ ...entry, message: `${entry.label}: stage must be from 1 to ${most} for "${entry.input}".` });
         } else if (fitting.length > 1) {
-            report.ambiguous.push({ ...entry, candidates: fitting.map((item) => ({ item, stage: stageOr(entry, item) })), choice: null });
+            report.ambiguous.push({ ...entry, candidates: fitting.map((item) => ({ item, stage: stageFor(entry, item, highestStage) })), choice: null });
         } else {
             const item = fitting[0];
-            const stage = Math.max(stageOr(entry, item), matched.get(item.key)?.stage ?? 0);
+            const stage = Math.max(stageFor(entry, item, highestStage), matched.get(item.key)?.stage ?? 0);
             matched.set(item.key, { item, stage, included: true });
         }
     }

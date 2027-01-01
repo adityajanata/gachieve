@@ -130,8 +130,8 @@ Opened from a "Bulk Mark" button. Two input modes, both followed by a mandatory 
 ]
 ```
 
-- `stage` means "mark up to this stage", consistent with dependent stages.
-- The format itself is validated first: JSON syntax, required keys, `stage` is an integer within the achievement's stage count. Errors point to the exact item.
+- `stage` means "mark up to this stage", consistent with dependent stages. The highest stage number in the data (3) means completed, so it is also valid for an achievement with 1 stage (Decisions Log 94).
+- The format itself is validated first: JSON syntax, required keys, `stage` is an integer within the achievement's stage count, or 3 for completed. Errors point to the exact item.
 - An AI answer can be pasted whole: the JSON arrays are taken out of the text around them, several arrays are joined, and a comma after the last item is accepted. JSON that is cut off or broken refuses the whole input (Decisions Log 90).
 - A sample format button fills the textarea with the example above. It shows only while the textarea is empty.
 
@@ -558,6 +558,7 @@ No open questions remain. Decisions taken:
 91. Category order (M1, M5; supersedes "data order" in 68). Categories used to follow their first appearance in the data files, which is random, so the parts of a series such as "Penantang: Seri I" to "Seri X" were scattered. Now Wonders of the World (id 0) and Memories of the Heart (id 17) come first, as in the game, and the rest follow `achievementGroupId`, with every series kept together at the place of its first part. A series is the name before its colon, or without a closing "(II)", so a new part joins its series by itself. The order is the same in both languages and applies to the sidebar, the category drawer, the All categories list, the category index, the tutorial hub and the sitemap. The rule is in `tracker/catalog.js` and in `AchievementCatalog`, because the browser and the server both build the list (DESIGN 4.1, 4.8).
 92. The Bulk Mark report can be corrected (M2, extends 90), because an AI can misread a name or count the stars wrong, and until now that meant editing the JSON. Every Found item has a checkbox, checked at first, and every multi-stage achievement a stage picker: in Found, on the candidates of Ambiguous and Suggested (changing one picks that candidate), and in Already done while a higher stage is open, for stars that were counted too low. An unchecked item is a decision, so it does not stay in the input after Apply. The same achievement listed twice becomes one item with its highest stage. Pressing **Check** again starts from the input and drops the corrections. The checkbox of the tracker filters moved to `core/checkbox.js` and is shared (DESIGN 4.2).
 93. Progress percentages use normal rounding (M2): from .5 up, otherwise down; before, they always rounded down. A nearly finished list can therefore show 100% before the last achievement, and the count beside it stays exact (DESIGN 3.6).
+94. In Bulk Mark, `stage: 3` means completed (M2, extends 90). An AI cannot reliably tell a badge with 1 star from one with 3, so completed achievements came back as stage 1, or 1-stage achievements as stage 3, which was refused. The AI prompt now decides by the completed stamp alone: stamped is always 3, and lit stars are counted only on unfinished rows. The highest stage number in the data marks every stage the achievement has, in Found, Ambiguous and Suggested alike. Any other number above the achievement's stage count is still invalid. The cost: a wrong 3 on an unfinished 1-stage achievement is no longer refused, so the user checks the Found list before **Apply**. No change to the API or the database.
 
 ## 12. Milestones
 
