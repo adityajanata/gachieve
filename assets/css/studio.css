@@ -52,7 +52,7 @@
 
 /* Toolbar */
 .adm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.adm-search { flex: 1 1 280px; }
+.adm-search { flex: 1 1 280px; grid-area: auto; }
 .adm-search input { padding-right: 16px; }
 .adm-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Phones swap the filter chips for one Filter button that opens them as a sheet. */
@@ -161,6 +161,24 @@
 .adm-ledger-points.is-reversal { color: var(--danger); }
 .adm-history-reason { flex: 1 0 100%; margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }
 .adm-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Badge form (Points Settings): the preview stays in view while the form scrolls. */
+.adm-badge-form { justify-items: stretch; }
+.adm-badge-preview { position: sticky; top: 0; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 60px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-solid); box-shadow: 0 -4px 0 8px var(--surface-solid); }
+.adm-badge-fields { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 768px) { .adm-badge-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.adm-fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.adm-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: 240px; padding: 8px; overflow-y: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-input); }
+.adm-icon-option { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: var(--radius-input); font-size: 24px; color: var(--text-muted); cursor: pointer; }
+.adm-icon-option input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.adm-icon-option:hover { background: var(--surface-muted); }
+.adm-icon-option:has(:checked) { background: var(--accent-soft); color: var(--accent-strong); outline: 1px solid var(--accent); }
+.adm-icon-option:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.adm-color, .adm-angle { display: flex; align-items: center; gap: 12px; }
+.adm-color-picker { flex: none; width: 56px; height: 44px; padding: 4px; border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface); cursor: pointer; }
+.adm-range { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.adm-badge-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.adm-badge-save .ui-field-error { flex: 1 1 240px; }
 
 /* Editor */
 .adm-editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

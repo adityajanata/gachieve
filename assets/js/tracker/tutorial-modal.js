@@ -1,6 +1,7 @@
 // How To Achieve (DESIGN 4.3). Always asks the server, so a card's cached tutorial index can never show stale content.
 import { apiGet } from '../core/api.js';
 import { avatar } from '../core/avatar.js';
+import { topBadge } from '../core/badge.js';
 import { el, icon } from '../core/dom.js';
 import { formatDateTime, getLang, t } from '../core/i18n.js';
 import { openDialog } from '../core/modal.js';
@@ -18,7 +19,7 @@ function creditPerson(labelKey, author, publishedAt) {
             el('p', { className: 'ui-credit-label', text: t(labelKey) }),
             el('p', { className: 'ui-credit-name' }, [
                 el('span', { text: author.display_name }),
-                author.top_badge_title ? el('span', { className: 'ui-meta-chip', text: author.top_badge_title }) : null,
+                topBadge(author),
             ]),
             el('p', { className: 'ui-credit-date' }, [
                 el('time', { text: formatDateTime(date), attrs: { datetime: publishedAt } }),

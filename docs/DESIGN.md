@@ -98,11 +98,11 @@ Contrast figures are worst cases: the text on a see-through panel, composited ov
 
 ### 2.3 Color rules
 
-- **Sky blue is the only accent.** It is used the same way on every page, tracker and admin alike.
+- **Sky blue is the only accent** (badge colors are the exception, 3.10). It is used the same way on every page, tracker and admin alike.
 - **Done state uses the accent**, not green. A completed row gets an `--accent-soft` tint and a filled accent checkbox.
 - **Semantic colors** (`--danger`, `--warning`) appear only for real states (error, destructive, lock, offline), never as decoration.
 - **The Primogem image is the single documented exception** to the one-accent palette: `assets/img/primogem.webp`, 16 px in rows and 20 px in the progress summary, always decorative (`alt=""`) beside its number. The number uses `--text`. There is no gold color token, and gold is never used on buttons, borders or backgrounds.
-- **No pure `#000` or `#fff`**, no glow, no neon, no gradient text, no purple. The owner-approved logo art (1) is the one exception: its own colors and glow stay as drawn.
+- **No pure `#000` or `#fff`**, no glow, no neon, no gradient text, no purple. The owner-approved logo art (1) is the one exception: its own colors and glow stay as drawn. Contributor badges are the other: an Administrator picks their colors (3.10).
 - **Shadows are tinted with the sky hue**, never black (see 2.6).
 - **The night sky stays blue, never purple.** Its hue sits around navy so it does not drift into the purple-and-black default.
 - **Glass is one surface only:** the header blurs what scrolls under it. Every other panel is see-through without blur, overlays are solid, and backdrops never blur (3.7).
@@ -326,17 +326,21 @@ Every alert, toast, confirmation and prompt uses SweetAlert2, wrapped once in `a
 - **Account on the tracker under 1024 px:** the header has no avatar or Google button; **Profile** in the bottom navigation (3.14) opens the account menu as a sheet, without its Studio item, or for a Guest a sheet with one sentence and Google's button (a `circle-notch` spinner while it loads, or a message when it cannot load; PRD Decisions Log 84).
 - **Account menu** (dropdown on desktop, sheet on mobile): display name with the user's own email under it as a `caption` label in `--text-muted`, top badge, then Profile, My Points (Contributor), Studio (Contributor and Administrator, `pencil-ruler` icon), Settings (Administrator, `gear-six` icon), Sign out.
 - **Names in messages:** a toast or popup that names a person shows "Name (email)" when the viewer may see that email (their own, or any user for an Administrator), and the name alone otherwise (PRD Decisions Log 57).
-- **Contributor badges:** Phosphor icon inside a pill, tinted with a step of the sky scale so tiers stay on-palette:
+- **Contributor badges** (PRD Decisions Log 95): a Phosphor icon (regular weight) and the title inside a pill. Icon, color and an optional gradient with its angle come from Points Settings; colors are free, the one place where they may leave the palette. The title is `--badge-ink` or `--badge-paper`, whichever reads better, always at least 4.5:1 over the whole background. Same look in both themes.
+  - Default pill: 28 px high, icon 16 px, title 12 / 16 weight 600. Used in the account menu, My Points and Points Settings.
+  - Small pill beside a name (tutorial credit, All Tutorials, Users): 20 px high, icon 16 px.
+  - New badge popup: the icon at 48 px on a 96 px circle with the badge's background.
+  - The writer agent's title is a plain chip (`ui-meta-chip`).
+- **Defaults**, each one plain color:
 
-| Badge | Icon | Tint |
+| Badge | Icon | Color |
 | --- | --- | --- |
-| Wayfinder | `compass` | Sky 200 |
-| Trailblazer | `path` | Sky 300 |
-| Seasoned Guide | `map-trifold` | Sky 400 |
-| Master Cartographer | `globe-hemisphere-west` | Sky 700 (`#0369A1`), white icon; Sky 600 misses AA for the 12 px title |
-| Legend of Teyvat | `crown-simple` | Sky 800, white icon |
-
-Badge art can replace the icons later without changing layout (same 24 / 48 px slots).
+| Wayfinder | `compass` | `#BAE6FD` |
+| Trailblazer | `path` | `#7DD3FC` |
+| Seasoned Guide | `map-trifold` | `#38BDF8` |
+| Master Cartographer | `globe-hemisphere-west` | `#0369A1` |
+| Legend of Teyvat | `crown-simple` | `#075985` |
+| A new badge | `medal` | `#BAE6FD` (`--badge-default`) |
 
 ### 3.11 Icons
 
@@ -494,7 +498,9 @@ Same tokens and components, denser and plainer. No hero, no decorative panels.
 - **Approvals:** a search field above the queue (name, stage id or version id) that searches the whole queue; every row and the review page header show "ID 80442 · #1078" (achievement id, version id). The queue is a table with a checkbox column and "Pilih semua di halaman ini" above it. Columns: achievement (names ID and EN), game version of the achievement ("Versi game", `v` plus `game_version` from the data files, for example `v2.3`), author, type, languages, submitted, actions. While anything is selected, a sticky bar shows "12 dari 30 dipilih" (progress "Menyetujui 7 dari 30" while running) and **Reject selected** (danger, opens the reject prompt once: one reason for every selected version) beside **Approve selected** (primary, one confirmation); progress "Menolak 7 dari 30" while rejecting. The selection holds at most 30 and survives page changes; the 31st tick shows an info toast naming the 30 per 10 minutes limit, shared by approve and reject. The result is one toast: success with the count (and the points total for approve), or the done and not done counts with the reason. Then a review page with Proposed and Live side by side on desktop (stacked tabs on mobile); when nothing is live yet (a first version), only Proposed is shown, at full width. Review history below, sticky bar with Approve (primary) and Reject (danger, opens the prompt).
 - **Users:** the user cell has a 32 px avatar (first letter when there is no picture), the name with the top badge chip, and the email below. For the writer agent Charlotte the role is plain text and there is no Delete button; Disable stays. A "Total: 128" chip beside the page title counts the users that match the search and filters. Below 768 px each user is a card instead of a table row: a 40 px avatar, the name, the email and the top badge chip, the status as a chip (active in `--accent-soft`, disabled in `--danger` text) and a `dots-three-vertical` button, then role, points, joined and last sign-in as a two-column grid of `caption` labels over values. The dots open a sheet with **Edit**, **Disable** or **Enable**, and **Delete**. Edit holds only role and status (for Charlotte only status) with **Save**; disabling asks for confirmation either way. Your own card has no dots.
 - **Approvals author:** a tutorial from the writer agent shows a 24 px round robot chip (`ph-fill ph-robot`, `--accent-soft` with `--accent-strong`) after the name, with the tooltip "Ditulis oleh agen AI" (3.12).
-- **Points Settings, Audit Log, Maintenance:** standard tables and forms. Maintenance shows the dry-run list first, then **Delete Unused** behind a danger confirmation.
+- **Points Settings, Audit Log, Maintenance:** standard tables and forms.
+  - Points Settings, badges: the table shows each badge pill, key, minimum points, order and status, with **Edit**; **Add Badge** (secondary) is under it. Both open one dialog (3.7): a preview of both pill sizes that stays at the top while the form scrolls, title, key, minimum points, order, a searchable icon grid (44 px cells, radio buttons, 240 px tall with its own scroll), a color picker with its hex code, a Gradient checkbox that shows the second color and the angle (slider and number, 0 to 360), Active, and **Save** (primary). A color the title cannot be read on shows an error and disables Save (PRD Decisions Log 95).
+  - Maintenance shows the dry-run list first, then **Delete Unused** behind a danger confirmation.
 - **Settings:** under "Fitur", one panel row per feature: name, one-sentence description, and an On | Off segmented control that saves at once with a toast (PRD Decisions Log 78).
 
 ### 4.6 Privacy policy (`privacy.php`)
@@ -605,7 +611,7 @@ GSAP is the only animation library. Every animation answers "what does this tell
 
 - No em dash or en dash in any interface text; use a period, comma, colon or hyphen.
 - No emoji in the interface.
-- No purple, no glow, no neon, no gradient text, no pure black or white (the owner-approved logo art keeps its own, 2.3).
+- No purple, no glow, no neon, no gradient text, no pure black or white (the owner-approved logo art keeps its own, 2.3, and badge backgrounds are free, 3.10).
 - One accent, one radius system, one icon family, one theme per page (no section flips).
 - No uppercase tracking eyebrow labels, no section numbering labels, no decorative dots.
 - No three equal cards; summaries use one panel with dividers.

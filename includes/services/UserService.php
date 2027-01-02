@@ -133,7 +133,7 @@ final class UserService
         $statement->bindValue('offset', ($page - 1) * $perPage, PDO::PARAM_INT);
         $statement->execute();
         $rows = $statement->fetchAll();
-        $badges = PointsService::topBadgeTitles(array_map(static fn (array $row): int => (int) $row['id'], $rows));
+        $badges = PointsService::topBadges(array_map(static fn (array $row): int => (int) $row['id'], $rows));
 
         return [
             'items' => array_map(static fn (array $row): array => [
@@ -142,7 +142,7 @@ final class UserService
                 'email' => $row['email'],
                 'avatar_url' => $row['avatar_url'],
                 'is_agent' => Policy::isAgentId((int) $row['id']),
-                'top_badge_title' => $badges[(int) $row['id']] ?? null,
+                ...$badges[(int) $row['id']] ?? ['top_badge_title' => null, 'top_badge' => null],
                 'role' => $row['role'],
                 'is_active' => (int) $row['is_active'] === 1,
                 'points' => (int) $row['points'],

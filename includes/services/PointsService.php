@@ -111,35 +111,39 @@ final class PointsService
     }
 
     /**
-     * The highest active badge each user has earned.
+     * The highest active badge each user has earned, as the two fields the API shows beside a name. Nobody without one is in the list.
      *
      * @param list<int> $userIds
-     * @return array<int, string>
+     * @return array<int, array{top_badge_title: string, top_badge: ?array<string, mixed>}>
      */
-    public static function topBadgeTitles(array $userIds): array
+    public static function topBadges(array $userIds): array
     {
         if ($userIds === []) {
             return [];
         }
         $marks = implode(',', array_fill(0, count($userIds), '?'));
         $statement = Database::pdo()->prepare(
-            "SELECT ub.user_id, b.title FROM user_badges ub
+            "SELECT ub.user_id, b.* FROM user_badges ub
              JOIN badges b ON b.id = ub.badge_id AND b.is_active = 1
              WHERE ub.user_id IN ({$marks})
              ORDER BY b.min_points, b.sort_order"
         );
         $statement->execute($userIds);
-        $titles = [];
+        $top = [];
         foreach ($statement->fetchAll() as $row) {
-            $titles[(int) $row['user_id']] = $row['title'];
+            $top[(int) $row['user_id']] = $row;
         }
-        // The agent earns no badges; it always shows its fixed title instead.
+        $fields = array_map(static fn (array $row): array => [
+            'top_badge_title' => $row['title'],
+            'top_badge' => ['title' => $row['title']] + BadgeStyle::toApi($row),
+        ], $top);
+        // The agent earns no badges; it always shows its fixed title instead, without a style.
         foreach ($userIds as $userId) {
             if (Policy::isAgentId((int) $userId)) {
-                $titles[(int) $userId] = (string) Config::get('agent.badge_title');
+                $fields[(int) $userId] = ['top_badge_title' => (string) Config::get('agent.badge_title'), 'top_badge' => null];
             }
         }
-        return $titles;
+        return $fields;
     }
 
     /**
@@ -158,7 +162,7 @@ final class PointsService
         $total = self::total($userId);
 
         $badges = $pdo->prepare(
-            'SELECT b.id, b.badge_key, b.title, ub.awarded_at, ub.seen_at FROM user_badges ub
+            'SELECT b.*, ub.awarded_at, ub.seen_at FROM user_badges ub
              JOIN badges b ON b.id = ub.badge_id WHERE ub.user_id = :user ORDER BY b.min_points'
         );
         $badges->execute(['user' => $userId]);
@@ -181,6 +185,7 @@ final class PointsService
                 'id' => (int) $row['id'],
                 'badge_key' => $row['badge_key'],
                 'title' => $row['title'],
+                ...BadgeStyle::toApi($row),
                 'awarded_at' => Time::iso($row['awarded_at']),
                 'seen' => $row['seen_at'] !== null,
             ], $badges->fetchAll()),
@@ -213,13 +218,14 @@ final class PointsService
         )->execute([$userId, ...$badgeIds]);
     }
 
-    /** @return array{rules: list<array<string, mixed>>, badges: list<array<string, mixed>>} */
+    /** @return array{rules: list<array<string, mixed>>, badges: list<array<string, mixed>>, badge_icons: list<string>} */
     public static function settings(): array
     {
         $pdo = Database::pdo();
         return [
             'rules' => array_map(self::publicRule(...), $pdo->query('SELECT * FROM point_rules ORDER BY event_key')->fetchAll()),
             'badges' => array_map(self::publicBadge(...), $pdo->query('SELECT * FROM badges ORDER BY sort_order, min_points')->fetchAll()),
+            'badge_icons' => BadgeStyle::icons(),
         ];
     }
 
@@ -274,7 +280,8 @@ final class PointsService
         $minPoints = Validator::intRange($body, 'min_points', 0, self::MAX_POINTS);
         $sortOrder = Validator::intRange($body, 'sort_order', -1000, 1000);
         $active = Validator::bool($body, 'is_active');
-        $values = ['key' => $key, 'title' => $title, 'min' => $minPoints, 'sort' => $sortOrder, 'active' => $active ? 1 : 0];
+        $values = ['key' => $key, 'title' => $title, 'min' => $minPoints, 'sort' => $sortOrder, 'active' => $active ? 1 : 0]
+            + BadgeStyle::fromInput($body);
 
         return Database::transaction(static function () use ($actor, $id, $values): array {
             $pdo = Database::pdo();
@@ -287,12 +294,15 @@ final class PointsService
 
             if ($id === null) {
                 $pdo->prepare(
-                    'INSERT INTO badges (badge_key, title, min_points, sort_order, is_active) VALUES (:key, :title, :min, :sort, :active)'
+                    'INSERT INTO badges (badge_key, title, icon, color_from, color_to, gradient_angle, min_points, sort_order, is_active)
+                     VALUES (:key, :title, :icon, :color_from, :color_to, :gradient_angle, :min, :sort, :active)'
                 )->execute($values);
                 $badgeId = (int) $pdo->lastInsertId();
             } else {
                 $update = $pdo->prepare(
-                    'UPDATE badges SET badge_key = :key, title = :title, min_points = :min, sort_order = :sort, is_active = :active WHERE id = :id'
+                    'UPDATE badges SET badge_key = :key, title = :title, icon = :icon, color_from = :color_from, color_to = :color_to,
+                            gradient_angle = :gradient_angle, min_points = :min, sort_order = :sort, is_active = :active
+                     WHERE id = :id'
                 );
                 $update->execute($values + ['id' => $id]);
                 $badgeId = $id;
@@ -332,6 +342,7 @@ final class PointsService
             'id' => (int) $row['id'],
             'badge_key' => $row['badge_key'],
             'title' => $row['title'],
+            ...BadgeStyle::toApi($row),
             'min_points' => (int) $row['min_points'],
             'sort_order' => (int) $row['sort_order'],
             'is_active' => (int) $row['is_active'] === 1,

@@ -34,14 +34,11 @@
         radial-gradient(ellipse 60% 22% at 22% 88%, rgb(252 254 255 / 0.6), transparent 70%),
         linear-gradient(180deg, #BDE2FF 0%, #D8EFFF 45%, #F2F9FF 100%);
 
-    /* Fixed in both themes: the badge tiers carry their own contrast (DESIGN 3.10). */
-    --sky-200: #BAE6FD;
-    --sky-300: #7DD3FC;
-    --sky-400: #38BDF8;
-    --sky-600: #0369A1;
-    --sky-800: #075985;
-    --sky-ink: #0E2233;
-    --sky-paper: #FCFEFF;
+    /* Fixed in both themes: text on a badge, and the background of a badge nobody has styled yet (DESIGN 3.10).
+       BadgeStyle.php repeats the ink and paper values to check their contrast. */
+    --badge-default: #BAE6FD;
+    --badge-ink: #0E2233;
+    --badge-paper: #FCFEFF;
 
     /* Owner-approved logo art (header, footer) and footer scenery, the ground it fades into, and its sparkle decoration. */
     --footer-scene: url("../img/footer-scene-day.webp");
@@ -820,14 +817,13 @@ mark.trk-hit { background: var(--accent-soft); color: inherit; border-radius: va
     .ui-credit-person + .ui-credit-person { border-top: 0; border-left: 1px solid var(--border); }
 }
 
-/* Contributor badges: steps of the sky scale, so tiers stay on palette (DESIGN 3.10). */
-.ui-badge { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 4px 12px 4px 8px; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; font-weight: 600; background: var(--tier-bg); color: var(--tier-text); }
-.ui-badge i { font-size: 16px; }
-.ui-badge-tier-1 { --tier-bg: var(--sky-200); --tier-text: var(--sky-ink); }
-.ui-badge-tier-2 { --tier-bg: var(--sky-300); --tier-text: var(--sky-ink); }
-.ui-badge-tier-3 { --tier-bg: var(--sky-400); --tier-text: var(--sky-ink); }
-.ui-badge-tier-4 { --tier-bg: var(--sky-600); --tier-text: var(--sky-paper); }
-.ui-badge-tier-5 { --tier-bg: var(--sky-800); --tier-text: var(--sky-paper); }
+/* Contributor badges: --badge-bg comes from Points Settings, and the text tone goes with it (DESIGN 3.10). */
+.ui-badge { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 4px 12px 4px 8px; border-radius: var(--radius-pill); font-size: 12px; line-height: 16px; font-weight: 600; background: var(--badge-bg); overflow-wrap: anywhere; }
+.ui-badge i { flex: none; font-size: 16px; }
+.ui-badge-small { min-height: 20px; padding: 2px 8px; }
+.ui-badge-mark { display: inline-flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: var(--radius-pill); font-size: 48px; background: var(--badge-bg); }
+.ui-badge-dark { color: var(--badge-ink); }
+.ui-badge-light { color: var(--badge-paper); }
 .ui-menu-badge { padding: 0 12px 8px; }
 
 /* Living sky (core/sky.js): its own fixed layer above the painted gradient. Only opacity and transform move. */

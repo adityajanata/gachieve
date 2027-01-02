@@ -161,9 +161,9 @@ export async function lockLost({ text, onCopy, callout = null }) {
     return result.isConfirmed;
 }
 
-/** New badge popup (DESIGN 3.8). */
-export function badgeNotice({ title, text, iconClasses }) {
-    return window.Swal?.fire({ ...calmOptions(iconClasses), titleText: title, text, confirmButtonText: 'OK' });
+/** New badge popup (DESIGN 3.8). mark is the badge's own icon (core/badge.js). */
+export function badgeNotice({ title, text, mark }) {
+    return window.Swal?.fire({ ...calmOptions(), iconHtml: mark.outerHTML, titleText: title, text, confirmButtonText: 'OK' });
 }
 
 export function closePopup() {

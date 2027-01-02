@@ -50,7 +50,7 @@ function renderPoints({ total, badges, next_badge: next, recent }) {
             el('h2', { className: 'adm-section-title', text: t('badgesEarned') }),
             badges.length === 0
                 ? el('p', { className: 'ui-field-help', text: t('badgesNone') })
-                : el('div', { className: 'adm-badges' }, badges.map((badge) => badgePill(badge.badge_key, badge.title))),
+                : el('div', { className: 'adm-badges' }, badges.map((badge) => badgePill(badge))),
         ]),
         el('section', { className: 'adm-section' }, [
             el('h2', { className: 'adm-section-title', text: t('pointsRecent') }),

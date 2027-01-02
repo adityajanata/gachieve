@@ -240,7 +240,7 @@ Contributors earn points for approved tutorial work and unlock badges with title
 **Parameterization**
 
 - Rules and badges live in the tables `point_rules` and `badges`, seeded from `database/seed_points.sql`.
-- An Administrator-only **Points Settings** page edits point values, badge titles, thresholds, order, and an active toggle.
+- An Administrator-only **Points Settings** page edits point values, badge titles, thresholds, order, an active toggle, and how each badge looks: icon, color, and an optional gradient with its angle (Decisions Log 95).
 - One points service in `includes/` is the only code that reads rules, writes the ledger and awards badges. Nothing else computes points.
 
 ### 5.9 Accounts
@@ -276,7 +276,7 @@ No Node on the server. `node_modules` is only used locally for data preparation 
 | `tutorial_translations` | Content per language, per version | version\_id, lang (id or en), body\_html (sanitized), video\_provider, video\_id, video\_channel\_name and video\_channel\_url (migration 0002, Decisions Log 74), stage\_notes (JSON); a language may be absent |
 | `tutorial_reviews` | Review log | id, version\_id, from\_status, to\_status, actor\_id, reason, created\_at |
 | `point_rules` | Configurable point values | event\_key (unique), points, is\_active |
-| `badges` | Configurable milestones | badge\_key (unique), title, min\_points, sort\_order, is\_active |
+| `badges` | Configurable milestones | badge\_key (unique), title, icon, color\_from, color\_to (null without a gradient) and gradient\_angle (migration 0007, Decisions Log 95), min\_points, sort\_order, is\_active |
 | `point_ledger` | Every point change | id, user\_id, event\_key, entry\_type (award or reversal), points (negative for reversal), version\_id, achievement\_id (migration 0003, Decisions Log 77), created\_at (unique on user\_id + event\_key + version\_id + entry\_type) |
 | `user_badges` | Badges earned | user\_id, badge\_id, awarded\_at, seen\_at (null until the notice is seen) |
 | `uploads` | Tutorial image tracking | id, path, mime, size, uploaded\_by, version\_id (nullable, provenance only), created\_at |
@@ -384,7 +384,8 @@ genshin-achievements/
 │   │                          HtmlSanitizer, VideoEmbed, PublicPage (URLs, copy and
 │   │                          search text of the public tutorial and category pages, footer About text),
 │   │                          ModuleGraph (module list for modulepreload, Decisions Log 84),
-│   │                          SeoCheck (on-page SEO rating, Decisions Log 88)
+│   │                          SeoCheck (on-page SEO rating, Decisions Log 88),
+│   │                          BadgeStyle and badge-icons.json (badge look, Decisions Log 95)
 │   ├── cli/                   Command line only: validate-data.php (data validator), create-agent.php and agent-submit.php (writer agent, Decisions Log 62), fill-video-channels.php (video credit, Decisions Log 74), build-icons.py (icon font, developer machine only, Decisions Log 85)
 │   └── views/                 Shared page parts: head, header, footer (logo, links, About text), studio-nav, studio-page,
 │                              public-open and public-close (shell of privacy, tutorial and
@@ -414,7 +415,7 @@ genshin-achievements/
 │   │   │                      bulk-prompt.md (Bulk Mark AI prompt, owner-edited)
 │   │   ├── studio/            shell.js, ui.js, dashboard.js, tutorials.js, editor.js,
 │   │   │                      tinymce-config.js, lock.js, approvals.js, users.js,
-│   │   │                      points.js, my-points.js, audit.js, maintenance.js,
+│   │   │                      points.js, badge-editor.js, my-points.js, audit.js, maintenance.js,
 │   │   │                      settings.js, analytics.js
 │   │   └── vendor/            Self-hosted, never edited: tinymce/, tippy-6.3.7/,
 │   │                          popper-2.11.8/, tesseract-7.0.0/, photoswipe-5.4.4/ (with licenses, and source
@@ -431,7 +432,7 @@ genshin-achievements/
 │   ├── create_database.sql    Local XAMPP only
 │   ├── schema.sql             v1 baseline
 │   ├── seed_points.sql
-│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78), 0005_detection_history.sql (Decisions Log 83), 0006_tutorial_views.sql (Decisions Log 88) and later
+│   └── migrations/            0002_video_channel.sql (Decisions Log 74), 0003_ledger_achievement.sql (Decisions Log 77), 0004_feature_flags.sql (Decisions Log 78), 0005_detection_history.sql (Decisions Log 83), 0006_tutorial_views.sql (Decisions Log 88), 0007_badge_style.sql (Decisions Log 95) and later
 └── storage/
     ├── logs/                  app.log; denied from the web, git-ignored
     └── sessions/              PHP session files (Decisions Log 71); denied from the web, git-ignored
@@ -559,6 +560,7 @@ No open questions remain. Decisions taken:
 92. The Bulk Mark report can be corrected (M2, extends 90), because an AI can misread a name or count the stars wrong, and until now that meant editing the JSON. Every Found item has a checkbox, checked at first, and every multi-stage achievement a stage picker: in Found, on the candidates of Ambiguous and Suggested (changing one picks that candidate), and in Already done while a higher stage is open, for stars that were counted too low. An unchecked item is a decision, so it does not stay in the input after Apply. The same achievement listed twice becomes one item with its highest stage. Pressing **Check** again starts from the input and drops the corrections. The checkbox of the tracker filters moved to `core/checkbox.js` and is shared (DESIGN 4.2).
 93. Progress percentages use normal rounding (M2): from .5 up, otherwise down; before, they always rounded down. A nearly finished list can therefore show 100% before the last achievement, and the count beside it stays exact (DESIGN 3.6).
 94. In Bulk Mark, `stage: 3` means completed (M2, extends 90). An AI cannot reliably tell a badge with 1 star from one with 3, so completed achievements came back as stage 1, or 1-stage achievements as stage 3, which was refused. The AI prompt now decides by the completed stamp alone: stamped is always 3, and lit stars are counted only on unfinished rows. The highest stage number in the data marks every stage the achievement has, in Found, Ambiguous and Suggested alike. Any other number above the achievement's stage count is still invalid. The cost: a wrong 3 on an unfinished 1-stage achievement is no longer refused, so the user checks the Found list before **Apply**. No change to the API or the database.
+95. Badge look is data (M4, extends 9). Points Settings sets the icon, the color and an optional gradient of each badge: a second color and an angle from 0 to 360 degrees. Before, icon and color were fixed in the code by badge key, so a badge an Administrator added always looked the same. Migration `0007_badge_style.sql` adds `icon`, `color_from`, `color_to` and `gradient_angle` to `badges` and gives the five default badges the look they had; run it before deploying the code. **Colors** are free, an owner-approved exception to the one-accent and no-purple rules for badges alone. The title is dark or light, whichever reads better anywhere on the background, and a look under WCAG AA (4.5:1) cannot be saved; `BadgeStyle` decides this on the server, and the form repeats it for its preview. **Icons** are the 198 Phosphor icons in `includes/content/badge-icons.json`, not all of them, because the full set would be a much heavier download. They have a font of their own (31 KB, class `ph-badge`), which the browser fetches only on a page that shows a badge. A new choice needs its name in that file and a rebuild with `build-icons.py` (85). **Where:** the styled badge replaces the plain chip beside names in the tutorial credit, All Tutorials and Users. The writer agent's "Journalist" stays a plain chip. Every field of a badge is now edited in one dialog instead of in the table row (API 4, 5.1, 5.2, DESIGN 3.10, 4.5).
 
 ## 12. Milestones
 

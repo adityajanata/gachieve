@@ -71,7 +71,7 @@ final class TutorialService
         }
         $first = self::firstPublished((int) $row['tutorial_id']);
         $isEdited = $first !== null && (int) $first['id'] !== (int) $row['id'];
-        $badges = PointsService::topBadgeTitles(self::ids([$row['created_by'], $isEdited ? $first['created_by'] : null]));
+        $badges = PointsService::topBadges(self::ids([$row['created_by'], $isEdited ? $first['created_by'] : null]));
         return [
             'achievement_id' => $achievementId,
             'version_no' => (int) $row['version_no'],
@@ -108,12 +108,12 @@ final class TutorialService
      * The author object plus the avatar, for the public tutorial credit. A deleted account has no avatar.
      *
      * @param array<string, mixed> $row created_by, display_name and avatar_url
-     * @param array<int, string> $badgeTitles
-     * @return array{display_name: string, top_badge_title: ?string, avatar_url: ?string}
+     * @param array<int, array<string, mixed>> $badges From PointsService::topBadges
+     * @return array{display_name: string, top_badge_title: ?string, top_badge: ?array<string, mixed>, avatar_url: ?string}
      */
-    private static function creditAuthor(array $row, array $badgeTitles): array
+    private static function creditAuthor(array $row, array $badges): array
     {
-        return self::author($row['created_by'], $row['display_name'], $badgeTitles)
+        return self::author($row['created_by'], $row['display_name'], $badges)
             + ['avatar_url' => $row['created_by'] === null ? null : $row['avatar_url']];
     }
 
@@ -140,15 +140,15 @@ final class TutorialService
     }
 
     /**
-     * @param array<int, string> $badgeTitles
-     * @return array{display_name: string, top_badge_title: ?string}
+     * @param array<int, array<string, mixed>> $badges From PointsService::topBadges
+     * @return array{display_name: string, top_badge_title: ?string, top_badge: ?array<string, mixed>}
      */
-    public static function author(mixed $userId, ?string $displayName, array $badgeTitles): array
+    public static function author(mixed $userId, ?string $displayName, array $badges): array
     {
         if ($userId === null) {
-            return ['display_name' => self::DELETED_ACCOUNT, 'top_badge_title' => null];
+            return ['display_name' => self::DELETED_ACCOUNT, 'top_badge_title' => null, 'top_badge' => null];
         }
-        return ['display_name' => (string) $displayName, 'top_badge_title' => $badgeTitles[(int) $userId] ?? null];
+        return ['display_name' => (string) $displayName] + ($badges[(int) $userId] ?? ['top_badge_title' => null, 'top_badge' => null]);
     }
 
     /**
@@ -171,7 +171,7 @@ final class TutorialService
             throw ApiError::validation(['state' => 'Unknown state.']);
         }
         $states = self::editorStates();
-        $badges = PointsService::topBadgeTitles(self::ids(array_merge(
+        $badges = PointsService::topBadges(self::ids(array_merge(
             array_column($states, 'live_by'),
             array_column($states, 'open_by'),
         )));
@@ -233,7 +233,7 @@ final class TutorialService
     /**
      * @param array{id: string, en: string} $names
      * @param array<string, mixed>|null $row
-     * @param array<int, string> $badges
+     * @param array<int, array<string, mixed>> $badges From PointsService::topBadges
      * @return array<string, mixed>
      */
     private static function editorItem(int $achievementId, array $names, ?array $row, array $badges, bool $withEmails): array

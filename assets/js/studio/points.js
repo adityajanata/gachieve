@@ -2,8 +2,9 @@
 import { apiGet, apiPost } from '../core/api.js';
 import { badgePill } from '../core/badge.js';
 import { byId, el } from '../core/dom.js';
-import { t } from '../core/i18n.js';
+import { formatNumber, t } from '../core/i18n.js';
 import { toastSuccess } from '../core/toast.js';
+import { newBadge, openBadgeEditor } from './badge-editor.js';
 import { bootAdmin, renderOnLang } from './shell.js';
 import { actionGroup, button, checkbox, createLoader, dataTable, runAction } from './ui.js';
 
@@ -16,10 +17,6 @@ function numberInput(value, label, min) {
         className: 'ui-input adm-input-number',
         attrs: { type: 'number', value, min, step: 1, 'aria-label': label, inputmode: 'numeric' },
     });
-}
-
-function textInput(value, label) {
-    return el('input', { className: 'ui-input', attrs: { type: 'text', value, maxlength: 100, 'aria-label': label } });
 }
 
 function rulesTable(rules) {
@@ -44,56 +41,22 @@ function rulesTable(rules) {
     ], rows);
 }
 
-function badgeRow(badge) {
-    return {
-        badge,
-        key: textInput(badge.badge_key, t('colBadgeKey')),
-        title: textInput(badge.title, t('colTitle')),
-        minPoints: numberInput(badge.min_points, t('colMinPoints'), 0),
-        sortOrder: numberInput(badge.sort_order, t('colOrder'), -1000),
-        active: checkbox(badge.is_active, t('colActive')),
-    };
+function badgesTable(badges, icons) {
+    const edit = (badge) => openBadgeEditor(badge, icons, refresh);
+    return el('div', { className: 'adm-results' }, [
+        dataTable([
+            { label: t('colTitle'), render: (badge) => badgePill(badge) },
+            { label: t('colBadgeKey'), render: (badge) => badge.badge_key },
+            { label: t('colMinPoints'), render: (badge) => formatNumber(badge.min_points) },
+            { label: t('colOrder'), render: (badge) => String(badge.sort_order) },
+            { label: t('colStatus'), render: (badge) => t(badge.is_active ? 'colActive' : 'badgeInactive') },
+            { label: t('colActions'), render: (badge) => actionGroup(button('Edit', 'ghost', () => edit(badge), { attrs: { 'aria-label': `Edit ${badge.title}` } })) },
+        ], badges),
+        button('Add Badge', 'secondary', () => edit(newBadge(badges.length + 1)), { compact: false, attrs: { 'aria-haspopup': 'dialog' } }),
+    ]);
 }
 
-function badgesTable(badges) {
-    const rows = badges.map(badgeRow);
-    const saveBadge = (row, trigger) => runAction(trigger, async () => {
-        await apiPost('points', 'save_badge', {
-            id: row.badge.id ?? null,
-            badge_key: row.key.value.trim(),
-            title: row.title.value,
-            min_points: Number(row.minPoints.value),
-            sort_order: Number(row.sortOrder.value),
-            is_active: row.active.input.checked,
-        });
-        toastSuccess(t('settingsSaved'));
-        refresh();
-    });
-    const slot = el('div');
-    const paint = () => slot.replaceChildren(dataTable([
-        {
-            label: t('colTitle'),
-            render: (row) => el('div', { className: 'adm-stack' }, [
-                row.badge.id ? badgePill(row.badge.badge_key, row.badge.title) : el('span', { className: 'adm-muted', text: t('badgeNewRow') }),
-                row.title,
-            ]),
-        },
-        { label: t('colBadgeKey'), render: (row) => row.key },
-        { label: t('colMinPoints'), render: (row) => row.minPoints },
-        { label: t('colOrder'), render: (row) => row.sortOrder },
-        { label: t('colActive'), render: (row) => row.active.node },
-        { label: t('colActions'), render: (row) => actionGroup(button('Save', 'ghost', (event) => saveBadge(row, event.currentTarget))) },
-    ], rows));
-    paint();
-    const add = button('Add Badge', 'secondary', () => {
-        rows.push(badgeRow({ badge_key: '', title: '', min_points: 0, sort_order: rows.length + 1, is_active: true }));
-        paint();
-        add.hidden = true;
-    }, { compact: false });
-    return el('div', { className: 'adm-results' }, [slot, add]);
-}
-
-function renderSettings({ rules, badges }) {
+function renderSettings({ rules, badges, badge_icons: icons }) {
     return el('div', { className: 'adm-root' }, [
         el('section', { className: 'adm-section' }, [
             el('h2', { className: 'adm-section-title', text: t('pointRules') }),
@@ -103,7 +66,7 @@ function renderSettings({ rules, badges }) {
         el('section', { className: 'adm-section' }, [
             el('h2', { className: 'adm-section-title', text: t('badgesTitle') }),
             el('p', { className: 'ui-field-help', text: t('badgesHint') }),
-            badgesTable(badges),
+            badgesTable(badges, icons),
         ]),
     ]);
 }

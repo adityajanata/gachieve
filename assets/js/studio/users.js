@@ -2,6 +2,7 @@
 // A table from 768 px; below it one card per user, whose actions sit in a menu.
 import { apiGetPage, apiPost } from '../core/api.js';
 import { avatar } from '../core/avatar.js';
+import { topBadge } from '../core/badge.js';
 import { byId, el, icon } from '../core/dom.js';
 import { formatNumber, formatPerson, t } from '../core/i18n.js';
 import { confirmDanger, openDialog } from '../core/modal.js';
@@ -151,7 +152,7 @@ function userCard(row) {
             el('div', { className: 'adm-stack adm-user-card-id' }, [
                 el('span', { className: 'adm-strong', text: row.display_name }),
                 el('span', { className: 'adm-muted adm-user-card-email', text: row.email }),
-                row.top_badge_title ? el('span', { className: 'ui-meta-chip', text: row.top_badge_title }) : null,
+                topBadge(row),
             ]),
             el('span', {
                 className: `adm-status adm-status-${row.is_active ? 'active' : 'disabled'}`,
@@ -185,7 +186,7 @@ function renderResults({ items, meta }) {
                     el('div', { className: 'adm-stack' }, [
                         el('span', { className: 'adm-user-name' }, [
                             el('span', { className: 'adm-strong', text: row.display_name }),
-                            row.top_badge_title ? el('span', { className: 'ui-meta-chip', text: row.top_badge_title }) : null,
+                            topBadge(row),
                         ]),
                         el('span', { className: 'adm-muted', text: row.email }),
                     ]),

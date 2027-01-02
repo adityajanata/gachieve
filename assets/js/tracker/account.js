@@ -1,7 +1,7 @@
 // Sign-in and the account UI (PRD 5.9, DESIGN 3.10, 4.4): Google's button, the avatar menu and the Profile modal.
 import { apiGet, apiPost, setCsrf } from '../core/api.js';
 import { avatar as userAvatar } from '../core/avatar.js';
-import { badgeIconClasses, badgePill } from '../core/badge.js';
+import { badgeMark, badgePill } from '../core/badge.js';
 import { byId, el, icon, setButtonLoading } from '../core/dom.js';
 import { getLang, onLangChange, t } from '../core/i18n.js';
 import { alertDanger, badgeNotice, confirmDanger, openDialog } from '../core/modal.js';
@@ -135,7 +135,7 @@ export function createAccount({ onSignedIn, onSigningOut = () => {}, onSignedOut
             await badgeNotice({
                 title: t('badgeNew', { title: newest.title }),
                 text: t('badgeNewHint'),
-                iconClasses: badgeIconClasses(newest.badge_key),
+                mark: badgeMark(newest),
             });
             await apiPost('points', 'mark_seen', { badge_ids: unseen.map((badge) => badge.id) });
         } catch (error) {
@@ -180,7 +180,7 @@ export function createAccount({ onSignedIn, onSigningOut = () => {}, onSignedOut
     }
 
     function menuBadge() {
-        return topBadge ? el('div', { className: 'ui-menu-badge' }, [badgePill(topBadge.badge_key, topBadge.title)]) : null;
+        return topBadge ? el('div', { className: 'ui-menu-badge' }, [badgePill(topBadge)]) : null;
     }
 
     function openMenuSheet(withStudio) {

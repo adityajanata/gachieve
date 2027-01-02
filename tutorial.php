@@ -79,7 +79,13 @@ require __DIR__ . '/includes/views/public-open.php';
                         <p class="ui-credit-label"><?= $escape(PublicPage::copy($lang, $labelKey)) ?></p>
                         <p class="ui-credit-name">
                             <span><?= $escape($author['display_name']) ?></span>
-                            <?php if ($author['top_badge_title'] !== null): ?>
+                            <?php if ($author['top_badge'] !== null): ?>
+                            <?php // Same markup as core/badge.js. ?>
+                            <span class="ui-badge ui-badge-small ui-badge-<?= $escape($author['top_badge']['text_tone']) ?>" style="--badge-bg: <?= $escape(BadgeStyle::background($author['top_badge'])) ?>">
+                                <i class="ph-badge ph-<?= $escape($author['top_badge']['icon']) ?>" aria-hidden="true"></i>
+                                <span><?= $escape($author['top_badge']['title']) ?></span>
+                            </span>
+                            <?php elseif ($author['top_badge_title'] !== null): ?>
                             <span class="ui-meta-chip"><?= $escape($author['top_badge_title']) ?></span>
                             <?php endif; ?>
                         </p>

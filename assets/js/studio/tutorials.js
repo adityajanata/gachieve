@@ -1,5 +1,6 @@
 // All Tutorials (PRD 5.7, DESIGN 4.5): every achievement with its tutorial state.
 import { apiGetPage, apiPost } from '../core/api.js';
+import { topBadge } from '../core/badge.js';
 import { byId, el, icon } from '../core/dom.js';
 import { formatPerson, getLang, t } from '../core/i18n.js';
 import { confirmDanger, openDialog } from '../core/modal.js';
@@ -27,7 +28,7 @@ const load = createLoader(results);
 function authorLine(author) {
     return el('span', { className: 'adm-author' }, [
         el('span', { text: author.display_name }),
-        author.top_badge_title ? el('span', { className: 'ui-meta-chip', text: author.top_badge_title }) : null,
+        topBadge(author),
     ]);
 }
 

@@ -118,7 +118,7 @@ Auto-Detect history of an account (PRD Decisions Log 83). Guests keep theirs in 
 
 ## 4. Tutorials, Editor, Reviews and Uploads
 
-A **translation** object is `{ body_html, video: { provider: "youtube", video_id, embed_url, channel: { name, url } | null } | null }`, with `body_html` already sanitized. `channel` is the YouTube channel that published the video, for the credit under the player; `null` when it could not be looked up (PRD Decisions Log 74). A **content** object is `{ id: translation | null, en: translation | null }`. An **author** is `{ display_name, top_badge_title | null }`, or `{ display_name: "Deleted Account", top_badge_title: null }`.
+A **translation** object is `{ body_html, video: { provider: "youtube", video_id, embed_url, channel: { name, url } | null } | null }`, with `body_html` already sanitized. `channel` is the YouTube channel that published the video, for the credit under the player; `null` when it could not be looked up (PRD Decisions Log 74). A **content** object is `{ id: translation | null, en: translation | null }`. An **author** is `{ display_name, top_badge_title | null, top_badge | null }`, or `{ display_name: "Deleted Account", top_badge_title: null, top_badge: null }`. A **badge style** is `{ icon, color_from, color_to | null, gradient_angle, text_tone: "dark" | "light" }` (PRD Decisions Log 95): `icon` is a Phosphor name without `ph-`, colors are `#RRGGBB`, `color_to` is `null` without a gradient, and the server picks `text_tone`. `top_badge` is `{ title }` plus a badge style; it is `null` while `top_badge_title` is set for the writer agent, whose title has no style.
 
 ### 4.1 `tutorials.php` (public)
 
@@ -189,7 +189,7 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 | --- | --- | --- | --- | --- |
 | `update_profile` | POST | T | `{ display_name }` | `{ user }` |
 | `delete_me` | POST | T | `{ confirm: "DELETE" }` | `{}` |
-| `list` | GET | A | `?q=&role=&active=&page=&per_page=` | `[{ id, display_name, email, avatar_url, is_agent, top_badge_title, role, is_active, points, created_at, last_login_at }]` + `meta` |
+| `list` | GET | A | `?q=&role=&active=&page=&per_page=` | `[{ id, display_name, email, avatar_url, is_agent, top_badge_title, top_badge, role, is_active, points, created_at, last_login_at }]` + `meta` |
 | `set_role` | POST | A | `{ user_id, role }` | `{ user }` \[`role_change`\] |
 | `set_active` | POST | A | `{ user_id, active: bool }` | `{ user }` \[`account_disable` / `account_enable`\] |
 | `delete` | POST | A | `{ user_id }` | `{}` \[`account_delete`\] |
@@ -204,14 +204,15 @@ Every Administrator write in this section also writes an `admin_audit_log` row (
 
 | Action | Method | Who | Request | Response `data` |
 | --- | --- | --- | --- | --- |
-| `mine` | GET | C |  | `{ total, badges: [{ id, badge_key, title, awarded_at, seen }], next_badge: { title, min_points, remaining } \| null, recent: [ledger] }` |
+| `mine` | GET | C |  | `{ total, badges: [{ id, badge_key, title, ...badge style, awarded_at, seen }], next_badge: { title, min_points, remaining } \| null, recent: [ledger] }` |
 | `mark_seen` | POST | C | `{ badge_ids: [int] }` | `{}` |
-| `settings` | GET | A |  | `{ rules: [rule], badges: [badge] }` |
+| `settings` | GET | A |  | `{ rules: [rule], badges: [badge], badge_icons: [icon] }` |
 | `save_rule` | POST | A | `{ event_key, points, is_active }` | `{ rule }` \[`points_settings_change`\] |
-| `save_badge` | POST | A | `{ id?, badge_key, title, min_points, sort_order, is_active }` | `{ badge }` \[`points_settings_change`\] |
+| `save_badge` | POST | A | `{ id?, badge_key, title, icon, color_from, color_to \| null, gradient_angle, min_points, sort_order, is_active }` | `{ badge }` \[`points_settings_change`\] |
 
 - `total` is `SUM(points)` from `point_ledger`; `recent` holds the last 20 entries `{ event_key, entry_type, points, achievement_id, name_id, name_en, created_at }`. `achievement_id` and both names are `null` for an old entry whose deleted tutorial could not be traced (PRD Decisions Log 77).
 - Unseen badges (`seen: false`) let the client show a "new badge" popup once, then call `mark_seen`.
+- A **badge** is the fields of `save_badge` plus `text_tone`. `badge_icons` lists the icons that can be chosen. `save_badge` answers `VALIDATION_FAILED` for an icon outside that list, a color that is not `#RRGGBB`, a `gradient_angle` outside 0 to 360, or colors on which neither text tone reaches 4.5:1 (section 4, PRD Decisions Log 95).
 - Changing rules affects future awards only; badges are turned off with `is_active`, never deleted.
 - Administrators calling `mine` get `total: 0` and no badges, since they earn no points.
 

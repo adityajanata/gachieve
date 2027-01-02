@@ -123,6 +123,20 @@ final class Validator
         return self::required($body, $field) === null ? null : $check();
     }
 
+    /**
+     * A color such as #0369A1, returned in upper case.
+     *
+     * @param array<string, mixed> $body
+     */
+    public static function hexColor(array $body, string $field): string
+    {
+        $value = self::required($body, $field);
+        if (!is_string($value) || preg_match('/^#[0-9a-f]{6}$/iD', $value) !== 1) {
+            throw ApiError::validation([$field => 'Must be a color such as #0369A1.']);
+        }
+        return strtoupper($value);
+    }
+
     /** @param array<string, mixed> $body */
     public static function uuid(array $body, string $field): string
     {
